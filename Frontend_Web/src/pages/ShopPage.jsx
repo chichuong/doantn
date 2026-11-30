@@ -146,13 +146,13 @@ export const ShopPage = () => {
   }, []);
 
   // Load Cart
-  const loadCart = useCallback(async () => {
+  const loadCart = useCallback(async ({ silent = false } = {}) => {
     if (!user) {
       setCartItems([]);
       setCartSubtotal(0);
       return;
     }
-    setLoadingCart(true);
+    if (!silent) setLoadingCart(true);
     try {
       const res = await customerApi.getCart();
       const data = res?.data || res;
@@ -164,10 +164,12 @@ export const ShopPage = () => {
       );
       setCartSubtotal(Number(data?.subtotal ?? total));
     } catch {
-      setCartItems([]);
-      setCartSubtotal(0);
+      if (!silent) {
+        setCartItems([]);
+        setCartSubtotal(0);
+      }
     } finally {
-      setLoadingCart(false);
+      if (!silent) setLoadingCart(false);
     }
   }, [user]);
 
@@ -247,14 +249,58 @@ export const ShopPage = () => {
       requireAuthForPurchase('Vui lòng đăng nhập để thêm sản phẩm vào giỏ và mua hàng.');
       return;
     }
+
+    const prevItems = cartItems;
+    const prevSubtotal = cartSubtotal;
+
+    // Cập nhật giao diện ngay lập tức (optimistic update) không cần chờ reload
+    let nextItems;
+    if (nextQty <= 0) {
+      nextItems = prevItems.filter((item) => item.product_id !== productId);
+    } else if (prevItems.some((item) => item.product_id === productId)) {
+      nextItems = prevItems.map((item) =>
+        item.product_id === productId ? { ...item, quantity: nextQty } : item
+      );
+    } else {
+      const prod =
+        products.find((p) => p.id === productId) ||
+        (selectedProduct?.id === productId ? selectedProduct : null);
+      if (prod) {
+        nextItems = [
+          ...prevItems,
+          {
+            product_id: prod.id,
+            name: prod.name,
+            sku: prod.sku,
+            image_url: prod.image_url || prod.imageUrl,
+            sale_price: prod.sale_price ?? prod.price ?? 0,
+            unit_price: prod.sale_price ?? prod.price ?? 0,
+            quantity: nextQty,
+          },
+        ];
+      } else {
+        nextItems = prevItems;
+      }
+    }
+
+    setCartItems(nextItems);
+    setCartSubtotal(
+      nextItems.reduce(
+        (sum, item) => sum + Number(item.sale_price || item.unit_price || 0) * Number(item.quantity || 0),
+        0
+      )
+    );
+
     try {
       if (nextQty <= 0) {
         await customerApi.removeCartItem(productId);
       } else {
         await customerApi.upsertCartItem(productId, nextQty);
       }
-      await loadCart();
+      await loadCart({ silent: true });
     } catch (err) {
+      setCartItems(prevItems);
+      setCartSubtotal(prevSubtotal);
       showToast(err.message || 'Không thể cập nhật giỏ hàng.', true);
     }
   };

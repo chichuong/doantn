@@ -41,10 +41,12 @@ class CartProvider extends ChangeNotifier {
   int get totalItems => _items.fold(0, (sum, i) => sum + i.quantity);
   double get totalAmount => _items.fold(0.0, (sum, i) => sum + i.subtotal);
 
-  Future<void> fetchCart() async {
-    _loading = true;
-    _error = null;
-    notifyListeners();
+  Future<void> fetchCart({bool silent = false}) async {
+    if (!silent) {
+      _loading = true;
+      _error = null;
+      notifyListeners();
+    }
     try {
       final res = await CustomerService.getCart();
       final data = res['data'];
@@ -53,13 +55,29 @@ class CartProvider extends ChangeNotifier {
     } catch (e) {
       _error = e.toString();
     }
-    _loading = false;
+    if (!silent) {
+      _loading = false;
+    }
     notifyListeners();
   }
 
   Future<void> upsert(String productId, int qty) async {
-    await CustomerService.upsertCartItem(productId, qty);
-    await fetchCart();
+    final idx = _items.indexWhere((i) => i.productId == productId);
+    final prevQty = idx >= 0 ? _items[idx].quantity : null;
+    if (idx >= 0) {
+      _items[idx].quantity = qty;
+      notifyListeners();
+    }
+    try {
+      await CustomerService.upsertCartItem(productId, qty);
+      await fetchCart(silent: true);
+    } catch (e) {
+      if (idx >= 0 && prevQty != null) {
+        _items[idx].quantity = prevQty;
+        notifyListeners();
+      }
+      rethrow;
+    }
   }
 
   Future<void> remove(String productId) async {
