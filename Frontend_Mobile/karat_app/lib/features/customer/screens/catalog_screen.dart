@@ -225,7 +225,15 @@ class _ProductCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  _AddToCartRow(productId: id, inCart: inCart, stock: stock),
+                  _AddToCartRow(
+                    productId: id,
+                    productName: name,
+                    price: price,
+                    imageUrl: imgUrl,
+                    sku: product['sku']?.toString(),
+                    inCart: inCart,
+                    stock: stock,
+                  ),
                 ],
               ),
             ),
@@ -243,43 +251,64 @@ class _ProductCard extends StatelessWidget {
 
 class _AddToCartRow extends StatefulWidget {
   final String productId;
+  final String productName;
+  final double price;
+  final String? imageUrl;
+  final String? sku;
   final int inCart;
   final int stock;
-  const _AddToCartRow({required this.productId, required this.inCart, required this.stock});
+  const _AddToCartRow({
+    required this.productId,
+    required this.productName,
+    required this.price,
+    this.imageUrl,
+    this.sku,
+    required this.inCart,
+    required this.stock,
+  });
 
   @override
   State<_AddToCartRow> createState() => _AddToCartRowState();
 }
 
 class _AddToCartRowState extends State<_AddToCartRow> {
-  bool _busy = false;
-
   Future<void> _add() async {
     if (widget.stock <= 0) return;
-    setState(() => _busy = true);
     try {
-      await context.read<CartProvider>().upsert(widget.productId, widget.inCart + 1);
+      await context.read<CartProvider>().upsert(
+            widget.productId,
+            widget.inCart + 1,
+            productName: widget.productName,
+            price: widget.price,
+            imageUrl: widget.imageUrl,
+            sku: widget.sku,
+          );
     } catch (e) {
       if (mounted) showSnack(context, e.toString(), isError: true);
     }
-    if (mounted) setState(() => _busy = false);
   }
 
   Future<void> _remove() async {
-    setState(() => _busy = true);
     try {
       if (widget.inCart <= 1) {
         await context.read<CartProvider>().remove(widget.productId);
       } else {
-        await context.read<CartProvider>().upsert(widget.productId, widget.inCart - 1);
+        await context.read<CartProvider>().upsert(
+              widget.productId,
+              widget.inCart - 1,
+              productName: widget.productName,
+              price: widget.price,
+              imageUrl: widget.imageUrl,
+              sku: widget.sku,
+            );
       }
-    } catch (_) {}
-    if (mounted) setState(() => _busy = false);
+    } catch (e) {
+      if (mounted) showSnack(context, e.toString(), isError: true);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_busy) return const SizedBox(height: 32, child: Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primary))));
     if (widget.inCart == 0) {
       return SizedBox(
         width: double.infinity,

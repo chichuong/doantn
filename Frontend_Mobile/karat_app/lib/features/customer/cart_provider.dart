@@ -61,19 +61,45 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> upsert(String productId, int qty) async {
+  Future<void> upsert(
+    String productId,
+    int qty, {
+    String? productName,
+    double? price,
+    String? imageUrl,
+    String? sku,
+  }) async {
     final idx = _items.indexWhere((i) => i.productId == productId);
     final prevQty = idx >= 0 ? _items[idx].quantity : null;
+    bool insertedOptimistically = false;
+
     if (idx >= 0) {
       _items[idx].quantity = qty;
       notifyListeners();
+    } else if (productName != null && price != null) {
+      _items.add(CartItem(
+        productId: productId,
+        productName: productName,
+        sku: sku,
+        imageUrl: imageUrl,
+        price: price,
+        quantity: qty,
+      ));
+      insertedOptimistically = true;
+      notifyListeners();
     }
+
     try {
       await CustomerService.upsertCartItem(productId, qty);
-      await fetchCart(silent: true);
+      if (idx < 0 && !insertedOptimistically) {
+        await fetchCart(silent: true);
+      }
     } catch (e) {
       if (idx >= 0 && prevQty != null) {
         _items[idx].quantity = prevQty;
+        notifyListeners();
+      } else if (insertedOptimistically) {
+        _items.removeWhere((i) => i.productId == productId);
         notifyListeners();
       }
       rethrow;
@@ -84,6 +110,18 @@ class CartProvider extends ChangeNotifier {
     await CustomerService.removeCartItem(productId);
     _items.removeWhere((i) => i.productId == productId);
     notifyListeners();
+  }
+
+  Future<void> clearAll() async {
+    final ids = _items.map((e) => e.productId).toList();
+    _items = [];
+    notifyListeners();
+    if (ids.isEmpty) return;
+    try {
+      await Future.wait(ids.map((id) => CustomerService.removeCartItem(id)));
+    } catch (_) {
+      await fetchCart(silent: true);
+    }
   }
 
   void clear() {

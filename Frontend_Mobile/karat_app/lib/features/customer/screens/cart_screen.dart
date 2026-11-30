@@ -22,17 +22,25 @@ class CartScreen extends StatelessWidget {
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
-                  builder: (_) => AlertDialog(
+                  builder: (dialogContext) => AlertDialog(
                     backgroundColor: AppTheme.card,
                     title: const Text('Xóa giỏ hàng', style: TextStyle(color: AppTheme.textPrimary)),
                     content: const Text('Bạn có chắc muốn xóa toàn bộ giỏ hàng?', style: TextStyle(color: AppTheme.textSecondary)),
                     actions: [
-                      TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
-                      TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Xóa', style: TextStyle(color: AppTheme.error))),
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(false),
+                        child: const Text('Hủy'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(true),
+                        child: const Text('Xóa', style: TextStyle(color: AppTheme.error)),
+                      ),
                     ],
                   ),
                 );
-                if (confirm == true) cart.clear();
+                if (confirm == true) {
+                  await cart.clearAll();
+                }
               },
               child: const Text('Xóa tất cả', style: TextStyle(color: AppTheme.error, fontSize: 13)),
             ),
@@ -103,10 +111,7 @@ class _CartItemTile extends StatefulWidget {
 }
 
 class _CartItemTileState extends State<_CartItemTile> {
-  bool _busy = false;
-
   Future<void> _update(int newQty) async {
-    setState(() => _busy = true);
     try {
       final cart = context.read<CartProvider>();
       if (newQty <= 0) {
@@ -117,7 +122,6 @@ class _CartItemTileState extends State<_CartItemTile> {
     } catch (e) {
       if (mounted) showSnack(context, e.toString(), isError: true);
     }
-    if (mounted) setState(() => _busy = false);
   }
 
   @override
@@ -160,20 +164,27 @@ class _CartItemTileState extends State<_CartItemTile> {
                 ],
               ),
             ),
-            // Qty controls
-            _busy
-                ? const SizedBox(width: 80, child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primary))))
-                : Row(
-                    children: [
-                      _Btn(icon: Icons.remove, onTap: () => _update(widget.item.quantity - 1)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        child: Text('${widget.item.quantity}',
-                            style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold, fontSize: 15)),
-                      ),
-                      _Btn(icon: Icons.add, onTap: () => _update(widget.item.quantity + 1)),
-                    ],
-                  ),
+            // Qty controls & Delete item
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Btn(icon: Icons.remove, onTap: () => _update(widget.item.quantity - 1)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text('${widget.item.quantity}',
+                      style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold, fontSize: 15)),
+                ),
+                _Btn(icon: Icons.add, onTap: () => _update(widget.item.quantity + 1)),
+                const SizedBox(width: 6),
+                IconButton(
+                  onPressed: () => _update(0),
+                  icon: const Icon(Icons.delete_outline, color: AppTheme.error, size: 20),
+                  tooltip: 'Xóa sản phẩm',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                ),
+              ],
+            ),
           ],
         ),
       );
