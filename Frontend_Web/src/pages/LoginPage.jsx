@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api/authApi';
 import { WarehouseBrandMark } from '../components/common/Navbar';
@@ -41,6 +41,8 @@ export const LoginPage = () => {
   const location = useLocation();
 
   const isExpired = new URLSearchParams(location.search).get('expired') === 'true';
+  const redirectTo = location.state?.from || '/';
+  const loginNotice = location.state?.message || '';
 
   const switchMode = (newMode) => {
     setMode(newMode);
@@ -63,7 +65,7 @@ export const LoginPage = () => {
       setLoading(true);
       setError('');
       await login(email.trim(), password);
-      navigate('/', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.message || 'Đăng nhập không thành công. Vui lòng kiểm tra lại thông tin.');
     } finally {
@@ -118,7 +120,7 @@ export const LoginPage = () => {
       });
       setSuccess('Xác thực OTP & đăng ký tài khoản thành công! Đang đăng nhập...');
       await login(email.trim(), password);
-      navigate('/', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.message || 'Xác thực OTP hoặc đăng ký không thành công.');
     } finally {
@@ -246,6 +248,16 @@ export const LoginPage = () => {
             >
               <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
               <span>Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</span>
+            </div>
+          )}
+
+          {loginNotice && !isExpired && (
+            <div
+              role="status"
+              className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+              <span>{loginNotice}</span>
             </div>
           )}
 
@@ -669,6 +681,16 @@ export const LoginPage = () => {
                 </button>
               </>
             )}
+          </div>
+
+          <div className="text-center">
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Xem sản phẩm không cần đăng nhập</span>
+            </Link>
           </div>
         </div>
       </main>

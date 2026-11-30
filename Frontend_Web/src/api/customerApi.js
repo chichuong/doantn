@@ -1,7 +1,7 @@
 import axiosClient from './axiosClient';
 
 export const customerApi = {
-  getCatalog: (params) => axiosClient.get('/customer/catalog', { params }),
+  getCatalog: (params) => axiosClient.get('/catalog/products', { params }),
   getCategories: (params) => axiosClient.get('/catalog/categories', { params }),
 
   getCart: () => axiosClient.get('/customer/cart'),

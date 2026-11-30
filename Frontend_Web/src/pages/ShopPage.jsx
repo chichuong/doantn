@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ShoppingCart,
   ClipboardList,
@@ -54,6 +55,14 @@ const formatShortOrderCode = (orderNumber, fallbackId) => {
 
 export const ShopPage = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const requireAuthForPurchase = useCallback(
+    (message = 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ và mua hàng.') => {
+      navigate('/login', { state: { from: '/shop', message } });
+    },
+    [navigate]
+  );
 
   // 4 phân mục đồng bộ với ứng dụng Flutter Mobile: 'catalog' | 'cart' | 'orders' | 'profile'
   const [activeTab, setActiveTab] = useState('catalog');
@@ -85,7 +94,6 @@ export const ShopPage = () => {
     phone: '',
     addressLine: '',
     ward: '',
-    district: '',
     province: '',
     isDefault: true,
   });
@@ -139,6 +147,11 @@ export const ShopPage = () => {
 
   // Load Cart
   const loadCart = useCallback(async () => {
+    if (!user) {
+      setCartItems([]);
+      setCartSubtotal(0);
+      return;
+    }
     setLoadingCart(true);
     try {
       const res = await customerApi.getCart();
@@ -156,10 +169,15 @@ export const ShopPage = () => {
     } finally {
       setLoadingCart(false);
     }
-  }, []);
+  }, [user]);
 
   // Load Addresses
   const loadAddresses = useCallback(async () => {
+    if (!user) {
+      setAddresses([]);
+      setSelectedAddressId('');
+      return;
+    }
     try {
       const res = await customerApi.getAddresses();
       const list = res?.data || res || [];
@@ -171,10 +189,14 @@ export const ShopPage = () => {
     } catch {
       setAddresses([]);
     }
-  }, []);
+  }, [user]);
 
   // Load Orders
   const loadOrders = useCallback(async () => {
+    if (!user) {
+      setOrders([]);
+      return;
+    }
     setLoadingOrders(true);
     try {
       const params = { page: 1, limit: 30 };
@@ -186,23 +208,34 @@ export const ShopPage = () => {
     } finally {
       setLoadingOrders(false);
     }
-  }, [orderStatusFilter]);
+  }, [orderStatusFilter, user]);
 
   useEffect(() => {
     loadCategories();
-    loadCart();
-    loadAddresses();
-  }, [loadCategories, loadCart, loadAddresses]);
+  }, [loadCategories]);
+
+  useEffect(() => {
+    if (user) {
+      loadCart();
+      loadAddresses();
+    } else {
+      setCartItems([]);
+      setCartSubtotal(0);
+      setAddresses([]);
+      setSelectedAddressId('');
+      setOrders([]);
+    }
+  }, [user, loadCart, loadAddresses]);
 
   useEffect(() => {
     loadCatalog();
   }, [loadCatalog]);
 
   useEffect(() => {
-    if (activeTab === 'orders') {
+    if (activeTab === 'orders' && user) {
       loadOrders();
     }
-  }, [activeTab, loadOrders]);
+  }, [activeTab, user, loadOrders]);
 
   const getCartQty = (productId) => {
     const found = cartItems.find((i) => i.product_id === productId);
@@ -210,6 +243,10 @@ export const ShopPage = () => {
   };
 
   const handleUpdateCartQty = async (productId, nextQty) => {
+    if (!user) {
+      requireAuthForPurchase('Vui lòng đăng nhập để thêm sản phẩm vào giỏ và mua hàng.');
+      return;
+    }
     try {
       if (nextQty <= 0) {
         await customerApi.removeCartItem(productId);
@@ -263,7 +300,6 @@ export const ShopPage = () => {
         phone: addressForm.phone.trim(),
         addressLine: addressForm.addressLine.trim(),
         ward: addressForm.ward.trim() || undefined,
-        district: addressForm.district.trim() || undefined,
         province: addressForm.province.trim(),
         isDefault: addressForm.isDefault,
       });
@@ -274,7 +310,6 @@ export const ShopPage = () => {
         phone: '',
         addressLine: '',
         ward: '',
-        district: '',
         province: '',
         isDefault: true,
       });
@@ -376,6 +411,10 @@ export const ShopPage = () => {
           <button
             type="button"
             onClick={() => {
+              if (!user) {
+                requireAuthForPurchase('Vui lòng đăng nhập để xem giỏ hàng và thanh toán.');
+                return;
+              }
               setActiveTab('cart');
               setSelectedProduct(null);
             }}
@@ -397,6 +436,10 @@ export const ShopPage = () => {
           <button
             type="button"
             onClick={() => {
+              if (!user) {
+                requireAuthForPurchase('Vui lòng đăng nhập để theo dõi đơn hàng của bạn.');
+                return;
+              }
               setActiveTab('orders');
               setSelectedProduct(null);
             }}
@@ -413,6 +456,10 @@ export const ShopPage = () => {
           <button
             type="button"
             onClick={() => {
+              if (!user) {
+                requireAuthForPurchase('Vui lòng đăng nhập để quản lý sổ địa chỉ giao hàng.');
+                return;
+              }
               setActiveTab('profile');
               setSelectedProduct(null);
             }}
@@ -1088,22 +1135,14 @@ export const ShopPage = () => {
               required
             />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">Phường / Xã</label>
               <input
                 type="text"
                 value={addressForm.ward}
                 onChange={(e) => setAddressForm({ ...addressForm, ward: e.target.value })}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2"
-              />
-            </div>
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">Quận / Huyện</label>
-              <input
-                type="text"
-                value={addressForm.district}
-                onChange={(e) => setAddressForm({ ...addressForm, district: e.target.value })}
+                placeholder="VD: Phường Bến Nghé"
                 className="w-full border border-slate-300 rounded-lg px-3 py-2"
               />
             </div>
@@ -1113,6 +1152,7 @@ export const ShopPage = () => {
                 type="text"
                 value={addressForm.province}
                 onChange={(e) => setAddressForm({ ...addressForm, province: e.target.value })}
+                placeholder="VD: TP. Hồ Chí Minh"
                 className="w-full border border-slate-300 rounded-lg px-3 py-2"
                 required
               />

@@ -328,35 +328,46 @@ export const Navbar = ({
 
             <span className="hidden sm:block w-px h-6 bg-white/12 mx-0.5" aria-hidden="true" />
 
-            {/* User Profile & Logout */}
-            <div className="flex items-center gap-2.5">
-              <div className="relative">
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#f7d268] to-[#b8860b] text-[#0f172a] font-extrabold text-xs flex items-center justify-center ring-2 ring-white/15">
-                  {initials}
+            {/* User Profile & Logout / Guest Login */}
+            {user ? (
+              <div className="flex items-center gap-2.5">
+                <div className="relative">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#f7d268] to-[#b8860b] text-[#0f172a] font-extrabold text-xs flex items-center justify-center ring-2 ring-white/15">
+                    {initials}
+                  </div>
+                  <span
+                    className="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0f172a] absolute -bottom-0.5 -right-0.5"
+                    aria-hidden="true"
+                  />
                 </div>
-                <span
-                  className="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0f172a] absolute -bottom-0.5 -right-0.5"
-                  aria-hidden="true"
-                />
-              </div>
 
-              <div className="hidden xl:block text-left leading-tight">
-                <div className="text-[13px] font-semibold text-white max-w-[140px] truncate">
-                  {displayName}
+                <div className="hidden xl:block text-left leading-tight">
+                  <div className="text-[13px] font-semibold text-white max-w-[140px] truncate">
+                    {displayName}
+                  </div>
+                  <div className="text-[11px] text-slate-400">{roleLabel}</div>
                 </div>
-                <div className="text-[11px] text-slate-400">{roleLabel}</div>
-              </div>
 
-              <button
-                type="button"
-                onClick={logout}
-                title="Đăng xuất"
-                aria-label="Đăng xuất"
-                className="p-2 rounded-xl text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 border border-transparent hover:border-rose-400/25 transition"
+                <button
+                  type="button"
+                  onClick={logout}
+                  title="Đăng xuất"
+                  aria-label="Đăng xuất"
+                  className="p-2 rounded-xl text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 border border-transparent hover:border-rose-400/25 transition"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                state={{ from: '/shop' }}
+                className="wm-btn wm-btn-primary !h-9 !px-3.5 text-xs shadow-sm inline-flex items-center gap-1.5"
               >
-                <LogOut className="w-4 h-4" />
-              </button>
-            </div>
+                <span>Đăng nhập</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
           </div>
         </div>
 

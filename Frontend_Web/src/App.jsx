@@ -197,6 +197,17 @@ const ProtectedContent = () => {
   );
 };
 
+const PublicShopShell = () => (
+  <div className="h-[100dvh] overflow-hidden bg-[#0f172a] flex flex-col font-sans text-slate-900">
+    <Navbar isCustomerOnly />
+    <div className="flex-1 flex min-h-0 overflow-hidden bg-[#f8fafc] lg:rounded-t-[22px] shadow-[0_-8px_28px_rgba(0,0,0,0.22)] relative z-10">
+      <main className="min-w-0 flex-1 flex flex-col overflow-hidden bg-[#f8fafc]">
+        <ShopPage />
+      </main>
+    </div>
+  </div>
+);
+
 const ProtectedLayout = () => {
   const { user, loading } = useAuth();
   if (loading) {
@@ -215,7 +226,17 @@ const ProtectedLayout = () => {
       </div>
     );
   }
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) {
+    return (
+      <PosProvider>
+        <Routes>
+          <Route path="/" element={<PublicShopShell />} />
+          <Route path="/shop" element={<PublicShopShell />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </PosProvider>
+    );
+  }
   return (
     <PosProvider>
       <ProtectedContent />
