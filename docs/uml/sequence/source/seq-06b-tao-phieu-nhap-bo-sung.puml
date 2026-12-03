@@ -1,0 +1,54 @@
+@startuml seq-06b-tao-phieu-nhap-bo-sung
+title Sơ đồ tuần tự: 2. Tạo phiếu nhập bổ sung từ cảnh báo
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 185
+skinparam ParticipantPadding 12
+skinparam BoxPadding 10
+skinparam ActorBorderColor #1E293B
+skinparam ActorBackgroundColor #F1F5F9
+skinparam BoundaryBorderColor #1E293B
+skinparam BoundaryBackgroundColor #F8FAFC
+skinparam ControlBorderColor #1E293B
+skinparam ControlBackgroundColor #F8FAFC
+skinparam DatabaseBorderColor #1E293B
+skinparam DatabaseBackgroundColor #EFF6FF
+skinparam ArrowColor #1E293B
+skinparam LifeLineBorderColor #64748B
+skinparam LifeLineBackgroundColor #E2E8F0
+
+hide footbox
+autonumber
+
+actor "Quản lý" as Manager
+boundary "Trang Dự báo AI\n(ForecastingPage.jsx)" as UI
+control "ForecastingController\n(forecasting.controller.js)" as Ctrl
+control "ForecastingService\n(forecasting.service.js)" as Svc
+control "ForecastingPythonClient\n(forecasting-python.service.js)" as PyClient
+control "Python FastAPI\n(main.py - LightGBM)" as FastAPI
+control "WarehouseController\n(warehouse.controller.js)" as WhCtrl
+database "Database\n(forecast_runs, inventory_alerts)" as DB
+
+== 2. Tạo phiếu nhập bổ sung từ cảnh báo ==
+opt Quản lý nhấn Tạo phiếu nhập đề xuất
+  Manager -> UI : Chọn các SKU cảnh báo và nhấn Tạo phiếu nhập
+  activate UI
+  UI -> WhCtrl : POST /api/v1/warehouse/documents\n(type='receipt', items thiếu hụt)
+  activate WhCtrl
+  WhCtrl -> DB : Lưu phiếu nhập kho trạng thái 'pending'
+  activate DB
+  DB --> WhCtrl : Phiếu nhập đề xuất
+  deactivate DB
+  WhCtrl --> UI : 201 Created
+  deactivate WhCtrl
+  UI --> Manager : Mở phiếu nhập chờ phê duyệt
+  deactivate UI
+end
+
+@enduml

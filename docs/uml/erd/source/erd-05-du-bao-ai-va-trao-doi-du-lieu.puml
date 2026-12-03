@@ -1,0 +1,90 @@
+@startuml erd-05-du-bao-ai-va-trao-doi-du-lieu
+title ERD Chi Tiết 5: Dự Báo Nhu Cầu AI & Nhập/Xuất Dữ Liệu
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 45
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #1E293B
+skinparam ArrowColor #1E293B
+
+hide circle
+hide methods
+
+entity "users" as users {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * email : VARCHAR(255) <<UQ>>
+}
+
+entity "warehouses" as warehouses {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * code : VARCHAR(30) <<UQ>>
+}
+
+entity "products" as products {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * sku : VARCHAR(60) <<UQ>>
+  * name : NVARCHAR(180)
+  * reorder_level : INT
+}
+
+entity "forecast_runs" as forecast_runs {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * model_name : VARCHAR(80)
+  * status : VARCHAR(20)
+  * lookback_days : INT
+  * horizon_days : INT
+  * from_date : DATE
+  * to_date : DATE
+  mae : DECIMAL(14,4)
+  rmse : DECIMAL(14,4)
+  created_by : UNIQUEIDENTIFIER <<FK>>
+  warehouse_id : UNIQUEIDENTIFIER <<FK>>
+  * metadata : NVARCHAR(MAX)
+}
+
+entity "forecast_values" as forecast_values {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * run_id : UNIQUEIDENTIFIER <<FK>>
+  * product_id : UNIQUEIDENTIFIER <<FK>>
+  warehouse_id : UNIQUEIDENTIFIER <<FK>>
+  * forecast_date : DATE
+  * predicted_quantity : DECIMAL(14,2)
+  * lower_bound : DECIMAL(14,2)
+  * upper_bound : DECIMAL(14,2)
+}
+
+entity "data_exchange_jobs" as data_exchange_jobs {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * operation : VARCHAR(20)
+  * data_type : VARCHAR(30)
+  file_name : NVARCHAR(255)
+  file_format : VARCHAR(10)
+  * status : VARCHAR(20)
+  * total_rows : INT
+  * success_rows : INT
+  * error_rows : INT
+  * errors : NVARCHAR(MAX)
+  * error_details : NVARCHAR(MAX)
+  created_by : UNIQUEIDENTIFIER <<FK>>
+}
+
+users |o--o{ forecast_runs : "created_by"
+warehouses |o--o{ forecast_runs : "warehouse_id"
+forecast_runs ||--o{ forecast_values : "run_id"
+products ||--o{ forecast_values : "product_id"
+warehouses |o--o{ forecast_values : "warehouse_id"
+users |o--o{ data_exchange_jobs : "created_by"
+
+@enduml

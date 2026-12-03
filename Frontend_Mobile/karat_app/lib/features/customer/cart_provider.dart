@@ -7,6 +7,7 @@ class CartItem {
   final String? sku;
   final String? imageUrl;
   final double price;
+  final int? availableQuantity;
   int quantity;
 
   CartItem({
@@ -15,6 +16,7 @@ class CartItem {
     this.sku,
     this.imageUrl,
     required this.price,
+    this.availableQuantity,
     required this.quantity,
   });
 
@@ -24,6 +26,7 @@ class CartItem {
         sku: j['sku'],
         imageUrl: j['image_url'] ?? j['imageUrl'],
         price: double.tryParse((j['sale_price'] ?? j['price'] ?? j['selling_price'])?.toString() ?? '0') ?? 0,
+        availableQuantity: int.tryParse((j['available_quantity'] ?? j['available_stock'])?.toString() ?? ''),
         quantity: int.tryParse(j['quantity']?.toString() ?? '1') ?? 1,
       );
 
@@ -40,6 +43,8 @@ class CartProvider extends ChangeNotifier {
   String? get error => _error;
   int get totalItems => _items.fold(0, (sum, i) => sum + i.quantity);
   double get totalAmount => _items.fold(0.0, (sum, i) => sum + i.subtotal);
+  bool get hasOverStockItem =>
+      _items.any((i) => i.availableQuantity != null && i.quantity > i.availableQuantity!);
 
   Future<void> fetchCart({bool silent = false}) async {
     if (!silent) {
@@ -68,8 +73,14 @@ class CartProvider extends ChangeNotifier {
     double? price,
     String? imageUrl,
     String? sku,
+    int? availableQuantity,
   }) async {
     final idx = _items.indexWhere((i) => i.productId == productId);
+    final effectiveStock = availableQuantity ?? (idx >= 0 ? _items[idx].availableQuantity : null);
+    if (effectiveStock != null && qty > effectiveStock) {
+      throw Exception('Số lượng không được vượt quá tồn kho khả dụng (còn $effectiveStock)');
+    }
+
     final prevQty = idx >= 0 ? _items[idx].quantity : null;
     bool insertedOptimistically = false;
 
@@ -83,6 +94,7 @@ class CartProvider extends ChangeNotifier {
         sku: sku,
         imageUrl: imageUrl,
         price: price,
+        availableQuantity: availableQuantity,
         quantity: qty,
       ));
       insertedOptimistically = true;

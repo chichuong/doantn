@@ -1,0 +1,70 @@
+@startuml seq-01b-xac-thuc-otp-va-tao-tai-khoan
+title Sơ đồ tuần tự: 2. Xác thực OTP và tạo tài khoản
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 190
+skinparam ParticipantPadding 14
+skinparam BoxPadding 10
+skinparam SequenceBoxBorderColor #94A3B8
+skinparam SequenceBoxBackgroundColor #F8FAFC
+skinparam ActorBorderColor #1E293B
+skinparam ActorBackgroundColor #F1F5F9
+skinparam ParticipantBorderColor #1E293B
+skinparam ParticipantBackgroundColor #F8FAFC
+skinparam DatabaseBorderColor #1E293B
+skinparam DatabaseBackgroundColor #EFF6FF
+skinparam ArrowColor #1E293B
+skinparam LifeLineBorderColor #64748B
+skinparam LifeLineBackgroundColor #E2E8F0
+
+hide footbox
+autonumber
+
+actor "Khách hàng" as User
+boundary "Giao diện Đăng nhập\n(LoginPage.jsx)" as UI
+control "AuthController\n(auth.controller.js)" as Ctrl
+control "AuthService\n(auth.service.js)" as Svc
+database "Database\n(users, email_otp_verifications)" as DB
+control "Email Service\n(email.js)" as Mail
+
+== 2. Xác thực OTP và tạo tài khoản ==
+User -> UI : Nhập mã OTP 6 số và nhấn Xác nhận
+activate UI
+UI -> Ctrl : POST /api/v1/auth/register\n({ fullName, email, password, otp })
+activate Ctrl
+Ctrl -> Svc : register(payload)
+activate Svc
+Svc -> DB : BEGIN; SELECT users;\nSELECT email_otp_verifications FOR UPDATE
+activate DB
+DB --> Svc : Bản ghi OTP mới nhất
+deactivate DB
+
+alt OTP không tồn tại, hết hạn hoặc sai mã
+  Svc -> DB : Cập nhật attempts (nếu sai) & COMMIT/ROLLBACK
+  activate DB
+  DB --> Svc : Hoàn tất giao dịch
+  deactivate DB
+  Svc --> Ctrl : Ném AppError(400 / 409)
+  Ctrl --> UI : 400 Bad Request / 409 Conflict
+  UI --> User : Thông báo OTP không hợp lệ
+else OTP hợp lệ
+  Svc -> DB : UPDATE verified_at = NOW();\nINSERT users (scrypt hash, role='customer'); COMMIT
+  activate DB
+  DB --> Svc : Thông tin user mới tạo
+  deactivate DB
+  Svc -> Svc : Ký JWT HS256 (signToken, 7 ngày)
+  Svc --> Ctrl : { token, user }
+  Ctrl --> UI : 201 Created ({ data: { token, user } })
+  UI --> User : Lưu JWT và chuyển vào trang Cửa hàng
+end
+deactivate Svc
+deactivate Ctrl
+deactivate UI
+
+@enduml

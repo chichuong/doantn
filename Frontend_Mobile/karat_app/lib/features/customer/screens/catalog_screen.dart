@@ -273,7 +273,7 @@ class _AddToCartRow extends StatefulWidget {
 
 class _AddToCartRowState extends State<_AddToCartRow> {
   Future<void> _add() async {
-    if (widget.stock <= 0) return;
+    if (widget.stock <= 0 || widget.inCart >= widget.stock) return;
     try {
       await context.read<CartProvider>().upsert(
             widget.productId,
@@ -282,6 +282,7 @@ class _AddToCartRowState extends State<_AddToCartRow> {
             price: widget.price,
             imageUrl: widget.imageUrl,
             sku: widget.sku,
+            availableQuantity: widget.stock,
           );
     } catch (e) {
       if (mounted) showSnack(context, e.toString(), isError: true);
@@ -300,6 +301,7 @@ class _AddToCartRowState extends State<_AddToCartRow> {
               price: widget.price,
               imageUrl: widget.imageUrl,
               sku: widget.sku,
+              availableQuantity: widget.stock,
             );
       }
     } catch (e) {

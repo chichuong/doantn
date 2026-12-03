@@ -1,0 +1,61 @@
+@startuml seq-03c-duyet-chuyen-khoan-thu-cong
+title Sơ đồ tuần tự: 3. Duyệt chuyển khoản thủ công
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 185
+skinparam ParticipantPadding 12
+skinparam BoxPadding 10
+skinparam ActorBorderColor #1E293B
+skinparam ActorBackgroundColor #F1F5F9
+skinparam BoundaryBorderColor #1E293B
+skinparam BoundaryBackgroundColor #F8FAFC
+skinparam ControlBorderColor #1E293B
+skinparam ControlBackgroundColor #F8FAFC
+skinparam EntityBorderColor #1E293B
+skinparam EntityBackgroundColor #F8FAFC
+skinparam DatabaseBorderColor #1E293B
+skinparam DatabaseBackgroundColor #EFF6FF
+skinparam ArrowColor #1E293B
+skinparam LifeLineBorderColor #64748B
+skinparam LifeLineBackgroundColor #E2E8F0
+
+hide footbox
+autonumber
+
+actor "Khách hàng" as Cust
+actor "Kế toán /\nQuản lý" as Reviewer
+boundary "Web / Mobile App\n(ShopPage / CustomerApp)" as UI
+control "Customer & Payment\nController" as Ctrl
+control "CustomerService &\nPaymentService" as Svc
+entity "CustomerModel, PaymentModel\n& InventoryService" as Model
+database "Database\n(orders, inventory_reservations)" as DB
+
+== 3. Duyệt chuyển khoản thủ công ==
+Reviewer -> UI : Đối chiếu sao kê và nhấn Duyệt (approve)
+activate UI
+UI -> Ctrl : PATCH /api/v1/payments/transfer-requests/:requestId/review
+activate Ctrl
+Ctrl -> Svc : review(requestId, body, reviewerId)
+activate Svc
+Svc -> Model : reviewTransfer(...)
+activate Model
+Model -> DB : BEGIN; Khóa bank_transfer_requests & orders;\nINSERT payments; UPDATE orders.payment_status='paid';\nUPDATE inventory_reservations.expires_at=NULL;\nrecordOrderStateEvent; COMMIT
+activate DB
+DB --> Model : Kết quả duyệt thanh toán
+deactivate DB
+Model --> Svc : result
+deactivate Model
+Svc --> Ctrl : result
+deactivate Svc
+Ctrl --> UI : 200 OK
+deactivate Ctrl
+UI --> Reviewer : Cập nhật trạng thái Đã thanh toán
+deactivate UI
+
+@enduml

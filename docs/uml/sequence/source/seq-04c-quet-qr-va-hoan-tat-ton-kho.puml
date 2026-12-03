@@ -1,0 +1,101 @@
+@startuml seq-04c-quet-qr-va-hoan-tat-ton-kho
+title Sơ đồ tuần tự: 3. Quét mã QR và Hoàn tất cập nhật tồn kho
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 185
+skinparam ParticipantPadding 10
+skinparam BoxPadding 10
+skinparam ActorBorderColor #1E293B
+skinparam ActorBackgroundColor #F1F5F9
+skinparam BoundaryBorderColor #1E293B
+skinparam BoundaryBackgroundColor #F8FAFC
+skinparam ControlBorderColor #1E293B
+skinparam ControlBackgroundColor #F8FAFC
+skinparam EntityBorderColor #1E293B
+skinparam EntityBackgroundColor #F8FAFC
+skinparam DatabaseBorderColor #1E293B
+skinparam DatabaseBackgroundColor #EFF6FF
+skinparam ArrowColor #1E293B
+skinparam LifeLineBorderColor #64748B
+skinparam LifeLineBackgroundColor #E2E8F0
+
+hide footbox
+autonumber
+
+actor "Nhân viên kho" as Staff
+actor "Quản lý" as Manager
+boundary "Web / Mobile App" as App
+boundary "Camera ESP32-S3\n(IoT Device)" as IoT
+control "WarehouseController\n(warehouse.controller.js)" as Ctrl
+control "WarehouseService\n(warehouse.service.js)" as Svc
+entity "WarehouseModel &\nInventoryModel" as Model
+database "Database\n(warehouse_documents, inventory)" as DB
+
+== 3. Quét mã QR và Hoàn tất cập nhật tồn kho ==
+alt Quét QR bằng thiết bị Camera ESP32-S3
+  IoT -> IoT : Core 1 giải mã QR bằng thư viện quirc
+  activate IoT
+  IoT -> Ctrl : GET /api/v1/warehouse/documents/lookup?qr=...\n(Header X-Device-Token)
+  activate Ctrl
+else Quét QR bằng Mobile App
+  Staff -> App : Quét mã QR trên phiếu kho
+  activate App
+  App -> Ctrl : GET /api/v1/warehouse/documents/lookup?qr=...\n(Bearer JWT)
+end
+
+Ctrl -> Svc : lookupByQr(qr, userId)
+activate Svc
+Svc -> Model : markQrScannedAndFindDocument(qr, userId)
+activate Model
+Model -> DB : UPDATE qr_scanned_at = NOW();\nSELECT phiếu & các dòng hàng
+activate DB
+DB --> Model : Chi tiết phiếu đã xác thực QR
+deactivate DB
+Model --> Svc : document
+deactivate Model
+Svc --> Ctrl : document
+deactivate Svc
+Ctrl --> IoT : 200 OK (nếu nguồn từ ESP32-S3)
+deactivate IoT
+Ctrl --> App : 200 OK (nếu nguồn từ App)
+deactivate Ctrl
+
+Staff -> App : Nhấn Hoàn tất phiếu kho
+App -> Ctrl : POST /api/v1/warehouse/documents/:id/complete
+activate Ctrl
+Ctrl -> Svc : completeDocument(id, actualItems, userId)
+activate Svc
+Svc -> Model : completeDocument(...)
+activate Model
+Model -> DB : BEGIN; SELECT FOR UPDATE\n(Kiểm tra status='approved' & qr_scanned_at != NULL)
+activate DB
+DB --> Model : Dữ liệu phiếu & danh sách dòng hàng
+deactivate DB
+
+loop Từng dòng sản phẩm trong phiếu
+  Model -> DB : changeStock (lockInventory, cập nhật quantity,\nINSERT inventory_transactions)
+  activate DB
+  DB --> Model : Tồn kho mới
+  deactivate DB
+end
+
+Model -> DB : UPDATE warehouse_documents\nSET status='completed', completed_by, completed_at; COMMIT
+activate DB
+DB --> Model : Phiếu đã hoàn tất
+deactivate DB
+Model --> Svc : completedDocument
+deactivate Model
+Svc --> Ctrl : completedDocument
+deactivate Svc
+Ctrl --> App : 200 OK
+deactivate Ctrl
+App --> Staff : Thông báo cập nhật tồn kho thành công
+deactivate App
+
+@enduml

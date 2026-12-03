@@ -1,0 +1,83 @@
+@startuml seq-05a-xac-nhan-don-va-chuan-bi-dong-goi
+title Sơ đồ tuần tự: 1. Xác nhận đơn và Chuẩn bị đóng gói
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 185
+skinparam ParticipantPadding 10
+skinparam BoxPadding 10
+skinparam ActorBorderColor #1E293B
+skinparam ActorBackgroundColor #F1F5F9
+skinparam BoundaryBorderColor #1E293B
+skinparam BoundaryBackgroundColor #F8FAFC
+skinparam ControlBorderColor #1E293B
+skinparam ControlBackgroundColor #F8FAFC
+skinparam EntityBorderColor #1E293B
+skinparam EntityBackgroundColor #F8FAFC
+skinparam DatabaseBorderColor #1E293B
+skinparam DatabaseBackgroundColor #EFF6FF
+skinparam ArrowColor #1E293B
+skinparam LifeLineBorderColor #64748B
+skinparam LifeLineBackgroundColor #E2E8F0
+
+hide footbox
+autonumber
+
+actor "Quản lý" as Manager
+actor "Nhân viên\nxử lý / Kho" as Staff
+actor "Shipper" as Shipper
+boundary "Web / Mobile App" as App
+control "OrderProcessing &\nWarehouse / Shipping Ctrl" as Ctrl
+control "OrderProcessing, Warehouse\n& Shipping Service" as Svc
+entity "Models &\nInventoryService" as Model
+database "Database\n(orders, shipments, inventory)" as DB
+
+== 1. Xác nhận đơn và Chuẩn bị đóng gói ==
+Manager -> App : Xác nhận đơn hàng trực tuyến
+activate App
+App -> Ctrl : POST /api/v1/order-processing/orders/:id/confirm
+activate Ctrl
+Ctrl -> Svc : confirm(orderId, body, userId)
+activate Svc
+Svc -> Model : confirmOnlineOrder(orderId)
+activate Model
+Model -> DB : BEGIN; transitionOrder(pending -> confirmed);\nINSERT order_processing_tasks (status='pending'); COMMIT
+activate DB
+DB --> Model : Đơn đã xác nhận
+deactivate DB
+Model --> Svc : result
+deactivate Model
+Svc --> Ctrl : result
+deactivate Svc
+Ctrl --> App : 200 OK
+deactivate Ctrl
+App --> Manager : Hiển thị trạng thái 'confirmed'
+deactivate App
+
+Staff -> App : Nhận xử lý & chuyển Sẵn sàng đóng gói
+activate App
+App -> Ctrl : PATCH /api/v1/order-processing/orders/:id/task
+activate Ctrl
+Ctrl -> Svc : update(orderId, { status: 'ready_to_pack' }, actor)
+activate Svc
+Svc -> Model : updateTaskStatus(...)
+activate Model
+Model -> DB : BEGIN; transitionOrder(confirmed -> ready_to_pack);\nUPDATE order_processing_tasks; COMMIT
+activate DB
+DB --> Model : Đơn sẵn sàng đóng gói
+deactivate DB
+Model --> Svc : result
+deactivate Model
+Svc --> Ctrl : result
+deactivate Svc
+Ctrl --> App : 200 OK
+deactivate Ctrl
+App --> Staff : Cho phép quét SKU để đóng gói
+deactivate App
+
+@enduml

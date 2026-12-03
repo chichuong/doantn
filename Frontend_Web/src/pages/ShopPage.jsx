@@ -253,6 +253,24 @@ export const ShopPage = () => {
     const prevItems = cartItems;
     const prevSubtotal = cartSubtotal;
 
+    const matchedSource =
+      products.find((p) => p.id === productId) ||
+      (selectedProduct?.id === productId ? selectedProduct : null) ||
+      prevItems.find((i) => i.product_id === productId);
+    const rawStock = matchedSource?.available_quantity ?? matchedSource?.available_stock;
+    const availableStock =
+      rawStock !== undefined && rawStock !== null ? Number(rawStock) : Infinity;
+
+    if (nextQty > 0 && Number.isFinite(availableStock) && nextQty > availableStock) {
+      showToast(
+        availableStock <= 0
+          ? 'Sản phẩm này hiện đã hết hàng.'
+          : `Số lượng không được vượt quá tồn kho khả dụng (còn ${availableStock}).`,
+        true
+      );
+      return;
+    }
+
     // Cập nhật giao diện ngay lập tức (optimistic update) không cần chờ reload
     let nextItems;
     if (nextQty <= 0) {
@@ -275,6 +293,8 @@ export const ShopPage = () => {
             image_url: prod.image_url || prod.imageUrl,
             sale_price: prod.sale_price ?? prod.price ?? 0,
             unit_price: prod.sale_price ?? prod.price ?? 0,
+            available_quantity: prod.available_quantity ?? prod.available_stock,
+            available_stock: prod.available_stock ?? prod.available_quantity,
             quantity: nextQty,
           },
         ];
@@ -307,6 +327,18 @@ export const ShopPage = () => {
 
   const handlePlaceOrder = async () => {
     if (cartItems.length === 0 || placingOrder) return;
+    const overStockItem = cartItems.find((item) => {
+      const stock = item.available_quantity ?? item.available_stock;
+      return stock !== undefined && stock !== null && Number(item.quantity) > Number(stock);
+    });
+    if (overStockItem) {
+      const stock = Number(overStockItem.available_quantity ?? overStockItem.available_stock ?? 0);
+      showToast(
+        `Sản phẩm "${overStockItem.name}" vượt quá tồn kho khả dụng (còn ${stock}). Vui lòng giảm số lượng.`,
+        true
+      );
+      return;
+    }
     if (!selectedAddressId || addresses.length === 0) {
       showToast('Vui lòng thêm và chọn địa chỉ nhận hàng trước khi đặt hàng.', true);
       setIsAddressModalOpen(true);
@@ -339,11 +371,16 @@ export const ShopPage = () => {
 
   const handleSaveAddress = async (e) => {
     e.preventDefault();
+    const cleanPhone = addressForm.phone.trim();
+    if (!/^\d{10}$/.test(cleanPhone)) {
+      showToast('Số điện thoại phải gồm đúng 10 chữ số.', true);
+      return;
+    }
     setSavingAddress(true);
     try {
       await customerApi.createAddress({
         recipientName: addressForm.recipientName.trim(),
-        phone: addressForm.phone.trim(),
+        phone: cleanPhone,
         addressLine: addressForm.addressLine.trim(),
         ward: addressForm.ward.trim() || undefined,
         province: addressForm.province.trim(),
@@ -757,6 +794,10 @@ export const ShopPage = () => {
                   {cartItems.map((item) => {
                     const price = Number(item.sale_price ?? item.unit_price ?? 0);
                     const qty = Number(item.quantity ?? 1);
+                    const rawStock = item.available_quantity ?? item.available_stock;
+                    const hasStock = rawStock !== undefined && rawStock !== null;
+                    const maxStock = hasStock ? Number(rawStock) : Infinity;
+                    const isOverStock = hasStock && qty > maxStock;
                     const imgUrl = item.image_url || item.imageUrl;
                     return (
                       <div key={item.product_id} className="py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
@@ -779,7 +820,17 @@ export const ShopPage = () => {
                             <div className="text-xs font-bold text-slate-900 line-clamp-2">{item.name}</div>
                             <div className="text-[11px] text-slate-500 font-mono">
                               {item.sku} • {formatCurrency(price)}
+                              {hasStock && (
+                                <span className="ml-1.5 text-slate-400">
+                                  (Còn {maxStock})
+                                </span>
+                              )}
                             </div>
+                            {isOverStock && (
+                              <div className="text-[11px] font-semibold text-red-600 mt-0.5">
+                                Vượt quá tồn kho (chỉ còn {maxStock} sản phẩm)
+                              </div>
+                            )}
                           </div>
                         </div>
 
@@ -795,8 +846,9 @@ export const ShopPage = () => {
                             <span className="text-xs font-bold w-6 text-center tabular-nums">{qty}</span>
                             <button
                               type="button"
+                              disabled={qty >= maxStock}
                               onClick={() => handleUpdateCartQty(item.product_id, qty + 1)}
-                              className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100"
+                              className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -1161,11 +1213,20 @@ export const ShopPage = () => {
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Số điện thoại *</label>
+              <label className="block font-semibold text-slate-700 mb-1">Số điện thoại * (10 số)</label>
               <input
-                type="text"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                pattern="[0-9]{10}"
                 value={addressForm.phone}
-                onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })}
+                onChange={(e) =>
+                  setAddressForm({
+                    ...addressForm,
+                    phone: e.target.value.replace(/\D/g, '').slice(0, 10),
+                  })
+                }
+                placeholder="VD: 0901234567"
                 className="w-full border border-slate-300 rounded-lg px-3 py-2"
                 required
               />

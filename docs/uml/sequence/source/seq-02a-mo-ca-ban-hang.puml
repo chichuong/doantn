@@ -1,0 +1,65 @@
+@startuml seq-02a-mo-ca-ban-hang
+title Sơ đồ tuần tự: 1. Mở ca bán hàng (POS)
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 185
+skinparam ParticipantPadding 12
+skinparam BoxPadding 10
+skinparam ActorBorderColor #1E293B
+skinparam ActorBackgroundColor #F1F5F9
+skinparam BoundaryBorderColor #1E293B
+skinparam BoundaryBackgroundColor #F8FAFC
+skinparam ControlBorderColor #1E293B
+skinparam ControlBackgroundColor #F8FAFC
+skinparam EntityBorderColor #1E293B
+skinparam EntityBackgroundColor #F8FAFC
+skinparam DatabaseBorderColor #1E293B
+skinparam DatabaseBackgroundColor #EFF6FF
+skinparam ArrowColor #1E293B
+skinparam LifeLineBorderColor #64748B
+skinparam LifeLineBackgroundColor #E2E8F0
+
+hide footbox
+autonumber
+
+actor "Nhân viên\nbán hàng" as Sales
+boundary "Màn hình POS\n(PosPage / PaymentModal)" as UI
+control "Auth & Warehouse\nMiddleware" as MW
+control "PosController\n(pos.controller.js)" as Ctrl
+control "PosService\n(pos.service.js)" as Svc
+entity "PosModel &\nInventoryService" as Model
+database "Database\n(pos_sessions, orders, inventory)" as DB
+
+== 1. Mở ca bán hàng ==
+Sales -> UI : Nhập tiền đầu ca và nhấn Mở ca
+activate UI
+UI -> MW : POST /api/v1/pos/sessions/open\n(Bearer JWT)
+activate MW
+MW -> MW : authenticate & requirePermission\n('pos.sessions.manage') & requireWarehouseAccess
+MW -> Ctrl : Chuyển tiếp request (đã gắn warehouseId)
+activate Ctrl
+Ctrl -> Svc : open(body, userId)
+activate Svc
+Svc -> Model : openSession({ warehouseId, userId, openingCash })
+activate Model
+Model -> DB : BEGIN; SELECT warehouses;\nKiểm tra chưa có ca 'open';\nINSERT pos_sessions; COMMIT
+activate DB
+DB --> Model : Bản ghi pos_sessions
+deactivate DB
+Model --> Svc : session
+deactivate Model
+Svc --> Ctrl : session
+deactivate Svc
+Ctrl --> UI : 201 Created ({ data: session })
+deactivate Ctrl
+deactivate MW
+UI --> Sales : Hiển thị màn hình bán hàng theo ca
+deactivate UI
+
+@enduml

@@ -1,0 +1,63 @@
+@startuml seq-03b-gui-yeu-cau-doi-soat-vietqr
+title Sơ đồ tuần tự: 2. Gửi yêu cầu đối soát chuyển khoản VietQR
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 185
+skinparam ParticipantPadding 12
+skinparam BoxPadding 10
+skinparam ActorBorderColor #1E293B
+skinparam ActorBackgroundColor #F1F5F9
+skinparam BoundaryBorderColor #1E293B
+skinparam BoundaryBackgroundColor #F8FAFC
+skinparam ControlBorderColor #1E293B
+skinparam ControlBackgroundColor #F8FAFC
+skinparam EntityBorderColor #1E293B
+skinparam EntityBackgroundColor #F8FAFC
+skinparam DatabaseBorderColor #1E293B
+skinparam DatabaseBackgroundColor #EFF6FF
+skinparam ArrowColor #1E293B
+skinparam LifeLineBorderColor #64748B
+skinparam LifeLineBackgroundColor #E2E8F0
+
+hide footbox
+autonumber
+
+actor "Khách hàng" as Cust
+actor "Kế toán /\nQuản lý" as Reviewer
+boundary "Web / Mobile App\n(ShopPage / CustomerApp)" as UI
+control "Customer & Payment\nController" as Ctrl
+control "CustomerService &\nPaymentService" as Svc
+entity "CustomerModel, PaymentModel\n& InventoryService" as Model
+database "Database\n(orders, inventory_reservations)" as DB
+
+== 2. Gửi yêu cầu đối soát chuyển khoản VietQR ==
+opt Khách hàng chọn thanh toán chuyển khoản (transfer)
+  Cust -> UI : Quét VietQR, chuyển khoản và gửi mã giao dịch
+  activate UI
+  UI -> Ctrl : POST /api/v1/payments/orders/:orderId/transfer-requests
+  activate Ctrl
+  Ctrl -> Svc : submit(orderId, body, userId)
+  activate Svc
+  Svc -> Model : submitTransferRequest(...)
+  activate Model
+  Model -> DB : Kiểm tra đơn thuộc user & chưa thanh toán;\nINSERT bank_transfer_requests (status='pending')
+  activate DB
+  DB --> Model : transferRequest
+  deactivate DB
+  Model --> Svc : transferRequest
+  deactivate Model
+  Svc --> Ctrl : transferRequest
+  deactivate Svc
+  Ctrl --> UI : 201 Created
+  deactivate Ctrl
+  UI --> Cust : Chờ nhân viên xác nhận chuyển khoản
+  deactivate UI
+end
+
+@enduml

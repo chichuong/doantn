@@ -1,0 +1,149 @@
+@startuml erd-03-ban-hang-pos-va-mua-hang-online
+title ERD Chi Tiết 3: Mua Hàng Trực Tuyến, Bán Hàng POS, Đơn Hàng & Giữ Chỗ
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #1E293B
+skinparam ArrowColor #1E293B
+
+hide circle
+hide methods
+
+entity "users" as users {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * email : VARCHAR(255) <<UQ>>
+  * role_id : UNIQUEIDENTIFIER <<FK>>
+}
+
+entity "warehouses" as warehouses {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * code : VARCHAR(30) <<UQ>>
+}
+
+entity "products" as products {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * sku : VARCHAR(60) <<UQ>>
+  * sale_price : DECIMAL(14,2)
+}
+
+entity "inventory" as inventory {
+  * **warehouse_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  * **product_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  --
+  * quantity : INT
+  * reserved_quantity : INT
+}
+
+entity "customer_addresses" as customer_addresses {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * user_id : UNIQUEIDENTIFIER <<FK>>
+  * recipient_name : NVARCHAR(150)
+  * phone : VARCHAR(30)
+  * address_line : NVARCHAR(255)
+  * province : NVARCHAR(100)
+  * is_default : BIT
+}
+
+entity "carts" as carts {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * user_id : UNIQUEIDENTIFIER <<FK,UQ>>
+  * created_at : DATETIMEOFFSET
+}
+
+entity "cart_items" as cart_items {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * cart_id : UNIQUEIDENTIFIER <<FK>>
+  * product_id : UNIQUEIDENTIFIER <<FK>>
+  * quantity : INT
+}
+
+entity "pos_sessions" as pos_sessions {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+  * opened_by : UNIQUEIDENTIFIER <<FK>>
+  * status : VARCHAR(20)
+  * opening_cash : DECIMAL(14,2)
+  closing_cash : DECIMAL(14,2)
+}
+
+entity "orders" as orders {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_number : VARCHAR(40) <<UQ>>
+  * channel : VARCHAR(20)
+  * status : VARCHAR(30)
+  * payment_status : VARCHAR(20)
+  * total_amount : DECIMAL(14,2)
+  * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+  shipping_address_id : UNIQUEIDENTIFIER <<FK>>
+  pos_session_id : UNIQUEIDENTIFIER <<FK>>
+  created_by : UNIQUEIDENTIFIER <<FK>>
+  idempotency_key : VARCHAR(120)
+  reservation_expires_at : DATETIMEOFFSET
+}
+
+entity "order_items" as order_items {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_id : UNIQUEIDENTIFIER <<FK>>
+  * product_id : UNIQUEIDENTIFIER <<FK>>
+  * quantity : INT
+  * unit_price : DECIMAL(14,2)
+  line_total : DECIMAL(14,2)
+}
+
+entity "inventory_reservations" as inventory_reservations {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_item_id : UNIQUEIDENTIFIER <<FK,UQ>>
+  * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+  * product_id : UNIQUEIDENTIFIER <<FK>>
+  * quantity : INT
+  * status : VARCHAR(20)
+  expires_at : DATETIMEOFFSET
+  closed_at : DATETIMEOFFSET
+}
+
+entity "api_idempotency_keys" as api_idempotency_keys {
+  * **user_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  * **operation** : VARCHAR(30) <<PK>>
+  * **key** : VARCHAR(120) <<PK>>
+  --
+  * request_hash : CHAR(64)
+  order_id : UNIQUEIDENTIFIER <<FK>>
+}
+
+users ||--o{ customer_addresses : "user_id"
+users ||--o| carts : "user_id"
+carts ||--o{ cart_items : "cart_id"
+products ||--o{ cart_items : "product_id"
+warehouses ||--o{ pos_sessions : "warehouse_id"
+users ||--o{ pos_sessions : "opened_by"
+warehouses ||--o{ orders : "warehouse_id"
+customer_addresses |o--o{ orders : "shipping_address_id"
+pos_sessions |o--o{ orders : "pos_session_id"
+users |o--o{ orders : "created_by"
+orders ||--o{ order_items : "order_id"
+products ||--o{ order_items : "product_id"
+order_items ||--o| inventory_reservations : "order_item_id"
+inventory ||--o{ inventory_reservations : "(warehouse_id, product_id)"
+warehouses ||--o{ inventory : "warehouse_id"
+products ||--o{ inventory : "product_id"
+users ||--o{ api_idempotency_keys : "user_id"
+orders |o--o{ api_idempotency_keys : "order_id"
+
+@enduml

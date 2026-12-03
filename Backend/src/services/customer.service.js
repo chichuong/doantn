@@ -37,7 +37,13 @@ export const addCartItem = async (userId, input) => {
   if (!isUuid(input.productId)) throw new AppError(400, 'productId không hợp lệ');
   const quantity = assertInteger(input.quantity, 'quantity', 1);
   try { return await upsertCartItem(userId, input.productId, quantity); }
-  catch (error) { if (error.code === 'PRODUCT_NOT_FOUND') throw new AppError(404, 'Không tìm thấy sản phẩm hoạt động'); throw error; }
+  catch (error) {
+    if (error.code === 'PRODUCT_NOT_FOUND') throw new AppError(404, 'Không tìm thấy sản phẩm hoạt động');
+    if (error.code === 'INSUFFICIENT_STOCK') {
+      throw new AppError(400, `Số lượng sản phẩm vượt quá tồn kho khả dụng (còn ${error.availableStock})`);
+    }
+    throw error;
+  }
 };
 
 export const deleteCartItem = async (userId, productId) => {
@@ -51,6 +57,13 @@ const validateAddress = (input, partial = false) => {
   const result = {};
   for (const [field, max] of [['recipientName',150], ['phone',30], ['addressLine',255], ['province',100]]) {
     if (!partial || input[field] !== undefined) result[field] = assertText(input[field], field, max);
+  }
+  if (result.phone !== undefined) {
+    const cleanPhone = result.phone.replace(/\s+/g, '');
+    if (!/^\d{10}$/.test(cleanPhone)) {
+      throw new AppError(400, 'Số điện thoại phải gồm đúng 10 chữ số');
+    }
+    result.phone = cleanPhone;
   }
   for (const field of ['ward','district']) {
     if (input[field] !== undefined) result[field] = input[field] === null ? null : assertText(input[field], field, 100);

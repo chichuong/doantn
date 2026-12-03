@@ -28,7 +28,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (_busy || stock <= 0 || maxAddable <= 0) return;
     setState(() => _busy = true);
     try {
-      await context.read<CartProvider>().upsert(id, inCart + effectiveQty);
+      await context.read<CartProvider>().upsert(
+            id,
+            inCart + effectiveQty,
+            productName: name,
+            availableQuantity: stock,
+          );
       if (!mounted) return;
       setState(() => _quantity = 1);
       showSnack(context, 'Đã thêm $effectiveQty "$name" vào giỏ hàng');

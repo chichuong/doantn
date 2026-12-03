@@ -1,0 +1,100 @@
+@startuml erd-01-phan-quyen-va-he-thong
+title ERD Chi Tiết 1: Phân Quyền, Người Dùng, Kho Truy Cập & Nhật Ký
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 45
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #1E293B
+skinparam ArrowColor #1E293B
+
+hide circle
+hide methods
+
+entity "roles" as roles {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * code : VARCHAR(50) <<UQ>>
+  * name : NVARCHAR(100)
+  description : NVARCHAR(255)
+  * is_system : BIT
+  * created_at : DATETIMEOFFSET
+  * updated_at : DATETIMEOFFSET
+}
+
+entity "permissions" as permissions {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * code : VARCHAR(100) <<UQ>>
+  * name : NVARCHAR(150)
+  * module : VARCHAR(50)
+  * action : VARCHAR(50)
+  description : NVARCHAR(255)
+  * created_at : DATETIMEOFFSET
+}
+
+entity "role_permissions" as role_permissions {
+  * **role_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  * **permission_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  --
+  * created_at : DATETIMEOFFSET
+}
+
+entity "users" as users {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * email : VARCHAR(255) <<UQ>>
+  * password_hash : VARCHAR(255)
+  * full_name : NVARCHAR(150)
+  phone : VARCHAR(30)
+  * status : VARCHAR(20)
+  * role_id : UNIQUEIDENTIFIER <<FK>>
+  last_login_at : DATETIMEOFFSET
+  * created_at : DATETIMEOFFSET
+  * updated_at : DATETIMEOFFSET
+}
+
+entity "audit_logs" as audit_logs {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  actor_user_id : UNIQUEIDENTIFIER <<FK>>
+  * action : VARCHAR(100)
+  * entity_type : VARCHAR(50)
+  entity_id : UNIQUEIDENTIFIER
+  * metadata : NVARCHAR(MAX)
+  ip_address : VARCHAR(45)
+  * created_at : DATETIMEOFFSET
+}
+
+entity "warehouses" as warehouses {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * code : VARCHAR(30) <<UQ>>
+  * name : NVARCHAR(120)
+  address : NVARCHAR(255)
+  * is_active : BIT
+  * created_at : DATETIMEOFFSET
+  * updated_at : DATETIMEOFFSET
+}
+
+entity "user_warehouses" as user_warehouses {
+  * **user_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  * **warehouse_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  --
+  assigned_by : UNIQUEIDENTIFIER <<FK>>
+  * assigned_at : DATETIMEOFFSET
+}
+
+roles ||--o{ users : "role_id"
+roles ||--o{ role_permissions : "role_id"
+permissions ||--o{ role_permissions : "permission_id"
+users |o--o{ audit_logs : "actor_user_id"
+users ||--o{ user_warehouses : "user_id / assigned_by"
+warehouses ||--o{ user_warehouses : "warehouse_id"
+
+@enduml

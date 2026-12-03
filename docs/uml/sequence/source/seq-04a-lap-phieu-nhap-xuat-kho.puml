@@ -1,0 +1,62 @@
+@startuml seq-04a-lap-phieu-nhap-xuat-kho
+title Sơ đồ tuần tự: 1. Lập phiếu nhập / xuất kho
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 185
+skinparam ParticipantPadding 10
+skinparam BoxPadding 10
+skinparam ActorBorderColor #1E293B
+skinparam ActorBackgroundColor #F1F5F9
+skinparam BoundaryBorderColor #1E293B
+skinparam BoundaryBackgroundColor #F8FAFC
+skinparam ControlBorderColor #1E293B
+skinparam ControlBackgroundColor #F8FAFC
+skinparam EntityBorderColor #1E293B
+skinparam EntityBackgroundColor #F8FAFC
+skinparam DatabaseBorderColor #1E293B
+skinparam DatabaseBackgroundColor #EFF6FF
+skinparam ArrowColor #1E293B
+skinparam LifeLineBorderColor #64748B
+skinparam LifeLineBackgroundColor #E2E8F0
+
+hide footbox
+autonumber
+
+actor "Nhân viên kho" as Staff
+actor "Quản lý" as Manager
+boundary "Web / Mobile App" as App
+boundary "Camera ESP32-S3\n(IoT Device)" as IoT
+control "WarehouseController\n(warehouse.controller.js)" as Ctrl
+control "WarehouseService\n(warehouse.service.js)" as Svc
+entity "WarehouseModel &\nInventoryModel" as Model
+database "Database\n(warehouse_documents, inventory)" as DB
+
+== 1. Lập phiếu nhập / xuất kho ==
+Staff -> App : Chọn loại phiếu (receipt/issue)\nvà nhập danh sách sản phẩm
+activate App
+App -> Ctrl : POST /api/v1/warehouse/documents\n(Bearer JWT)
+activate Ctrl
+Ctrl -> Svc : createDocument(body, userId)
+activate Svc
+Svc -> Model : insertDocumentWithItems(payload)
+activate Model
+Model -> DB : BEGIN; INSERT warehouse_documents (status='pending');\nINSERT warehouse_document_items; COMMIT
+activate DB
+DB --> Model : Phiếu kho trạng thái 'pending'
+deactivate DB
+Model --> Svc : document
+deactivate Model
+Svc --> Ctrl : document
+deactivate Svc
+Ctrl --> App : 201 Created ({ data: document })
+deactivate Ctrl
+App --> Staff : Hiển thị phiếu chờ phê duyệt
+deactivate App
+
+@enduml

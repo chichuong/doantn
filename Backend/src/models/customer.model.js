@@ -75,6 +75,20 @@ export const upsertCartItem = async (userId, productId, quantity) => {
     const cart = await client.query(`SELECT id FROM carts WHERE user_id = $1`, [userId]);
     const product = await client.query('SELECT id, is_active FROM products WHERE id = $1', [productId]);
     if (!product.rows[0] || !product.rows[0].is_active) { const error = new Error('PRODUCT_NOT_FOUND'); error.code = 'PRODUCT_NOT_FOUND'; throw error; }
+    const stockRes = await client.query(
+      `SELECT COALESCE(SUM(i.quantity - i.reserved_quantity), 0) AS available_quantity
+       FROM inventory i
+       JOIN warehouses w ON w.id = i.warehouse_id
+       WHERE i.product_id = $1 AND w.is_active = 1`,
+      [productId]
+    );
+    const availableStock = Math.max(0, Number(stockRes.rows[0]?.available_quantity ?? 0));
+    if (quantity > availableStock) {
+      const error = new Error('INSUFFICIENT_STOCK');
+      error.code = 'INSUFFICIENT_STOCK';
+      error.availableStock = availableStock;
+      throw error;
+    }
     await client.query(
       `MERGE INTO cart_items AS target
        USING (SELECT $1 AS cart_id, $2 AS product_id, $3 AS quantity) AS source

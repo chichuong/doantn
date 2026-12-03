@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common_widgets.dart';
@@ -72,18 +73,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           Future<void> saveAddr() async {
+            final cleanPhone = phoneCtrl.text.trim();
             if (nameCtrl.text.trim().isEmpty ||
-                phoneCtrl.text.trim().isEmpty ||
+                cleanPhone.isEmpty ||
                 lineCtrl.text.trim().isEmpty ||
                 provinceCtrl.text.trim().isEmpty) {
               showSnack(context, 'Vui lòng điền đầy đủ Người nhận, SĐT, Địa chỉ và Tỉnh/Thành phố', isError: true);
+              return;
+            }
+            if (!RegExp(r'^\d{10}$').hasMatch(cleanPhone)) {
+              showSnack(context, 'Số điện thoại phải gồm đúng 10 chữ số', isError: true);
               return;
             }
             setSheetState(() => saving = true);
             try {
               final created = await CustomerService.createAddress({
                 'recipientName': nameCtrl.text.trim(),
-                'phone': phoneCtrl.text.trim(),
+                'phone': cleanPhone,
                 'addressLine': lineCtrl.text.trim(),
                 if (wardCtrl.text.trim().isNotEmpty) 'ward': wardCtrl.text.trim(),
                 if (districtCtrl.text.trim().isNotEmpty) 'district': districtCtrl.text.trim(),
@@ -127,7 +133,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   TextField(
                     controller: phoneCtrl,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(labelText: 'Số điện thoại *'),
+                    maxLength: 10,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(10),
+                    ],
+                    decoration: const InputDecoration(
+                      labelText: 'Số điện thoại * (10 số)',
+                      counterText: '',
+                    ),
                   ),
                   const SizedBox(height: 10),
                   TextField(

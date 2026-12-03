@@ -1,0 +1,140 @@
+@startuml erd-02-san-pham-kho-va-chung-tu
+title ERD Chi Tiết 2: Danh Mục, Sản Phẩm, Tồn Kho & Chứng Từ Nhập/Xuất
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #1E293B
+skinparam ArrowColor #1E293B
+
+hide circle
+hide methods
+
+entity "categories" as categories {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * name : NVARCHAR(120) <<UQ>>
+  description : NVARCHAR(255)
+  * is_active : BIT
+  * created_at : DATETIMEOFFSET
+  * updated_at : DATETIMEOFFSET
+}
+
+entity "products" as products {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * sku : VARCHAR(60) <<UQ>>
+  barcode : VARCHAR(100) <<UQ>>
+  * name : NVARCHAR(180)
+  description : NVARCHAR(MAX)
+  category_id : UNIQUEIDENTIFIER <<FK>>
+  * cost_price : DECIMAL(14,2)
+  * sale_price : DECIMAL(14,2)
+  * reorder_level : INT
+  * is_active : BIT
+}
+
+entity "warehouses" as warehouses {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * code : VARCHAR(30) <<UQ>>
+  * name : NVARCHAR(120)
+  address : NVARCHAR(255)
+  * is_active : BIT
+}
+
+entity "inventory" as inventory {
+  * **warehouse_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  * **product_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  --
+  * quantity : INT
+  * reserved_quantity : INT
+  * updated_at : DATETIMEOFFSET
+}
+
+entity "inventory_transactions" as inventory_transactions {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+  * product_id : UNIQUEIDENTIFIER <<FK>>
+  * type : VARCHAR(20)
+  * quantity : INT
+  quantity_delta : INT
+  quantity_before : INT
+  quantity_after : INT
+  reference_code : VARCHAR(80)
+  order_id : UNIQUEIDENTIFIER <<FK>>
+  pos_order_id : UNIQUEIDENTIFIER <<FK>>
+  order_item_id : UNIQUEIDENTIFIER <<FK>>
+  document_id : UNIQUEIDENTIFIER <<FK>>
+  operation_key : VARCHAR(160) <<UQ>>
+  created_by : UNIQUEIDENTIFIER <<FK>>
+}
+
+entity "warehouse_documents" as warehouse_documents {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * document_number : VARCHAR(50) <<UQ>>
+  * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+  * type : VARCHAR(20)
+  * status : VARCHAR(20)
+  * require_scan : BIT
+  qr_code : VARCHAR(120) <<UQ>>
+  qr_scanned_at : DATETIMEOFFSET
+  qr_scanned_by : UNIQUEIDENTIFIER <<FK>>
+  qr_scanned_source : VARCHAR(50)
+  created_by : UNIQUEIDENTIFIER <<FK>>
+  approved_by : UNIQUEIDENTIFIER <<FK>>
+  rejected_by : UNIQUEIDENTIFIER <<FK>>
+  completed_by : UNIQUEIDENTIFIER <<FK>>
+}
+
+entity "warehouse_document_items" as warehouse_document_items {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * document_id : UNIQUEIDENTIFIER <<FK>>
+  * product_id : UNIQUEIDENTIFIER <<FK>>
+  * quantity : INT
+  actual_quantity : INT
+  * unit_cost : DECIMAL(14,2)
+}
+
+entity "warehouse_document_scan_events" as warehouse_document_scan_events {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * document_item_id : UNIQUEIDENTIFIER <<FK>>
+  * request_id : UNIQUEIDENTIFIER <<UQ>>
+  * identifier : VARCHAR(100)
+  * quantity : INT
+  * scanned_by : UNIQUEIDENTIFIER <<FK>>
+  * scanned_at : DATETIMEOFFSET
+}
+
+entity "users" as users {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * email : VARCHAR(255) <<UQ>>
+  * role_id : UNIQUEIDENTIFIER <<FK>>
+}
+
+categories |o--o{ products : "category_id"
+warehouses ||--o{ inventory : "warehouse_id"
+products ||--o{ inventory : "product_id"
+warehouses ||--o{ inventory_transactions : "warehouse_id"
+products ||--o{ inventory_transactions : "product_id"
+warehouse_documents |o--o{ inventory_transactions : "document_id"
+users |o--o{ inventory_transactions : "created_by"
+warehouses ||--o{ warehouse_documents : "warehouse_id"
+users |o--o{ warehouse_documents : "created/approved/rejected/scanned/completed_by"
+warehouse_documents ||--o{ warehouse_document_items : "document_id"
+products ||--o{ warehouse_document_items : "product_id"
+warehouse_document_items ||--o{ warehouse_document_scan_events : "document_item_id"
+users ||--o{ warehouse_document_scan_events : "scanned_by"
+
+@enduml

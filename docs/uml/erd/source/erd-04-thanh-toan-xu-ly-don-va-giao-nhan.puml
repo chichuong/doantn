@@ -1,0 +1,160 @@
+@startuml erd-04-thanh-toan-xu-ly-don-va-giao-nhan
+title ERD Chi Tiết 4: Thanh Toán, Xử Lý Đơn, Giao Nhận & Hoàn Trả Hàng
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #1E293B
+skinparam ArrowColor #1E293B
+
+hide circle
+hide methods
+
+entity "orders" as orders {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_number : VARCHAR(40) <<UQ>>
+  * status : VARCHAR(30)
+  * payment_status : VARCHAR(20)
+  * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+}
+
+entity "order_items" as order_items {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_id : UNIQUEIDENTIFIER <<FK>>
+  * product_id : UNIQUEIDENTIFIER <<FK>>
+  * quantity : INT
+}
+
+entity "order_status_history" as order_status_history {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_id : UNIQUEIDENTIFIER <<FK>>
+  from_status : VARCHAR(30)
+  * status : VARCHAR(30)
+  changed_by : UNIQUEIDENTIFIER <<FK>>
+  * created_at : DATETIMEOFFSET
+}
+
+entity "bank_transfer_requests" as bank_transfer_requests {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_id : UNIQUEIDENTIFIER <<FK>>
+  * submitted_by : UNIQUEIDENTIFIER <<FK>>
+  * bank_reference : VARCHAR(100)
+  * status : VARCHAR(20)
+  reviewed_by : UNIQUEIDENTIFIER <<FK>>
+  confirmed_amount : DECIMAL(14,2)
+}
+
+entity "payments" as payments {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_id : UNIQUEIDENTIFIER <<FK>>
+  * method : VARCHAR(20)
+  * amount : DECIMAL(14,2)
+  * status : VARCHAR(20)
+  transaction_reference : VARCHAR(100)
+  transfer_request_id : UNIQUEIDENTIFIER <<FK,UQ>>
+  received_by : UNIQUEIDENTIFIER <<FK>>
+  refunded_by : UNIQUEIDENTIFIER <<FK>>
+}
+
+entity "manual_refunds" as manual_refunds {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_id : UNIQUEIDENTIFIER <<FK,UQ>>
+  * amount : DECIMAL(14,2)
+  * bank_reference : VARCHAR(100) <<UQ>>
+  * confirmed_by : UNIQUEIDENTIFIER <<FK>>
+}
+
+entity "order_processing_tasks" as order_processing_tasks {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_id : UNIQUEIDENTIFIER <<FK,UQ>>
+  assigned_to : UNIQUEIDENTIFIER <<FK>>
+  * status : VARCHAR(20)
+}
+
+entity "order_scan_events" as order_scan_events {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_item_id : UNIQUEIDENTIFIER <<FK>>
+  * request_id : UNIQUEIDENTIFIER <<UQ>>
+  * identifier : VARCHAR(100)
+  * quantity : INT
+  * scanned_by : UNIQUEIDENTIFIER <<FK>>
+}
+
+entity "shipments" as shipments {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_id : UNIQUEIDENTIFIER <<FK,UQ>>
+  * tracking_number : VARCHAR(60) <<UQ>>
+  * status : VARCHAR(20)
+  * assigned_to : UNIQUEIDENTIFIER <<FK>>
+  created_by : UNIQUEIDENTIFIER <<FK>>
+}
+
+entity "shipment_status_history" as shipment_status_history {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * shipment_id : UNIQUEIDENTIFIER <<FK>>
+  * status : VARCHAR(20)
+  changed_by : UNIQUEIDENTIFIER <<FK>>
+}
+
+entity "order_return_receipts" as order_return_receipts {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * order_id : UNIQUEIDENTIFIER <<FK,UQ>>
+  * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+  * received_by : UNIQUEIDENTIFIER <<FK>>
+}
+
+entity "order_return_receipt_items" as order_return_receipt_items {
+  * **receipt_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  * **order_item_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  --
+  * received_quantity : INT
+  * restock_quantity : INT
+}
+
+entity "users" as users {
+  * **id** : UNIQUEIDENTIFIER <<PK>>
+  --
+  * email : VARCHAR(255) <<UQ>>
+}
+
+orders ||--o{ order_items : "order_id"
+orders ||--o{ order_status_history : "order_id"
+users |o--o{ order_status_history : "changed_by"
+orders ||--o{ bank_transfer_requests : "order_id"
+users ||--o{ bank_transfer_requests : "submitted_by / reviewed_by"
+orders ||--o{ payments : "order_id"
+bank_transfer_requests |o--o| payments : "transfer_request_id"
+users |o--o{ payments : "received_by / refunded_by"
+orders ||--o| manual_refunds : "order_id"
+users ||--o{ manual_refunds : "confirmed_by"
+orders ||--o| order_processing_tasks : "order_id"
+users |o--o{ order_processing_tasks : "assigned_to"
+order_items ||--o{ order_scan_events : "order_item_id"
+users ||--o{ order_scan_events : "scanned_by"
+orders ||--o| shipments : "order_id"
+users ||--o{ shipments : "assigned_to / created_by"
+shipments ||--o{ shipment_status_history : "shipment_id"
+users |o--o{ shipment_status_history : "changed_by"
+orders ||--o| order_return_receipts : "order_id"
+users ||--o{ order_return_receipts : "received_by"
+order_return_receipts ||--o{ order_return_receipt_items : "receipt_id"
+order_items ||--o{ order_return_receipt_items : "order_item_id"
+
+@enduml

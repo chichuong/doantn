@@ -1,101 +1,162 @@
-# Đặc tả Chi tiết Use Case — Nhóm Nhập Xuất Kho, Đối soát QR/IoT & Tồn kho
+# Đặc tả Chi tiết Use Case — Phân hệ 03 & 04 (Nhập xuất kho, Đối soát QR/IoT & Tồn kho)
 
 ---
 
-## 5. UC_WH_01 & UC_WH_02 — Lập phiếu yêu cầu nhập kho / xuất kho
+## PHÂN HỆ 03: NHẬP KHO, XUẤT KHO VÀ ĐỐI SOÁT QR/IOT
 
-| Mục đặc tả | Nội dung chi tiết |
+### 3.1. UC17 — Lập phiếu yêu cầu nhập kho
+| Mục | Nội dung |
 |---|---|
-| **Mã Use Case** | `UC_WH_01` (Nhập kho), `UC_WH_02` (Xuất kho) |
-| **Tên Use Case** | Lập phiếu yêu cầu nhập kho / Lập phiếu yêu cầu xuất kho |
-| **Mục tiêu** | Tạo chứng từ yêu cầu nhập thêm hàng vào kho (`type = 'receipt'`) hoặc xuất kho nội bộ (`type = 'issue'`) ở trạng thái chờ Quản lý phê duyệt (`pending`). |
-| **Actor chính** | Nhân viên kho (`warehouse`), Quản lý (`manager` — đối với lập phiếu nhập từ dự báo AI), Quản trị viên (`admin`) |
-| **Actor phụ** | Không có |
-| **Mô tả** | Nhân viên kho trên ứng dụng Flutter (`warehouse_documents_screen.dart`) hoặc Quản lý trên Web (`ForecastingPage.jsx`) chọn loại phiếu, ghi chú/nhà cung cấp và danh sách sản phẩm kèm số lượng yêu cầu để khởi tạo chứng từ kho. |
-| **Sự kiện kích hoạt** | Nhân viên kho nhấn nút **Tạo yêu cầu** tại màn hình **Phiếu kho** trên Mobile App (hoặc Quản lý nhấn **Lập phiếu nhập kho AI** trên Web). |
-| **Tiền điều kiện** | 1. Người dùng đã đăng nhập và có quyền làm việc tại kho trung tâm (`WH-HCM-01`).<br>2. Các sản phẩm trong phiếu tồn tại trong bảng `products`. |
-| **Hậu điều kiện thành công** | 1. Bản ghi mới được tạo trong `warehouse_documents` với trạng thái mặc định `status = 'pending'`, mã phiếu tự sinh dạng `NK-...` (nhập) hoặc `XK-...` (xuất).<br>2. Các dòng hàng chi tiết được lưu vào `warehouse_document_items`.<br>3. Tồn kho **chưa** bị cộng/trừ cho đến khi phiếu được duyệt, quét QR và xác nhận hoàn tất. |
-| **Hậu điều kiện thất bại** | Transaction rollback, không sinh chứng từ kho. |
-| **Luồng chính** | 1. Actor chọn loại chứng từ: **Nhập kho** (`receipt`) hoặc **Xuất kho** (`issue`).<br>2. Actor nhập thông tin bổ sung tùy chọn (`supplierName`, `referenceCode`, `note`) và thêm danh sách mặt hàng (`productId`, `quantity >= 1`, `unitCost >= 0`).<br>3. Actor gửi yêu cầu tạo phiếu.<br>4. Hệ thống tự động sinh `documentNumber` (tiền tố `NK-` hoặc `XK-` nếu không truyền vào), xác định kho trung tâm `WH-HCM-01`, kiểm tra không trùng lặp `productId` trong cùng một phiếu.<br>5. Hệ thống mở transaction ghi `warehouse_documents` (`status = 'pending'`) và `warehouse_document_items`, sau đó trả về chi tiết chứng từ vừa tạo. |
-| **Luồng thay thế** | Không có. |
-| **Luồng ngoại lệ** | - **4a. Danh sách mặt hàng rỗng hoặc có 2 dòng trùng `productId`:** Hệ thống trả lỗi HTTP `400` (*"items phải là mảng không rỗng"* / *"Không được lặp productId trong cùng chứng từ"*).<br>- **4b. Số lượng `quantity <= 0` hoặc `unitCost < 0`:** Hệ thống trả lỗi HTTP `400`.<br>- **5a. Trùng mã chứng từ (`23505`):** Hệ thống trả lỗi HTTP `409`. |
-| **Quy tắc nghiệp vụ** | - Mọi phiếu mới khởi tạo đều ở trạng thái `pending` và mặc định `require_scan = TRUE` (theo migration `015` và `018`).<br>- Chưa làm thay đổi số lượng tồn kho tại thời điểm tạo phiếu. |
-| **Quyền truy cập** | `warehouse.documents.create` (`POST /api/v1/warehouse/documents`) hoặc `manager.documents.read` (`POST /api/v1/manager/documents`). |
-| **Use Case liên quan** | Tiền đề cho `UC_WH_04` (Phê duyệt phiếu và sinh mã QR đối soát) và `UC_WH_05` (Từ chối yêu cầu nhập xuất kho). |
-| **Source code chứng minh** | - `Backend/src/routes/warehouse.routes.js` (dòng 21), `manager.routes.js` (dòng 30)<br>- `Backend/src/services/warehouse.service.js` (`createWarehouseDocument` dòng 71–92)<br>- `Backend/src/models/warehouse.model.js` (`createDocument` dòng 117–143)<br>- `Frontend_Mobile/karat_app/lib/features/warehouse/screens/warehouse_documents_screen.dart` |
-| **Trạng thái xác minh** | Đã xác minh đầy đủ. |
+| **Tác nhân chính** | Nhân viên kho, Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Tạo chứng từ yêu cầu nhập hàng vào kho ở trạng thái chờ phê duyệt. |
+| **Tiền điều kiện** | Sản phẩm trong phiếu tồn tại và kho trung tâm đang hoạt động. |
+| **Hậu điều kiện** | Phiếu nhập kho được tạo ở trạng thái chờ duyệt; tồn kho chưa thay đổi. |
+| **Luồng chính** | 1. Tác nhân chọn loại phiếu nhập kho, nhập nhà cung cấp/ghi chú.<br>2. Chọn danh sách sản phẩm và số lượng, đơn giá nhập.<br>3. Hệ thống sinh mã phiếu tự động và lưu chứng từ ở trạng thái chờ duyệt. |
+| **Ngoại lệ** | Danh sách hàng rỗng, trùng sản phẩm trên cùng phiếu hoặc số lượng không hợp lệ: hệ thống báo lỗi. |
+
+### 3.2. UC18 — Lập phiếu yêu cầu xuất kho
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Nhân viên kho, Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Tạo chứng từ yêu cầu xuất hàng khỏi kho (xuất nội bộ/hủy hỏng) ở trạng thái chờ phê duyệt. |
+| **Tiền điều kiện** | Sản phẩm và kho hàng tồn tại. |
+| **Hậu điều kiện** | Phiếu xuất kho được tạo ở trạng thái chờ duyệt; tồn kho chưa bị trừ. |
+| **Luồng chính** | 1. Tác nhân chọn loại phiếu xuất kho và nhập lý do/ghi chú.<br>2. Chọn danh sách sản phẩm kèm số lượng yêu cầu xuất.<br>3. Hệ thống sinh mã phiếu và lưu chứng từ chờ duyệt. |
+| **Ngoại lệ** | Danh sách hàng rỗng hoặc số lượng nhỏ hơn 1: hệ thống từ chối tạo phiếu. |
+
+### 3.3. UC19 — Từ chối yêu cầu nhập xuất kho
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Từ chối một phiếu yêu cầu nhập hoặc xuất kho đang chờ duyệt kèm lý do cụ thể. |
+| **Tiền điều kiện** | Chứng từ đang ở trạng thái chờ duyệt. |
+| **Hậu điều kiện** | Phiếu chuyển sang trạng thái bị từ chối và lưu lại lý do để nhân viên kho theo dõi. |
+| **Luồng chính** | 1. Quản lý mở chi tiết phiếu chờ duyệt.<br>2. Nhấn Từ chối và nhập lý do bắt buộc.<br>3. Hệ thống cập nhật trạng thái từ chối và ghi nhận người từ chối. |
+| **Ngoại lệ** | Không nhập lý do từ chối hoặc phiếu đã xử lý trước đó: hệ thống báo lỗi. |
+
+### 3.4. UC20 — Phê duyệt phiếu và sinh mã QR đối soát
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Phê duyệt chứng từ nhập/xuất kho hợp lệ và tự động sinh mã định danh QR duy nhất phục vụ đối soát thực địa. |
+| **Tiền điều kiện** | Chứng từ đang ở trạng thái chờ duyệt; người duyệt không phải người lập phiếu (trừ Quản trị viên). |
+| **Hậu điều kiện** | Phiếu chuyển sang trạng thái đã duyệt và có mã QR duy nhất. |
+| **Luồng chính** | 1. Quản lý kiểm tra thông tin mặt hàng và số lượng trên phiếu chờ duyệt.<br>2. Nhấn Phê duyệt.<br>3. Hệ thống kiểm tra nguyên tắc bất kiêm nhiệm, sinh mã QR chứng từ và hiển thị mã QR trên giao diện. |
+| **Ngoại lệ** | Nhân viên tự duyệt phiếu do mình tạo (không phải Quản trị viên) hoặc phiếu đã duyệt trước đó: hệ thống từ chối. |
+
+### 3.5. UC21 — Tra cứu và xem chi tiết chứng từ kho
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Nhân viên kho, Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Xem danh sách các phiếu nhập/xuất kho theo trạng thái và kiểm tra chi tiết từng dòng hàng hóa. |
+| **Tiền điều kiện** | Người dùng đã đăng nhập với quyền truy cập kho. |
+| **Hậu điều kiện** | Hiển thị chính xác danh sách và chi tiết chứng từ. |
+| **Luồng chính** | 1. Tác nhân mở màn hình chứng từ kho và chọn bộ lọc trạng thái/loại phiếu.<br>2. Chọn một phiếu để xem chi tiết mặt hàng, trạng thái duyệt và lịch sử quét QR. |
+
+### 3.6. UC22 — Quét mã QR phiếu kho đối soát
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Nhân viên kho, Quản lý *(Quản trị viên kế thừa)*, Camera IoT ESP32-S3 (`<<Thiết bị>>`) |
+| **Mô tả** | Quét mã QR của phiếu kho đã duyệt bằng thiết bị ESP32-S3 hoặc camera App/Web để xác thực chứng từ tại kho. |
+| **Tiền điều kiện** | Chứng từ đã được phê duyệt và có mã QR; thiết bị ESP32-S3 đã kết nối mạng và cấu hình đúng token thiết bị. |
+| **Hậu điều kiện** | Hệ thống đóng dấu thời gian và nguồn quét QR cho chứng từ, mở khóa bước xác nhận hoàn tất (không tự ý cộng/trừ tồn kho). |
+| **Luồng chính** | 1. Đưa mã QR phiếu kho vào trước Camera IoT ESP32-S3 hoặc camera ứng dụng.<br>2. Thiết bị giải mã chuỗi định danh và gửi yêu cầu tra cứu về máy chủ.<br>3. Máy chủ kiểm tra trạng thái phiếu, đóng dấu đã quét QR, ghi nhật ký kiểm toán và trả kết quả hiển thị. |
+| **Ngoại lệ** | Mã QR không tồn tại, phiếu chưa duyệt hoặc token thiết bị sai: hệ thống trả thông báo từ chối đối soát. |
+
+### 3.7. UC23 — Xác nhận hoàn tất nhập xuất và cập nhật tồn
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Nhân viên kho, Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Ghi nhận số lượng thực nhận/thực xuất sau khi kiểm đếm và cập nhật biến động tồn kho chính thức. (Bao gồm `<<include>>` **Quét mã QR phiếu kho đối soát**, có thể mở rộng `<<extend>>` **Quét mã SKU kiểm đếm dòng hàng trong phiếu**). |
+| **Tiền điều kiện** | Chứng từ ở trạng thái đã duyệt và đã hoàn thành bước `<<include>>` Quét mã QR đối soát. |
+| **Hậu điều kiện** | Tồn kho thực tế được cộng/trừ tương ứng, ghi nhận lịch sử giao dịch kho và chuyển phiếu sang trạng thái hoàn tất. |
+| **Luồng chính** | 1. Thực hiện `<<include>>` **Quét mã QR phiếu kho đối soát**.<br>2. Nhân viên kho kiểm đếm hàng thực tế và nhập số lượng xác nhận (hoặc dùng nhánh mở rộng quét từng mã SKU).<br>3. Nhấn xác nhận hoàn tất.<br>4. Hệ thống khóa dữ liệu, cập nhật tồn kho trong giao dịch ACID và chuyển phiếu sang hoàn tất. |
+| **Ngoại lệ** | Chưa quét QR đối soát, xuất vượt số lượng được duyệt hoặc tồn kho khả dụng không đủ để xuất: hệ thống chặn và hoàn tác giao dịch. |
+
+### 3.8. UC24 — Quét mã SKU kiểm đếm dòng hàng trong phiếu
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Nhân viên kho, Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Chức năng mở rộng (`<<extend>>` từ UC23) cho phép quét mã vạch/SKU từng sản phẩm vật lý để đối chiếu đủ số lượng trên phiếu trước khi hoàn tất. |
+| **Tiền điều kiện** | Phiếu kho đã duyệt và đang trong quá trình kiểm đếm. |
+| **Hậu điều kiện** | Ghi nhận số lượng đã quét khớp với từng dòng sản phẩm trong phiếu. |
+| **Luồng chính** | 1. Nhân viên kho chọn quét kiểm đếm sản phẩm trong chi tiết phiếu.<br>2. Quét mã SKU từng kiện hàng.<br>3. Hệ thống cộng dồn số lượng đã quét và hiển thị tiến độ đối chiếu. |
+| **Ngoại lệ** | Sản phẩm không nằm trong phiếu hoặc quét vượt số lượng yêu cầu: hệ thống cảnh báo. |
+
+### 3.9. UC25 — Đồng bộ cấu hình Wi-Fi và trạng thái Camera IoT
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)*, Camera IoT ESP32-S3 (`<<Thiết bị>>`) |
+| **Mô tả** | Giám sát trạng thái trực tuyến (Heartbeat) của mạch ESP32-S3 và hỗ trợ đồng bộ thông tin Wi-Fi xuống thiết bị. |
+| **Tiền điều kiện** | Thiết bị ESP32-S3 đã nạp firmware và kết nối mạng hoặc chế độ cấu hình. |
+| **Hậu điều kiện** | Trạng thái hoạt động của camera hiển thị chính xác trên Web và thông số Wi-Fi được đồng bộ. |
+| **Luồng chính** | 1. Thiết bị ESP32-S3 định kỳ gửi tín hiệu trạng thái về máy chủ.<br>2. Quản lý kiểm tra trạng thái kết nối hoặc thực hiện đồng bộ cấu hình Wi-Fi từ giao diện Web. |
 
 ---
 
-## 6. UC_WH_04 & UC_WH_05 — Phê duyệt phiếu và sinh mã QR đối soát / Từ chối yêu cầu kho
+## PHÂN HỆ 04: TỒN KHO, CẢNH BÁO TỒN THẤP VÀ ĐIỀU CHỈNH TỒN
 
-| Mục đặc tả | Nội dung chi tiết |
+### 4.1. UC26 — Quét mã SKU tra cứu nhanh tồn kho kệ
+| Mục | Nội dung |
 |---|---|
-| **Mã Use Case** | `UC_WH_04`, `UC_WH_05` |
-| **Tên Use Case** | Phê duyệt phiếu và sinh mã QR đối soát / Từ chối yêu cầu nhập xuất kho |
-| **Mục tiêu** | Kiểm soát nội bộ các yêu cầu nhập/xuất kho: Quản lý xét duyệt hợp lệ và sinh mã định danh QR (`DOC:<document_number>`) để kho đối soát thực địa, hoặc từ chối kèm lý do rõ ràng. |
-| **Actor chính** | Quản lý (`manager`), Quản trị viên (`admin`) |
-| **Actor phụ** | Không có |
-| **Mô tả** | Trên trang `WarehouseApprovalsPage.jsx`, Quản lý xem danh sách các phiếu `pending`, kiểm tra chi tiết mặt hàng và chọn **Duyệt** (hệ thống tự sinh mã QR phiếu) hoặc **Từ chối** (bắt buộc nhập lý do). |
-| **Sự kiện kích hoạt** | Quản lý mở trang **Duyệt nhập / xuất kho** (`/warehouse-approvals`) và nhấn **Duyệt** hoặc **Từ chối**. |
-| **Tiền điều kiện** | Chứng từ kho tồn tại và đang ở trạng thái `pending` (hoặc `draft`). |
-| **Hậu điều kiện thành công** | - **Khi Duyệt (`UC_WH_04`):** `status = 'approved'`, ghi nhận `approved_by`, `approved_at = NOW()` và sinh chuỗi `qr_code = 'DOC:' + document_number` (duy nhất trên toàn hệ thống).<br>- **Khi Từ chối (`UC_WH_05`):** `status = 'rejected'`, ghi nhận `rejected_by`, `rejected_at = NOW()` và `rejection_reason`. |
-| **Hậu điều kiện thất bại** | Trạng thái chứng từ giữ nguyên `pending`. |
-| **Luồng chính** | 1. Quản lý lọc danh sách chứng từ trạng thái **Chờ duyệt** (`pending`) và mở xem chi tiết các mặt hàng, số lượng yêu cầu.<br>2. Quản lý nhấn nút **Duyệt** và xác nhận hộp thoại.<br>3. Hệ thống khóa dòng chứng từ (`FOR UPDATE`), kiểm tra quy tắc phân tách nhiệm vụ (người tạo không được tự duyệt trừ vai trò `admin`).<br>4. Hệ thống sinh mã `qr_code = DOC:<document_number>`, cập nhật `status = 'approved'` và trả về chứng từ đã duyệt.<br>5. Giao diện Web hiển thị mã ảnh QR của phiếu để in hoặc trình chiếu cho thiết bị quét tại kho. |
-| **Luồng thay thế** | - **2a. Quản lý quyết định Từ chối yêu cầu (`UC_WH_05`):**<br>  1) Quản lý nhấn **Từ chối**, nhập `reason` vào hộp thoại và xác nhận.<br>  2) Hệ thống kiểm tra `reason` không rỗng, cập nhật `status = 'rejected'`, lưu `rejection_reason` và hiển thị thông báo từ chối cho Nhân viên kho trên App Mobile. |
-| **Luồng ngoại lệ** | - **3a. Người duyệt chính là người tạo phiếu (`doc.created_by === userId && userRole !== 'admin'`):** Hệ thống trả lỗi HTTP `403` (*"Nhân viên không thể tự phê duyệt yêu cầu do chính mình tạo"*).<br>- **3b. Chứng từ đã ở trạng thái `completed`, `rejected` hoặc `cancelled`:** Hệ thống trả lỗi HTTP `409`.<br>- **2a.1. Từ chối nhưng không nhập lý do:** Hệ thống trả lỗi HTTP `400` (*"Lý do từ chối là bắt buộc"*). |
-| **Quy tắc nghiệp vụ** | - Đảm bảo nguyên tắc bất kiêm nhiệm (Segregation of Duties): người lập phiếu không thể tự phê duyệt phiếu của mình (ngoại trừ `admin` hệ thống).<br>- Mỗi phiếu sau khi duyệt có một mã `qr_code` duy nhất theo ràng buộc `uq_warehouse_documents_qr`. |
-| **Quyền truy cập** | `requireRole('admin', 'manager')` + `warehouse.documents.approve` (`POST /api/v1/manager/documents/:documentId/approve` và `/reject`). |
-| **Use Case liên quan** | Tiền điều kiện bắt buộc cho `UC_WH_06` và `UC_WH_08`. |
-| **Source code chứng minh** | - `Backend/src/routes/manager.routes.js` (dòng 34–35)<br>- `Backend/src/models/warehouse.model.js` (`approveDocument`, `rejectDocument` dòng 145–222)<br>- `Frontend_Web/src/pages/WarehouseApprovalsPage.jsx` (dòng 95–138, 758–800) |
-| **Trạng thái xác minh** | Đã xác minh đầy đủ. |
+| **Tác nhân chính** | Nhân viên kho, Quản trị viên |
+| **Mô tả** | Dùng camera ứng dụng di động quét mã SKU trên kệ để xem ngay số lượng tồn thực tế, giữ chỗ và khả dụng của sản phẩm. |
+| **Tiền điều kiện** | Người dùng đã đăng nhập ứng dụng kho. |
+| **Hậu điều kiện** | Hiển thị tức thời thông tin tồn kho của sản phẩm vừa quét. |
+| **Luồng chính** | 1. Mở tính năng quét mã trên App Kho.<br>2. Đưa mã SKU vào khung ngắm.<br>3. Hệ thống truy vấn và hiển thị tồn kho chi tiết tại kho đang phụ trách. |
+| **Ngoại lệ** | Mã SKU không tồn tại: hiển thị thông báo không tìm thấy sản phẩm. |
 
----
-
-## 7. UC_WH_06 & UC_WH_08 — Quét mã QR phiếu kho đối soát & Xác nhận hoàn tất nhập xuất kho
-
-| Mục đặc tả | Nội dung chi tiết |
+### 4.2. UC27 — Tra cứu tồn kho thực tế, giữ chỗ và khả dụng
+| Mục | Nội dung |
 |---|---|
-| **Mã Use Case** | `UC_WH_08` (bao gồm `<<include>>` `UC_WH_06`, mở rộng `<<extend>>` `UC_WH_07`) |
-| **Tên Use Case** | Xác nhận hoàn tất nhập xuất và cập nhật tồn (kèm Quét mã QR phiếu kho đối soát) |
-| **Mục tiêu** | Xác thực chứng từ kho đã phê duyệt bằng mã QR (qua trạm Camera IoT ESP32-S3, Webcam hoặc Camera App Mobile), ghi nhận số lượng thực nhận/thực xuất và cập nhật tồn kho an toàn trong transaction. |
-| **Actor chính** | Nhân viên kho (`warehouse`), Quản trị viên (`admin`) |
-| **Actor phụ** | Camera IoT ESP32-S3 (`<<Thiết bị>>`), Quản lý (`manager` — khi quét đối soát trên trạm Web Camera) |
-| **Mô tả** | Phiếu kho ở trạng thái `approved` bắt buộc phải được quét mã QR để hệ thống đóng dấu `qr_scanned_at` và nguồn quét (`esp32_s3_camera`, `web_camera_scanner` hoặc `mobile_app`). Sau đó Nhân viên kho kiểm đếm số lượng thực tế và bấm xác nhận hoàn tất để cộng/trừ bảng `inventory` và sinh `inventory_transactions`. |
-| **Sự kiện kích hoạt** | Nhân viên kho/Camera IoT đưa mã QR phiếu kho vào khung ngắm quét và nhấn **Xác nhận thực nhận hàng / thực xuất hàng**. |
-| **Tiền điều kiện** | 1. Chứng từ kho đang ở trạng thái `status = 'approved'`.<br>2. Nếu quét bằng mạch ESP32-S3, thiết bị đã kết nối Wi-Fi và cấu hình đúng `X-Device-Token`. |
-| **Hậu điều kiện thành công** | 1. Khi quét QR (`UC_WH_06`): cập nhật `qr_scanned_at = NOW()`, `qr_scanned_by`, `qr_scanned_source` trên `warehouse_documents` và ghi nhận `audit_logs` (`warehouse.document.qr_lookup`).<br>2. Khi hoàn tất (`UC_WH_08`): cập nhật `actual_quantity` cho từng dòng phiếu, cộng/trừ `inventory.quantity`, tạo bản ghi `inventory_transactions` (có `quantity_before`, `quantity_after`, `operation_key` chống trùng), và chuyển phiếu sang `status = 'completed'`. |
-| **Hậu điều kiện thất bại** | Transaction rollback toàn bộ; tồn kho không bị thay đổi một phần. |
-| **Luồng chính** | 1. **Thực hiện `UC_WH_06` (Quét mã QR phiếu kho đối soát — `<<include>>`):**<br>   - Camera IoT ESP32-S3 (giải mã bằng thư viện `quirc` trên Core 1) hoặc Camera trên App Kho (`WarehouseScanScreen`) đọc chuỗi mã QR `DOC:NK-...` / `DOC:XK-...` và gọi `GET /warehouse/documents/lookup`.<br>   - Hệ thống tìm chứng từ theo `qr_code` hoặc `document_number`; vì chứng từ đang `approved`, hệ thống ghi nhận `qr_scanned_at`, `qr_scanned_source` và ghi `audit_logs`.<br>2. Nhân viên kho xem thông tin phiếu đã mở khóa xác thực QR trên ứng dụng Mobile, kiểm đếm hàng hóa thực tế và nhập `actualQuantity` cho từng sản phẩm.<br>3. Nhân viên kho nhấn **Xác nhận & Cập nhật tồn kho** (`POST /warehouse/documents/:documentId/complete`).<br>4. Hệ thống khóa chứng từ (`FOR UPDATE`), kiểm tra `status === 'approved'` và kiểm tra bắt buộc `qr_scanned_at IS NOT NULL`.<br>5. Với từng mặt hàng trong phiếu, hệ thống kiểm tra quy tắc số lượng thực tế, lưu `actual_quantity`, gọi `changeStock` cập nhật tồn kho và tạo giao dịch kho `receipt` (+SL) hoặc `issue` (-SL).<br>6. Hệ thống cập nhật chứng từ sang `status = 'completed'`, lưu `completed_by`, `completed_at` và commit transaction. |
-| **Luồng thay thế** | - **2a. Quét kiểm đếm từng mã SKU sản phẩm trong phiếu (`UC_WH_07` — `<<extend>>`):** Nếu Nhân viên kho không gửi mảng `actualItems` nhập tay mà thực hiện quét từng mã SKU sản phẩm qua `POST /warehouse/documents/:documentId/scan`, hệ thống lưu vào bảng `warehouse_document_scan_events` và đối chiếu tổng `scanned_qty === quantity` cho toàn bộ dòng hàng trước khi hoàn tất tại bước 5. |
-| **Luồng ngoại lệ** | - **4a. Chưa quét mã QR đối soát (`!header.qr_scanned_at`):** Hệ thống chặn hoàn tất và trả lỗi HTTP `409` (*"Chứng từ chưa được quét mã QR đối soát qua thiết bị IoT ESP32-S3 hoặc App kho. Vui lòng quét mã QR trước khi xác nhận hoàn tất"*).<br>- **4b. Chứng từ chưa duyệt (`pending`) hoặc đã bị từ chối (`rejected`):** Hệ thống trả lỗi HTTP `409`.<br>- **5a. Phiếu xuất kho (`issue`) có `confirmedQty > item.quantity` (xuất vượt số lượng được duyệt):** Hệ thống trả lỗi HTTP `409`.<br>- **5b. Tồn kho khả dụng không đủ để xuất (`INSUFFICIENT_STOCK`):** Hệ thống rollback và trả lỗi HTTP `409` (*"Tồn kho khả dụng không đủ để xuất kho"*). |
-| **Quy tắc nghiệp vụ** | - Bắt buộc xác thực QR vật lý trước khi cho phép biến động tồn kho.<br>- Chống ghi trùng giao dịch kho bằng khóa duy nhất `operation_key = warehouse-document:<documentId>:<productId>`. |
-| **Quyền truy cập** | - Quét QR: `warehouse.documents.read` / `manager.documents.read` / Header `X-Device-Token`.<br>- Hoàn tất phiếu: `warehouse.documents.complete`. |
-| **Use Case liên quan** | Bao gồm (`<<include>>`): `UC_WH_06`. Mở rộng (`<<extend>>`): `UC_WH_07`. |
-| **Source code chứng minh** | - `Hardware_IoT/ESP32_S3_Camera_QR/ESP32_S3_Camera_QR.ino` (`processQRCode`, `queryBackendDocument` dòng 1496–1600)<br>- `Backend/src/controllers/warehouse.controller.js` (`lookupByQr` dòng 98–144)<br>- `Backend/src/models/warehouse.model.js` (`completeDocument` dòng 224–346)<br>- `Backend/src/models/document-scan.model.js` (`scanDocumentItem`)<br>- `Frontend_Mobile/karat_app/lib/features/warehouse/screens/warehouse_documents_screen.dart` (dòng 647–800)<br>- `Frontend_Web/src/components/inventory/IotCameraScannerModal.jsx` |
-| **Trạng thái xác minh** | Đã xác minh đầy đủ từ firmware C++ ESP32-S3, Web, Mobile đến Backend & DB. |
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)*, Nhân viên kho, Nhân viên bán hàng |
+| **Mô tả** | Xem bảng tổng hợp số lượng tồn thực tế, lượng đang giữ chỗ cho đơn trực tuyến và lượng khả dụng của các sản phẩm. |
+| **Tiền điều kiện** | Người dùng có quyền xem tồn kho. |
+| **Hậu điều kiện** | Danh sách tồn kho được hiển thị chính xác theo thời gian thực. |
+| **Luồng chính** | 1. Tác nhân mở màn hình tồn kho.<br>2. Tìm kiếm theo tên/SKU hoặc lọc theo trạng thái (có thể mở rộng `<<extend>>` Lọc cảnh báo sản phẩm sắp hết hàng).<br>3. Hệ thống hiển thị số liệu tồn kho chi tiết. |
 
----
-
-## 8. UC_INV_04 — Điều chỉnh tăng giảm tồn kho
-
-| Mục đặc tả | Nội dung chi tiết |
+### 4.3. UC28 — Lọc cảnh báo sản phẩm sắp hết hàng
+| Mục | Nội dung |
 |---|---|
-| **Mã Use Case** | `UC_INV_04` |
-| **Tên Use Case** | Điều chỉnh tăng giảm tồn kho |
-| **Mục tiêu** | Cho phép Quản lý trực tiếp cân bằng, tăng hoặc giảm số lượng tồn kho khi kiểm kê phát hiện chênh lệch, có lưu vết lịch sử giao dịch trước/sau. |
-| **Actor chính** | Quản lý (`manager`), Quản trị viên (`admin`) |
-| **Actor phụ** | Không có |
-| **Mô tả** | Trên trang `InventoryPage.jsx`, Quản lý mở hộp thoại **Điều chỉnh tồn kho** (`AdjustStockModal.jsx`), chọn kho, sản phẩm, loại giao dịch (`receipt`, `issue`, `adjustment`), số lượng điều chỉnh và lý do/mã tham chiếu. |
-| **Sự kiện kích hoạt** | Quản lý nhấn nút **Điều chỉnh tồn kho** trên trang Quản lý tồn kho (`/inventory`). |
-| **Tiền điều kiện** | Người dùng đăng nhập vai trò `manager` hoặc `admin` và có quyền `manager.inventory.adjust`. |
-| **Hậu điều kiện thành công** | 1. Số lượng `inventory.quantity` được cập nhật tương ứng với độ lệch `delta`.<br>2. Một dòng lịch sử mới được ghi vào `inventory_transactions` lưu đầy đủ `quantity_before`, `quantity_delta`, `quantity_after`, `note`, `created_by`. |
-| **Hậu điều kiện thất bại** | Không thay đổi số lượng tồn kho. |
-| **Luồng chính** | 1. Quản lý xem bảng tồn kho hiện tại (`quantity`, `reserved_quantity`, `available_quantity`) và nhấn **Điều chỉnh tồn kho**.<br>2. Quản lý chọn kho hàng, sản phẩm, loại điều chỉnh (`receipt` tăng, `issue` giảm, hoặc `adjustment` tăng/giảm), nhập số lượng nguyên khác 0 và ghi chú lý do.<br>3. Hệ thống kiểm tra đầu vào hợp lệ và mở transaction cập nhật tồn kho qua hàm `changeStock`.<br>4. Hệ thống kiểm tra tồn sau điều chỉnh không âm và không nhỏ hơn lượng đang giữ chỗ (`reserved_quantity`), ghi bản ghi `inventory_transactions` và commit. |
-| **Luồng thay thế** | Không có. |
-| **Luồng ngoại lệ** | - **2a. Số lượng bằng 0 hoặc nhập số âm cho loại `receipt`/`issue`:** Hệ thống trả lỗi HTTP `400`.<br>- **4a. Giảm tồn vượt quá lượng tồn khả dụng (`quantity_after < reserved_quantity` — mã `INVENTORY_INSUFFICIENT`):** Hệ thống rollback và trả lỗi HTTP `409`. |
-| **Quy tắc nghiệp vụ** | Ràng buộc toàn vẹn CSDL đảm bảo mọi thời điểm `quantity >= 0` và `reserved_quantity <= quantity` (`002_manager_operations.sql` dòng 45–46). |
-| **Quyền truy cập** | `requireRole('admin', 'manager')` + `manager.inventory.adjust` (`POST /api/v1/manager/inventory/adjustments`). |
-| **Use Case liên quan** | `UC_INV_01` (Tra cứu tồn kho), `UC_INV_05` (Xem lịch sử giao dịch biến động tồn kho). |
-| **Source code chứng minh** | - `Backend/src/routes/manager.routes.js` (dòng 26)<br>- `Backend/src/services/manager.service.js` (`adjustStock` dòng 172–182)<br>- `Backend/src/models/manager.model.js` (`adjustInventory` dòng 258–272)<br>- `Frontend_Web/src/pages/InventoryPage.jsx`, `AdjustStockModal.jsx` |
-| **Trạng thái xác minh** | Đã xác minh đầy đủ. |
+| **Tác nhân chính** | Nhân viên kho *(và Quản lý thông qua `<<extend>>` từ UC27)* |
+| **Mô tả** | Lọc danh sách các sản phẩm có tồn kho khả dụng nhỏ hơn hoặc bằng ngưỡng đặt hàng lại để kịp thời lên kế hoạch nhập. |
+| **Tiền điều kiện** | Sản phẩm đã được thiết lập ngưỡng tồn kho tối thiểu. |
+| **Hậu điều kiện** | Hiển thị danh sách mặt hàng đang ở mức báo động thiếu hàng. |
+| **Luồng chính** | 1. Tác nhân bật bộ lọc cảnh báo tồn thấp trên màn hình tồn kho.<br>2. Hệ thống so sánh lượng khả dụng với ngưỡng cảnh báo và trả về danh sách cần bổ sung. |
+
+### 4.4. UC29 — Điều chỉnh tăng giảm tồn kho
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Điều chỉnh trực tiếp số lượng tồn kho thực tế khi kiểm kê phát hiện chênh lệch, hư hỏng hoặc thất thoát kèm lý do bắt buộc. |
+| **Tiền điều kiện** | Quản lý đã đăng nhập; tồn kho sau điều chỉnh không được âm và không nhỏ hơn lượng đang giữ chỗ. |
+| **Hậu điều kiện** | Tồn kho được cập nhật và ghi nhận giao dịch điều chỉnh vào lịch sử biến động. |
+| **Luồng chính** | 1. Quản lý chọn sản phẩm cần điều chỉnh tồn.<br>2. Nhập số lượng chênh lệch (tăng hoặc giảm) và lý do điều chỉnh.<br>3. Hệ thống kiểm tra ràng buộc tồn khả dụng, cập nhật tồn kho và lưu lịch sử giao dịch. |
+| **Ngoại lệ** | Điều chỉnh làm tồn kho thực tế thấp hơn lượng đang giữ chỗ: hệ thống từ chối và báo lỗi. |
+
+### 4.5. UC30 — Xem lịch sử giao dịch biến động tồn kho
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Truy vết toàn bộ lịch sử nhập, xuất, bán hàng, điều chỉnh làm tăng/giảm tồn kho theo thời gian và chứng từ gốc. |
+| **Tiền điều kiện** | Quản lý đã đăng nhập. |
+| **Hậu điều kiện** | Hiển thị nhật ký biến động tồn kho đầy đủ (tồn trước, thay đổi, tồn sau). |
+| **Luồng chính** | 1. Quản lý mở tab lịch sử giao dịch kho.<br>2. Lọc theo sản phẩm, loại giao dịch hoặc khoảng thời gian.<br>3. Hệ thống hiển thị danh sách biến động chi tiết. |
+
+### 4.6. UC31 — Xem chi tiết lượng tồn giữ chỗ theo đơn hàng
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Xem danh sách các đơn hàng trực tuyến cụ thể đang giữ chỗ tồn kho của một sản phẩm nhất định. |
+| **Tiền điều kiện** | Sản phẩm có phát sinh giữ chỗ tồn kho. |
+| **Hậu điều kiện** | Hiển thị danh sách đơn hàng, số lượng giữ chỗ và thời hạn giữ chỗ. |
+| **Luồng chính** | 1. Quản lý nhấn xem chi tiết giữ chỗ tại dòng sản phẩm trong bảng tồn kho.<br>2. Hệ thống truy xuất và hiển thị các đơn hàng đang giữ chỗ tương ứng. |
+
+### 4.7. UC32 — Đối soát sai lệch tồn giữ chỗ (Discrepancies)
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Kiểm tra và phát hiện sự chênh lệch (nếu có) giữa tổng lượng giữ chỗ ghi nhận trên sản phẩm với tổng chi tiết giữ chỗ theo từng đơn hàng. |
+| **Tiền điều kiện** | Quản lý đã đăng nhập. |
+| **Hậu điều kiện** | Hiển thị báo cáo đối soát sai lệch giúp đảm bảo tính toàn vẹn dữ liệu kho. |
+| **Luồng chính** | 1. Quản lý mở chức năng kiểm tra sai lệch tồn giữ chỗ.<br>2. Hệ thống đối chiếu tổng hợp và liệt kê các bản ghi có chênh lệch (nếu phát sinh). |

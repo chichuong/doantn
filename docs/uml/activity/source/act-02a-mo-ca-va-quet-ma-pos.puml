@@ -1,0 +1,56 @@
+@startuml act-02a-mo-ca-va-quet-ma-pos
+title Sơ đồ hoạt động: 1. Mở ca bán hàng và Quét mã sản phẩm (POS)
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam wrapWidth 165
+skinparam ActivityBorderColor #1E293B
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityFontColor #111827
+skinparam ActivityDiamondBorderColor #1E293B
+skinparam ActivityDiamondBackgroundColor #F8FAFC
+skinparam ArrowColor #1E293B
+skinparam SwimlaneBorderColor #64748B
+skinparam SwimlaneTitleBackgroundColor #F1F5F9
+skinparam SwimlaneTitleFontColor #0F172A
+
+|Nhân viên bán hàng|
+start
+:Mở màn hình bán hàng POS;
+|Giao diện POS|
+:Kiểm tra ca bán hàng hiện tại;
+
+|Backend API|
+:Xác thực JWT, kiểm tra quyền\nvà tự gán kho trung tâm;
+|Cơ sở dữ liệu|
+:Truy vấn ca bán hàng đang mở;
+|Backend API|
+if (Đã có ca mở?) then ([Chưa có])
+  |Nhân viên bán hàng|
+  :Nhập tiền đầu ca và mở ca;
+  |Cơ sở dữ liệu|
+  :Kiểm tra kho và tạo ca POS\n(trạng thái open);
+  |Backend API|
+  :Trả về HTTP 201 kèm ca mới;
+else ([Đã có])
+  :Trả về ca hiện tại (HTTP 200);
+endif
+
+|Nhân viên bán hàng|
+repeat
+  :Quét mã vạch hoặc\ntìm sản phẩm theo SKU;
+  |Cơ sở dữ liệu|
+  :Truy vấn sản phẩm và\ntính tồn khả dụng;
+  |Giao diện POS|
+  if (Sản phẩm hợp lệ\nvà còn tồn?) then ([Có])
+    :Thêm / tăng số lượng\nvào giỏ POS;
+  else ([Không])
+    :Hiển thị cảnh báo\nhết hàng / không thấy;
+  endif
+repeat while (Tiếp tục thêm hàng?) is ([Có]) not ([Thanh toán])
+
+stop
+@enduml

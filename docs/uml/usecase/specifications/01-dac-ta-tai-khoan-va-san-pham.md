@@ -1,101 +1,169 @@
-# Đặc tả Chi tiết Use Case — Nhóm Tài khoản, Xác thực, Sản phẩm & Kho
+# Đặc tả Chi tiết Use Case — Phân hệ 01 & 02 (Tài khoản, Xác thực, Phân quyền, Sản phẩm & Kho)
 
 ---
 
-## 1. UC_AUTH_01 — Đăng ký tài khoản khách hàng
+## PHÂN HỆ 01: TÀI KHOẢN, XÁC THỰC VÀ PHÂN QUYỀN
 
-| Mục đặc tả | Nội dung chi tiết |
+### 1.1. UC01 — Đăng ký tài khoản khách hàng
+| Mục | Nội dung |
 |---|---|
-| **Mã Use Case** | `UC_AUTH_01` |
-| **Tên Use Case** | Đăng ký tài khoản khách hàng |
-| **Mục tiêu** | Cho phép người mua mới tự đăng ký tài khoản vai trò Khách hàng (`customer`) có xác thực địa chỉ email bằng mã OTP 6 chữ số. |
-| **Actor chính** | Khách hàng |
-| **Actor phụ** | Dịch vụ Email OTP (`<<Hệ thống ngoài>>` — Resend API / SMTP) |
-| **Mô tả** | Khách hàng nhập họ tên, email, mật khẩu (và số điện thoại tùy chọn) trên Web hoặc ứng dụng di động, nhận mã OTP hiệu lực 5 phút qua email và xác nhận OTP để tạo tài khoản `customer` ở trạng thái `active`. |
-| **Sự kiện kích hoạt** | Khách hàng chọn chức năng **Đăng ký ngay** trên màn hình Đăng nhập (`LoginPage.jsx` hoặc `register_screen.dart`). |
-| **Tiền điều kiện** | 1. Địa chỉ email chưa được đăng ký trong bảng `users`.<br>2. Vai trò hệ thống `customer` đã được khởi tạo trong bảng `roles`. |
-| **Hậu điều kiện thành công** | 1. Bản ghi mới được tạo trong bảng `users` với `role_id` tương ứng `customer` và `status = 'active'`.<br>2. Mã OTP trong bộ nhớ đệm `otpStore` được xóa sau khi xác thực thành công.<br>3. Hệ thống tự động đăng nhập hoặc chuyển người dùng vào trang mua sắm. |
-| **Hậu điều kiện thất bại** | Không có bản ghi nào được ghi vào bảng `users`; nếu nhập sai OTP đủ 5 lần thì mã OTP hiện tại bị hủy hiệu lực. |
-| **Luồng chính** | 1. Khách hàng nhập họ tên (`fullName`), địa chỉ `email`, `password` (tối thiểu 8 ký tự) và `phone` (tùy chọn), nhấn **Tiếp tục & Nhận mã OTP**.<br>2. Hệ thống kiểm tra định dạng email, kiểm tra email chưa tồn tại trong bảng `users`.<br>3. Hệ thống thực hiện Use Case bao gồm `UC_AUTH_02` (**Xác thực mã OTP qua Email**): sinh mã OTP ngẫu nhiên 6 chữ số (TTL 5 phút) và gửi tới email qua Dịch vụ Email OTP.<br>4. Hệ thống hiển thị bước nhập mã OTP 6 chữ số.<br>5. Khách hàng nhập mã OTP nhận được và nhấn **Xác nhận OTP & Hoàn tất đăng ký**.<br>6. Hệ thống đối chiếu mã OTP hợp lệ, băm mật khẩu bằng `bcrypt`, lưu tài khoản với vai trò `customer` vào bảng `users` và trả về thông tin tài khoản. |
-| **Luồng thay thế** | - **4a. Khách hàng chưa nhận được mã hoặc muốn gửi lại OTP:** Tại bước 4, Khách hàng nhấn **Gửi lại mã OTP** -> Hệ thống quay lại bước 3 tạo mã OTP mới và ghi đè thời hạn 5 phút.<br>- **4b. Khách hàng phát hiện nhập sai email:** Nhấn **Quay lại sửa thông tin** -> Quay về bước 1. |
-| **Luồng ngoại lệ** | - **2a. Email không đúng định dạng hoặc đã được đăng ký:** Hệ thống từ chối yêu cầu (HTTP `400` hoặc `409` *"Email này đã được đăng ký tài khoản"*), dừng Use Case.<br>- **2b. Cố tình truyền tham số `roleId`, `role` hoặc `status` trong payload:** Hệ thống trả lỗi HTTP `400` (*"Đăng ký chỉ tạo tài khoản khách hàng; không được chỉ định vai trò/trạng thái"*).<br>- **6a. Mã OTP không chính xác:** Hệ thống tăng bộ đếm `attempts` và báo số lần thử còn lại; nếu sai đủ 5 lần (`OTP_MAX_ATTEMPTS = 5`), hệ thống xóa OTP và yêu cầu gửi lại mã mới.<br>- **6b. Mã OTP quá hạn 5 phút:** Hệ thống xóa OTP và trả lỗi HTTP `400` yêu cầu gửi lại mã mới. |
-| **Quy tắc nghiệp vụ** | - Mật khẩu dài từ 8 ký tự đến tối đa 72 byte UTF-8.<br>- Mã OTP có thời gian sống `OTP_TTL_MS = 300000` ms (5 phút), tối đa 5 lần thử sai.<br>- Đăng ký công khai chỉ gán duy nhất vai trò `customer`. |
-| **Quyền truy cập** | Endpoint công khai có giới hạn tần suất `loginRateLimit()` (`POST /api/v1/auth/register/send-otp`, `POST /api/v1/auth/register`). |
-| **Use Case liên quan** | Bao gồm (`<<include>>`): `UC_AUTH_02` (Xác thực mã OTP qua Email). |
-| **Source code chứng minh** | - `Backend/src/routes/auth.routes.js` (dòng 12–13)<br>- `Backend/src/services/auth.service.js` (`sendRegisterOtp`, `register`, `verifySavedOtp` dòng 48–157)<br>- `Backend/src/utils/email.js` (`sendOtpEmail`)<br>- `Frontend_Web/src/pages/LoginPage.jsx` (dòng 75–129)<br>- `Frontend_Mobile/karat_app/lib/features/auth/register_screen.dart` |
-| **Trạng thái xác minh** | Đã xác minh đầy đủ từ Frontend Web, Mobile App đến Backend & Email utility. |
+| **Tác nhân chính** | Khách hàng |
+| **Tác nhân phụ** | Dịch vụ Email OTP (qua `<<include>>` Xác thực mã OTP qua Email) |
+| **Mô tả** | Cho phép người mua mới tự đăng ký tài khoản vai trò Khách hàng có xác thực email bằng mã OTP. |
+| **Tiền điều kiện** | Địa chỉ email chưa tồn tại trong hệ thống. |
+| **Hậu điều kiện** | Tài khoản khách hàng mới được tạo ở trạng thái hoạt động. |
+| **Luồng chính** | 1. Khách hàng nhập họ tên, email, mật khẩu, số điện thoại (tùy chọn).<br>2. Hệ thống kiểm tra tính hợp lệ và chưa trùng email.<br>3. Thực hiện `<<include>>` **Xác thực mã OTP qua Email**.<br>4. Khách hàng nhập mã OTP hợp lệ; hệ thống băm mật khẩu và lưu tài khoản mới. |
+| **Ngoại lệ** | Email đã tồn tại hoặc mật khẩu không đạt chuẩn: hệ thống báo lỗi và từ chối đăng ký. |
+
+### 1.2. UC02 — Đăng nhập hệ thống
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Người dùng hệ thống *(Khách hàng, Quản trị viên kế thừa)* |
+| **Mô tả** | Xác thực danh tính người dùng bằng email và mật khẩu để cấp phiên làm việc (JWT). |
+| **Tiền điều kiện** | Người dùng đã có tài khoản và tài khoản đang ở trạng thái hoạt động. |
+| **Hậu điều kiện** | Hệ thống cấp mã phiên làm việc kèm quyền hạn, danh sách kho được phân công và điều hướng về trang chủ phù hợp. |
+| **Luồng chính** | 1. Người dùng nhập email và mật khẩu.<br>2. Hệ thống kiểm tra tài khoản, đối chiếu mật khẩu đã băm và trạng thái hoạt động.<br>3. Hệ thống ghi nhận thời gian đăng nhập, cấp token và chuyển đến giao diện theo vai trò. |
+| **Ngoại lệ** | Sai email/mật khẩu hoặc tài khoản đang bị khóa: hệ thống từ chối truy cập và hiển thị thông báo. |
+
+### 1.3. UC03 — Khôi phục mật khẩu quên
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Người dùng hệ thống |
+| **Tác nhân phụ** | Dịch vụ Email OTP (qua `<<include>>` Xác thực mã OTP qua Email) |
+| **Mô tả** | Cho phép người dùng đặt lại mật khẩu mới khi quên thông qua xác thực OTP email. |
+| **Tiền điều kiện** | Email đã được đăng ký trong hệ thống. |
+| **Hậu điều kiện** | Mật khẩu mới được cập nhật an toàn vào hệ thống. |
+| **Luồng chính** | 1. Người dùng chọn chức năng quên mật khẩu và nhập email.<br>2. Thực hiện `<<include>>` **Xác thực mã OTP qua Email**.<br>3. Người dùng nhập mã OTP và mật khẩu mới.<br>4. Hệ thống xác thực OTP, băm và cập nhật mật khẩu mới. |
+| **Ngoại lệ** | Email không tồn tại hoặc mã OTP hết hạn/sai quá số lần quy định: yêu cầu thực hiện lại. |
+
+### 1.4. UC04 — Xem thông tin tài khoản cá nhân
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Người dùng hệ thống |
+| **Mô tả** | Hiển thị thông tin hồ sơ, vai trò và phạm vi quyền hạn của tài khoản đang đăng nhập. |
+| **Tiền điều kiện** | Người dùng đã đăng nhập thành công. |
+| **Hậu điều kiện** | Thông tin cá nhân được hiển thị chính xác. |
+| **Luồng chính** | 1. Người dùng truy cập mục hồ sơ cá nhân.<br>2. Hệ thống xác thực phiên đăng nhập, truy xuất thông tin tài khoản và hiển thị lên giao diện. |
+| **Ngoại lệ** | Phiên đăng nhập hết hạn: hệ thống yêu cầu đăng nhập lại. |
+
+### 1.5. UC05 — Xác thực mã OTP qua Email
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | *(Được gọi `<<include>>` từ Đăng ký / Khôi phục mật khẩu)* |
+| **Tác nhân phụ** | Dịch vụ Email OTP (`<<Hệ thống ngoài>>`) |
+| **Mô tả** | Sinh mã OTP 6 chữ số có thời hạn hiệu lực, gửi qua email và kiểm tra đối chiếu khi người dùng nhập. |
+| **Tiền điều kiện** | Dịch vụ gửi email hoạt động bình thường. |
+| **Hậu điều kiện** | Mã OTP được xác thực thành công hoặc bị hủy nếu sai quá 5 lần / hết hạn. |
+| **Luồng chính** | 1. Hệ thống sinh mã OTP 6 số, lưu bản băm kèm thời hạn hiệu lực.<br>2. Gửi mã OTP qua Dịch vụ Email OTP tới hộp thư người dùng.<br>3. Người dùng nhập mã; hệ thống đối chiếu và xóa OTP sau khi khớp. |
+| **Ngoại lệ** | Nhập sai quá 5 lần hoặc quá hạn: hủy mã OTP hiện tại, yêu cầu gửi lại mã mới. |
+
+### 1.6. UC06 — Quản lý tài khoản người dùng
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản trị viên |
+| **Mô tả** | Tạo mới, tìm kiếm, chỉnh sửa thông tin, gán vai trò và khóa/mở khóa tài khoản nhân sự hoặc khách hàng. |
+| **Tiền điều kiện** | Quản trị viên đã đăng nhập với quyền quản trị tài khoản. |
+| **Hậu điều kiện** | Thông tin tài khoản được cập nhật và ghi nhận vào nhật ký kiểm toán. |
+| **Luồng chính** | 1. Quản trị viên mở danh sách tài khoản, lọc theo từ khóa hoặc trạng thái.<br>2. Chọn thêm mới hoặc chỉnh sửa thông tin, vai trò, trạng thái.<br>3. Hệ thống kiểm tra hợp lệ, lưu thay đổi và ghi nhật ký hệ thống. |
+| **Ngoại lệ** | Trùng email khi tạo mới hoặc tự khóa chính tài khoản đang đăng nhập: hệ thống chặn và báo lỗi. |
+
+### 1.7. UC07 — Phân công kho làm việc cho nhân sự
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản trị viên |
+| **Mô tả** | Gán danh sách kho hàng mà nhân sự (bán hàng, kho, xử lý đơn) được phép thao tác nghiệp vụ. |
+| **Tiền điều kiện** | Tài khoản nhân sự và kho hàng đã tồn tại trong hệ thống. |
+| **Hậu điều kiện** | Phạm vi kho làm việc của nhân sự được cập nhật. |
+| **Luồng chính** | 1. Quản trị viên chọn nhân sự cần phân kho.<br>2. Tích chọn các kho được phép tác nghiệp và lưu.<br>3. Hệ thống cập nhật phân công kho và áp dụng ở phiên làm việc. |
+| **Ngoại lệ** | Kho không tồn tại hoặc không hoạt động: hệ thống từ chối lưu. |
+
+### 1.8. UC08 — Quản lý vai trò hệ thống
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản trị viên |
+| **Mô tả** | Xem danh sách, tạo mới và cập nhật tên, mô tả các vai trò sử dụng trong hệ thống. |
+| **Tiền điều kiện** | Quản trị viên đã đăng nhập. |
+| **Hậu điều kiện** | Danh mục vai trò được cập nhật nhất quán. |
+| **Luồng chính** | 1. Quản trị viên truy cập tab Vai trò & Quyền.<br>2. Thêm mới hoặc chỉnh sửa thông tin vai trò.<br>3. Hệ thống lưu thông tin vai trò và ghi nhật ký. |
+| **Ngoại lệ** | Trùng mã vai trò: hệ thống báo lỗi. |
+
+### 1.9. UC09 — Thiết lập quyền hạn cho vai trò
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản trị viên |
+| **Mô tả** | Bật hoặc tắt từng quyền nghiệp vụ chi tiết cho một vai trò cụ thể. |
+| **Tiền điều kiện** | Vai trò và danh mục quyền hạn đã tồn tại. |
+| **Hậu điều kiện** | Tập quyền hạn của vai trò được cập nhật và lưu nhật ký kiểm toán. |
+| **Luồng chính** | 1. Quản trị viên chọn một vai trò.<br>2. Đánh dấu hoặc bỏ chọn các quyền theo từng phân hệ nghiệp vụ và nhấn lưu.<br>3. Hệ thống kiểm tra tính hợp lệ danh sách quyền và cập nhật. |
+| **Ngoại lệ** | Danh sách quyền chứa mã không hợp lệ: hệ thống từ chối cập nhật. |
+
+### 1.10. UC10 — Tra cứu danh mục quyền hạn
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản trị viên |
+| **Mô tả** | Xem toàn bộ danh sách các quyền hạn hệ thống đang hỗ trợ theo từng nhóm chức năng. |
+| **Tiền điều kiện** | Quản trị viên đã đăng nhập. |
+| **Hậu điều kiện** | Hiển thị đầy đủ danh mục quyền hạn. |
+| **Luồng chính** | 1. Quản trị viên mở giao diện phân quyền.<br>2. Hệ thống truy xuất và hiển thị danh sách quyền được nhóm theo phân hệ. |
 
 ---
 
-## 2. UC_AUTH_03 — Đăng nhập hệ thống
+## PHÂN HỆ 02: SẢN PHẨM, DANH MỤC VÀ THIẾT LẬP KHO
 
-| Mục đặc tả | Nội dung chi tiết |
+### 2.1. UC11 — Tra cứu sản phẩm đang kinh doanh
+| Mục | Nội dung |
 |---|---|
-| **Mã Use Case** | `UC_AUTH_03` |
-| **Tên Use Case** | Đăng nhập hệ thống |
-| **Mục tiêu** | Xác thực danh tính người dùng bằng email và mật khẩu, cấp JWT Access Token kèm danh sách quyền hạn (`permissions`) và danh sách kho được phân công (`warehouse_ids`). |
-| **Actor chính** | Người dùng hệ thống (Khách hàng, Nhân viên bán hàng, Nhân viên kho, Nhân viên xử lý đơn, Nhân viên giao hàng, Quản lý, Quản trị viên) |
-| **Actor phụ** | Không có |
-| **Mô tả** | Người dùng cung cấp email và mật khẩu để nhận chuỗi JWT HS256 và tự động điều hướng về phân hệ phù hợp với vai trò/quyền hạn trên Web hoặc Mobile. |
-| **Sự kiện kích hoạt** | Người dùng gửi biểu mẫu **Đăng nhập** trên Web (`LoginPage.jsx`) hoặc Mobile (`login_screen.dart`). |
-| **Tiền điều kiện** | Tài khoản đã tồn tại trong bảng `users` và biến môi trường `JWT_SECRET` (tối thiểu 32 ký tự) đã cấu hình. |
-| **Hậu điều kiện thành công** | 1. Trường `last_login_at` của tài khoản được cập nhật thời điểm hiện tại.<br>2. Hệ thống cấp `accessToken` (Bearer JWT) chứa `sub`, `email`, `role` và trả về thông tin người dùng kèm mảng `permissions`, `warehouse_ids`. |
-| **Hậu điều kiện thất bại** | Không sinh token; phiên đăng nhập không được thiết lập. |
-| **Luồng chính** | 1. Người dùng nhập `email` và `password`, nhấn **Đăng nhập**.<br>2. Hệ thống chuẩn hóa email (chữ thường, cắt khoảng trắng) và tìm tài khoản trong bảng `users`.<br>3. Hệ thống đối chiếu mật khẩu băm bằng `bcrypt.compare` và kiểm tra trạng thái `user.status === 'active'`.<br>4. Hệ thống cập nhật `last_login_at`, truy vấn vai trò, danh sách mã quyền (`role_permissions`) và danh sách kho (`user_warehouses`).<br>5. Hệ thống ký JWT HS256 và trả về cho client.<br>6. Ứng dụng Web/Mobile lưu token và điều hướng người dùng tới màn hình trang chủ theo quyền (`getHomePath` trên Web hoặc `roleHome` trên Mobile). |
-| **Luồng thay thế** | - **1a. Người dùng quên mật khẩu:** Nhấn **Quên mật khẩu?** để chuyển sang thực hiện `UC_AUTH_04`. |
-| **Luồng ngoại lệ** | - **2a/3a. Email không tồn tại hoặc mật khẩu không khớp:** Hệ thống trả lỗi HTTP `401` (*"Email hoặc mật khẩu không đúng"*).<br>- **3b. Tài khoản có trạng thái `inactive` hoặc `locked`:** Hệ thống trả lỗi HTTP `403` (*"Tài khoản không ở trạng thái hoạt động"*).<br>- **6a. Đăng nhập Mobile bằng vai trò chỉ dành cho Web (như `admin`, `manager`, `sales`):** Router Mobile không khớp shell di động và giữ tại màn hình xác thực. |
-| **Quy tắc nghiệp vụ** | - Mọi request nghiệp vụ sau đăng nhập phải đính kèm header `Authorization: Bearer <token>` và được `authenticate` kiểm tra lại `user.status === 'active'` từ CSDL.<br>- Giới hạn tốc độ đăng nhập qua middleware `loginRateLimit()`. |
-| **Quyền truy cập** | Công khai (`POST /api/v1/auth/login`). |
-| **Use Case liên quan** | Tiền điều kiện cho các Use Case có yêu cầu xác thực JWT. |
-| **Source code chứng minh** | - `Backend/src/routes/auth.routes.js` (dòng 11)<br>- `Backend/src/services/auth.service.js` (`login` dòng 87–111)<br>- `Backend/src/middlewares/auth.middleware.js` (`authenticate` dòng 6–53)<br>- `Frontend_Web/src/App.jsx` (`getHomePath` dòng 22–36)<br>- `Frontend_Mobile/karat_app/lib/router.dart` (`roleHome` dòng 13–18) |
-| **Trạng thái xác minh** | Đã xác minh đầy đủ. |
+| **Tác nhân chính** | Khách hàng, Nhân viên kho |
+| **Mô tả** | Tìm kiếm và xem danh sách các sản phẩm đang ở trạng thái kinh doanh cùng thông tin giá, danh mục. |
+| **Tiền điều kiện** | Hệ thống có dữ liệu sản phẩm đang hoạt động. |
+| **Hậu điều kiện** | Hiển thị danh sách sản phẩm phù hợp điều kiện lọc. |
+| **Luồng chính** | 1. Tác nhân nhập từ khóa tìm kiếm hoặc chọn bộ lọc danh mục.<br>2. Hệ thống lọc các sản phẩm đang kinh doanh và hiển thị kết quả. |
 
----
-
-## 3. UC_AUTH_06 & UC_AUTH_09 — Quản lý tài khoản người dùng & Thiết lập quyền hạn cho vai trò
-
-| Mục đặc tả | Nội dung chi tiết |
+### 2.2. UC12 — Thiết lập và cập nhật kho hàng
+| Mục | Nội dung |
 |---|---|
-| **Mã Use Case** | `UC_AUTH_06`, `UC_AUTH_09` |
-| **Tên Use Case** | Quản lý tài khoản người dùng & Thiết lập quyền hạn cho vai trò |
-| **Mục tiêu** | Cho phép Quản trị viên tạo mới, chỉnh sửa thông tin, gán vai trò, khóa/mở khóa tài khoản nhân sự và cấu hình ma trận quyền hạn (`role_permissions`) cho từng vai trò. |
-| **Actor chính** | Quản trị viên (`admin`) |
-| **Actor phụ** | Không có |
-| **Mô tả** | Trên trang `UsersPage.jsx`, Quản trị viên quản lý danh sách người dùng ở tab **Tài khoản** và bật/tắt từng quyền nghiệp vụ theo module cho mỗi vai trò ở tab **Vai trò & Quyền**, đồng thời hệ thống tự động ghi nhận `audit_logs`. |
-| **Sự kiện kích hoạt** | Quản trị viên mở menu **Người dùng & Quyền** (`/users`). |
-| **Tiền điều kiện** | Người dùng đã đăng nhập với tài khoản có các quyền `auth.users.*`, `auth.roles.*`, `auth.permissions.read`. |
-| **Hậu điều kiện thành công** | 1. Dữ liệu bảng `users` hoặc `role_permissions` được cập nhật nhất quán.<br>2. Bản ghi nhật ký kiểm toán (`audit_logs`) được tạo với hành động `create`, `update` hoặc `replace_permissions`. |
-| **Hậu điều kiện thất bại** | Dữ liệu tài khoản/phân quyền giữ nguyên trạng thái trước thao tác. |
-| **Luồng chính** | **Nhánh A — Quản lý tài khoản (`UC_AUTH_06`):**<br>1. Quản trị viên xem/tìm kiếm danh sách tài khoản theo từ khóa và trạng thái (`active`, `inactive`, `locked`).<br>2. Quản trị viên nhấn **Thêm tài khoản** (nhập email, mật khẩu >= 8 ký tự, họ tên, SĐT, vai trò) hoặc nhấn **Chỉnh sửa** trên một tài khoản hiện có (sửa họ tên, SĐT, đổi vai trò, đổi trạng thái).<br>3. Hệ thống kiểm tra hợp lệ dữ liệu, lưu vào bảng `users` và ghi `audit_logs`.<br><br>**Nhánh B — Thiết lập quyền hạn cho vai trò (`UC_AUTH_09`):**<br>1. Quản trị viên chuyển sang tab **Vai trò & Quyền**, chọn một vai trò trong danh sách.<br>2. Hệ thống hiển thị toàn bộ 58 quyền hạn được nhóm theo 10 phân hệ nghiệp vụ.<br>3. Quản trị viên tích chọn/bỏ chọn các quyền và nhấn lưu.<br>4. Hệ thống kiểm tra toàn bộ `permissionIds` tồn tại trong CSDL, thay thế danh sách trong bảng `role_permissions` và ghi `audit_logs`. |
-| **Luồng thay thế** | - **Phân công kho làm việc (`UC_AUTH_07`):** Quản trị viên gọi cập nhật danh sách kho được phép tác nghiệp của nhân sự (`PUT /api/v1/auth/users/:userId/warehouses`), hệ thống cập nhật bảng `user_warehouses`. |
-| **Luồng ngoại lệ** | - **A.2a. Quản trị viên tự khóa/vô hiệu hóa chính tài khoản đang đăng nhập (`userId === actor.id && status !== 'active'`):** Hệ thống chặn và trả lỗi HTTP `400` (*"Không thể tự vô hiệu hóa tài khoản đang đăng nhập"*).<br>- **A.3a. Email tạo mới bị trùng:** Hệ thống trả lỗi HTTP `409` (*"Email đã tồn tại"*).<br>- **B.4a. Danh sách `permissionIds` chứa UUID không tồn tại:** Hệ thống trả lỗi HTTP `400`. |
-| **Quy tắc nghiệp vụ** | - Không cho phép người dùng tự khóa tài khoản đang đăng nhập của chính mình.<br>- Mọi thay đổi tài khoản và phân quyền đều bắt buộc ghi vết vào bảng `audit_logs`. |
-| **Quyền truy cập** | `auth.users.read`, `auth.users.create`, `auth.users.update`, `auth.roles.read`, `auth.roles.update`, `auth.permissions.read` (cấp mặc định cho `admin`). |
-| **Use Case liên quan** | `UC_AUTH_07` (Phân công kho làm việc cho nhân sự), `UC_AUTH_08` (Quản lý vai trò hệ thống), `UC_AUTH_10` (Tra cứu danh mục quyền hạn). |
-| **Source code chứng minh** | - `Backend/src/routes/auth.routes.js` (dòng 19–30)<br>- `Backend/src/services/auth.service.js` (`addUser`, `editUser`, `setRolePermissions` dòng 228–301)<br>- `Frontend_Web/src/pages/UsersPage.jsx` (dòng 321–1051) |
-| **Trạng thái xác minh** | Đã xác minh đầy đủ. |
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)*, Nhân viên kho |
+| **Mô tả** | Xem thông tin, tạo mới hoặc cập nhật thông tin địa chỉ, trạng thái vận hành của kho hàng. |
+| **Tiền điều kiện** | Người dùng đã đăng nhập với quyền phù hợp. |
+| **Hậu điều kiện** | Thông tin kho hàng được lưu hoặc cập nhật chính xác. |
+| **Luồng chính** | 1. Tác nhân truy cập mục quản lý kho.<br>2. Thực hiện xem danh sách hoặc nhập thông tin tạo mới/cập nhật kho.<br>3. Hệ thống kiểm tra tính duy nhất mã kho và lưu dữ liệu. |
+| **Ngoại lệ** | Trùng mã kho hoặc thiếu thông tin bắt buộc: hệ thống báo lỗi. |
 
----
-
-## 4. UC_CAT_02 & UC_CAT_03 — Thêm mới và Cập nhật Sản phẩm & Danh mục
-
-| Mục đặc tả | Nội dung chi tiết |
+### 2.3. UC13 — Tra cứu danh sách sản phẩm
+| Mục | Nội dung |
 |---|---|
-| **Mã Use Case** | `UC_CAT_02`, `UC_CAT_03` (kết hợp `UC_CAT_01`) |
-| **Tên Use Case** | Thêm mới sản phẩm và mã SKU / Cập nhật giá, ngưỡng tồn và trạng thái bán |
-| **Mục tiêu** | Quản lý thông tin danh mục và hàng hóa kinh doanh (mã SKU, mã vạch barcode, danh mục, giá vốn, giá bán lẻ, ngưỡng cảnh báo tồn kho tối thiểu `reorder_level`, hình ảnh và trạng thái mở bán). |
-| **Actor chính** | Quản lý (`manager`), Quản trị viên (`admin`) |
-| **Actor phụ** | Không có |
-| **Mô tả** | Quản lý thao tác trên trang `ProductsPage.jsx` để thêm mới hoặc chỉnh sửa sản phẩm và danh mục phục vụ đồng bộ cho cả kênh POS tại quầy, Web và Mobile. |
-| **Sự kiện kích hoạt** | Quản lý chọn menu **Sản phẩm & Danh mục** (`/products`) và nhấn **Thêm sản phẩm** hoặc **Sửa**. |
-| **Tiền điều kiện** | Người dùng đã đăng nhập với vai trò `manager` hoặc `admin` và có quyền `manager.products.manage` (hoặc `manager.categories.manage` đối với danh mục). |
-| **Hậu điều kiện thành công** | Sản phẩm mới hoặc thông tin cập nhật được ghi vào bảng `products` (hoặc `categories`), hiển thị tức thời trên danh mục quản trị và kênh bán (nếu `is_active = true`). |
-| **Hậu điều kiện thất bại** | Bảng `products` / `categories` không thay đổi. |
-| **Luồng chính** | 1. Quản lý mở trang **Quản trị Sản phẩm & Danh mục**, hệ thống tải danh sách sản phẩm và danh mục.<br>2. Quản lý nhấn **Thêm sản phẩm** (hệ thống gợi ý mã `SP-xxxxxx`) hoặc nhấn **Sửa** trên một dòng sản phẩm.<br>3. Quản lý nhập/chỉnh sửa: `sku` (khi tạo mới), `name`, `categoryId`, `costPrice`, `salePrice`, `reorderLevel`, `imageUrl`, `description` và trạng thái `isActive`.<br>4. Quản lý nhấn **Lưu sản phẩm**.<br>5. Hệ thống kiểm tra định dạng mã SKU (`^[A-Za-z0-9_-]{2,60}$`), kiểm tra danh mục đang hoạt động, giá vốn/giá bán không âm, `reorderLevel` nguyên không âm, sau đó lưu vào bảng `products`. |
-| **Luồng thay thế** | - **Quản lý danh mục (`UC_CAT_01`):** Quản lý chuyển sang tab **Danh mục**, thêm mới hoặc cập nhật tên, mô tả, trạng thái kích hoạt danh mục (`POST/PATCH /api/v1/manager/categories`). |
-| **Luồng ngoại lệ** | - **5a. Trùng mã `sku` hoặc `barcode` (mã lỗi PostgreSQL/SQL `23505`):** Hệ thống trả lỗi HTTP `409` (*"sku hoặc barcode đã tồn tại"*).<br>- **5b. `categoryId` không tồn tại hoặc danh mục đã bị ẩn:** Hệ thống trả lỗi HTTP `400` (*"categoryId không tồn tại"*).<br>- **5c. Giá vốn, giá bán hoặc ngưỡng tồn âm:** Hệ thống trả lỗi HTTP `400`. |
-| **Quy tắc nghiệp vụ** | - Tên danh mục được kiểm tra duy nhất không phân biệt hoa thường và khoảng trắng thừa (`uq_categories_normalized_name`).<br>- Khi `is_active = false`, sản phẩm ngừng hiển thị trên trang mua sắm trực tuyến và không thể thêm mới vào giỏ hàng/đơn POS. |
-| **Quyền truy cập** | `requireRole('admin', 'manager')` + `manager.products.read`, `manager.products.manage`, `manager.categories.read`, `manager.categories.manage`. |
-| **Use Case liên quan** | `UC_CAT_01` (Quản lý danh mục sản phẩm), `UC_CAT_04` (Tra cứu danh sách sản phẩm). |
-| **Source code chứng minh** | - `Backend/src/routes/manager.routes.js` (dòng 13–18)<br>- `Backend/src/services/manager.service.js` (`addProduct`, `editProduct` dòng 54–78)<br>- `Backend/src/services/category.service.js`<br>- `Frontend_Web/src/pages/ProductsPage.jsx` |
-| **Trạng thái xác minh** | Đã xác minh đầy đủ. |
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Tra cứu toàn bộ sản phẩm trong hệ thống (bao gồm cả sản phẩm đang bán và ngừng bán) để phục vụ quản trị. |
+| **Tiền điều kiện** | Quản lý đã đăng nhập. |
+| **Hậu điều kiện** | Hiển thị danh sách sản phẩm theo bộ lọc. |
+| **Luồng chính** | 1. Quản lý mở trang quản lý sản phẩm, chọn bộ lọc danh mục, trạng thái hoặc từ khóa.<br>2. Hệ thống trả về danh sách sản phẩm kèm giá vốn, giá bán và ngưỡng tồn. |
+
+### 2.4. UC14 — Cập nhật giá, ngưỡng tồn và trạng thái bán
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Chỉnh sửa thông tin sản phẩm hiện có như giá bán, giá vốn, ngưỡng cảnh báo tồn thấp hoặc bật/tắt trạng thái kinh doanh. |
+| **Tiền điều kiện** | Sản phẩm đã tồn tại trong hệ thống. |
+| **Hậu điều kiện** | Thông tin sản phẩm mới được áp dụng ngay trên các kênh bán và cảnh báo tồn kho. |
+| **Luồng chính** | 1. Quản lý chọn sản phẩm cần sửa.<br>2. Cập nhật giá, ngưỡng tồn tối thiểu hoặc trạng thái hoạt động và nhấn lưu.<br>3. Hệ thống kiểm tra giá trị hợp lệ (không âm) và cập nhật dữ liệu. |
+| **Ngoại lệ** | Giá hoặc ngưỡng tồn không hợp lệ: hệ thống báo lỗi và giữ nguyên dữ liệu cũ. |
+
+### 2.5. UC15 — Thêm mới sản phẩm và mã SKU
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Khai báo sản phẩm mới vào danh mục kinh doanh với mã SKU định danh duy nhất. |
+| **Tiền điều kiện** | Danh mục sản phẩm đã tồn tại; mã SKU chưa trùng. |
+| **Hậu điều kiện** | Sản phẩm mới được tạo và sẵn sàng nhập kho, kinh doanh. |
+| **Luồng chính** | 1. Quản lý nhấn thêm sản phẩm, nhập tên, mã SKU, danh mục, giá vốn, giá bán, ngưỡng tồn.<br>2. Hệ thống kiểm tra trùng mã SKU và tính hợp lệ dữ liệu.<br>3. Lưu sản phẩm mới vào hệ thống. |
+| **Ngoại lệ** | Mã SKU đã tồn tại hoặc thiếu trường bắt buộc: hệ thống từ chối tạo. |
+
+### 2.6. UC16 — Quản lý danh mục sản phẩm
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Xem, tạo mới và chỉnh sửa tên, mô tả, trạng thái các danh mục phân loại sản phẩm. |
+| **Tiền điều kiện** | Quản lý đã đăng nhập. |
+| **Hậu điều kiện** | Danh mục sản phẩm được cập nhật đồng bộ. |
+| **Luồng chính** | 1. Quản lý mở mục quản lý danh mục.<br>2. Thêm mới hoặc cập nhật thông tin danh mục.<br>3. Hệ thống kiểm tra không trùng tên/mã và lưu thay đổi. |
+| **Ngoại lệ** | Tên danh mục bị trùng: hệ thống báo lỗi. |

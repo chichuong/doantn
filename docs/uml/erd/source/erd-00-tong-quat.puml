@@ -1,0 +1,326 @@
+@startuml erd-00-tong-quat
+title Sơ đồ Thực thể Kết hợp (ERD) Tổng Quát Toàn Hệ Thống (35 bảng)
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 10
+skinparam linetype ortho
+skinparam nodesep 28
+skinparam ranksep 36
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #1E293B
+skinparam ArrowColor #334155
+skinparam PackageBorderColor #94A3B8
+skinparam PackageBackgroundColor #F8FAFC
+
+hide circle
+hide methods
+
+package "1. Phân quyền & Nhật ký" {
+  entity "roles" as roles {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * code : VARCHAR(50) <<UQ>>
+  }
+  entity "permissions" as permissions {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * code : VARCHAR(100) <<UQ>>
+  }
+  entity "role_permissions" as role_permissions {
+    * **role_id** : UNIQUEIDENTIFIER <<PK,FK>>
+    * **permission_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  }
+  entity "users" as users {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * role_id : UNIQUEIDENTIFIER <<FK>>
+    * email : VARCHAR(255) <<UQ>>
+  }
+  entity "audit_logs" as audit_logs {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    actor_user_id : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "user_warehouses" as user_warehouses {
+    * **user_id** : UNIQUEIDENTIFIER <<PK,FK>>
+    * **warehouse_id** : UNIQUEIDENTIFIER <<PK,FK>>
+    --
+    assigned_by : UNIQUEIDENTIFIER <<FK>>
+  }
+}
+
+package "2. Danh mục, Kho & Chứng từ" {
+  entity "categories" as categories {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * name : VARCHAR(120) <<UQ>>
+  }
+  entity "products" as products {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    category_id : UNIQUEIDENTIFIER <<FK>>
+    * sku : VARCHAR(60) <<UQ>>
+  }
+  entity "warehouses" as warehouses {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * code : VARCHAR(30) <<UQ>>
+  }
+  entity "inventory" as inventory {
+    * **warehouse_id** : UNIQUEIDENTIFIER <<PK,FK>>
+    * **product_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  }
+  entity "inventory_transactions" as inventory_transactions {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+    * product_id : UNIQUEIDENTIFIER <<FK>>
+    created_by : UNIQUEIDENTIFIER <<FK>>
+    order_id : UNIQUEIDENTIFIER <<FK>>
+    pos_order_id : UNIQUEIDENTIFIER <<FK>>
+    order_item_id : UNIQUEIDENTIFIER <<FK>>
+    document_id : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "warehouse_documents" as warehouse_documents {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+    created_by : UNIQUEIDENTIFIER <<FK>>
+    approved_by : UNIQUEIDENTIFIER <<FK>>
+    rejected_by : UNIQUEIDENTIFIER <<FK>>
+    qr_scanned_by : UNIQUEIDENTIFIER <<FK>>
+    completed_by : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "warehouse_document_items" as warehouse_document_items {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * document_id : UNIQUEIDENTIFIER <<FK>>
+    * product_id : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "warehouse_document_scan_events" as warehouse_document_scan_events {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * document_item_id : UNIQUEIDENTIFIER <<FK>>
+    * scanned_by : UNIQUEIDENTIFIER <<FK>>
+  }
+}
+
+package "3. Mua hàng, POS & Đơn hàng" {
+  entity "customer_addresses" as customer_addresses {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * user_id : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "carts" as carts {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * user_id : UNIQUEIDENTIFIER <<FK,UQ>>
+  }
+  entity "cart_items" as cart_items {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * cart_id : UNIQUEIDENTIFIER <<FK>>
+    * product_id : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "pos_sessions" as pos_sessions {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+    * opened_by : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "orders" as orders {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+    shipping_address_id : UNIQUEIDENTIFIER <<FK>>
+    pos_session_id : UNIQUEIDENTIFIER <<FK>>
+    created_by : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "order_items" as order_items {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * order_id : UNIQUEIDENTIFIER <<FK>>
+    * product_id : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "inventory_reservations" as inventory_reservations {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * order_item_id : UNIQUEIDENTIFIER <<FK,UQ>>
+    * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+    * product_id : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "api_idempotency_keys" as api_idempotency_keys {
+    * **user_id** : UNIQUEIDENTIFIER <<PK,FK>>
+    * **operation** : VARCHAR(30) <<PK>>
+    * **key** : VARCHAR(120) <<PK>>
+    --
+    order_id : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "order_status_history" as order_status_history {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * order_id : UNIQUEIDENTIFIER <<FK>>
+    changed_by : UNIQUEIDENTIFIER <<FK>>
+  }
+}
+
+package "4. Thanh toán, Xử lý đơn & Giao nhận" {
+  entity "bank_transfer_requests" as bank_transfer_requests {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * order_id : UNIQUEIDENTIFIER <<FK>>
+    * submitted_by : UNIQUEIDENTIFIER <<FK>>
+    reviewed_by : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "payments" as payments {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * order_id : UNIQUEIDENTIFIER <<FK>>
+    transfer_request_id : UNIQUEIDENTIFIER <<FK,UQ>>
+    received_by : UNIQUEIDENTIFIER <<FK>>
+    refunded_by : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "manual_refunds" as manual_refunds {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * order_id : UNIQUEIDENTIFIER <<FK,UQ>>
+    * confirmed_by : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "order_processing_tasks" as order_processing_tasks {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * order_id : UNIQUEIDENTIFIER <<FK,UQ>>
+    assigned_to : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "order_scan_events" as order_scan_events {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * order_item_id : UNIQUEIDENTIFIER <<FK>>
+    * scanned_by : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "shipments" as shipments {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * order_id : UNIQUEIDENTIFIER <<FK,UQ>>
+    * assigned_to : UNIQUEIDENTIFIER <<FK>>
+    created_by : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "shipment_status_history" as shipment_status_history {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * shipment_id : UNIQUEIDENTIFIER <<FK>>
+    changed_by : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "order_return_receipts" as order_return_receipts {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * order_id : UNIQUEIDENTIFIER <<FK,UQ>>
+    * warehouse_id : UNIQUEIDENTIFIER <<FK>>
+    * received_by : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "order_return_receipt_items" as order_return_receipt_items {
+    * **receipt_id** : UNIQUEIDENTIFIER <<PK,FK>>
+    * **order_item_id** : UNIQUEIDENTIFIER <<PK,FK>>
+  }
+}
+
+package "5. Dự báo AI & Trao đổi dữ liệu" {
+  entity "forecast_runs" as forecast_runs {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    created_by : UNIQUEIDENTIFIER <<FK>>
+    warehouse_id : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "forecast_values" as forecast_values {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    * run_id : UNIQUEIDENTIFIER <<FK>>
+    * product_id : UNIQUEIDENTIFIER <<FK>>
+    warehouse_id : UNIQUEIDENTIFIER <<FK>>
+  }
+  entity "data_exchange_jobs" as data_exchange_jobs {
+    * **id** : UNIQUEIDENTIFIER <<PK>>
+    --
+    created_by : UNIQUEIDENTIFIER <<FK>>
+  }
+}
+
+' Quan hệ Phân quyền
+roles ||--o{ users
+roles ||--o{ role_permissions
+permissions ||--o{ role_permissions
+users |o--o{ audit_logs
+users ||--o{ user_warehouses
+warehouses ||--o{ user_warehouses
+
+' Quan hệ Danh mục & Kho
+categories |o--o{ products
+warehouses ||--o{ inventory
+products ||--o{ inventory
+warehouses ||--o{ inventory_transactions
+products ||--o{ inventory_transactions
+users |o--o{ inventory_transactions
+orders |o--o{ inventory_transactions
+order_items |o--o{ inventory_transactions
+warehouse_documents |o--o{ inventory_transactions
+warehouses ||--o{ warehouse_documents
+users |o--o{ warehouse_documents
+warehouse_documents ||--o{ warehouse_document_items
+products ||--o{ warehouse_document_items
+warehouse_document_items ||--o{ warehouse_document_scan_events
+users ||--o{ warehouse_document_scan_events
+
+' Quan hệ Mua hàng, POS & Đơn hàng
+users ||--o{ customer_addresses
+users ||--o| carts
+carts ||--o{ cart_items
+products ||--o{ cart_items
+warehouses ||--o{ pos_sessions
+users ||--o{ pos_sessions
+warehouses ||--o{ orders
+customer_addresses |o--o{ orders
+pos_sessions |o--o{ orders
+users |o--o{ orders
+orders ||--o{ order_items
+products ||--o{ order_items
+order_items ||--o| inventory_reservations
+inventory ||--o{ inventory_reservations
+users ||--o{ api_idempotency_keys
+orders |o--o{ api_idempotency_keys
+orders ||--o{ order_status_history
+users |o--o{ order_status_history
+
+' Quan hệ Thanh toán, Xử lý & Giao nhận
+orders ||--o{ bank_transfer_requests
+users ||--o{ bank_transfer_requests
+orders ||--o{ payments
+bank_transfer_requests |o--o| payments
+users |o--o{ payments
+orders ||--o| manual_refunds
+users ||--o{ manual_refunds
+orders ||--o| shipments
+users ||--o{ shipments
+shipments ||--o{ shipment_status_history
+users |o--o{ shipment_status_history
+orders ||--o| order_processing_tasks
+users |o--o{ order_processing_tasks
+order_items ||--o{ order_scan_events
+users ||--o{ order_scan_events
+orders ||--o| order_return_receipts
+warehouses ||--o{ order_return_receipts
+users ||--o{ order_return_receipts
+order_return_receipts ||--o{ order_return_receipt_items
+order_items ||--o{ order_return_receipt_items
+
+' Quan hệ AI & Trao đổi dữ liệu
+users |o--o{ forecast_runs
+warehouses |o--o{ forecast_runs
+forecast_runs ||--o{ forecast_values
+products ||--o{ forecast_values
+warehouses |o--o{ forecast_values
+users |o--o{ data_exchange_jobs
+
+@enduml

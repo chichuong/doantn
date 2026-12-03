@@ -93,9 +93,14 @@ class CartScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             GradientButton(
-              label: 'Tiến hành đặt hàng',
+              label: cart.hasOverStockItem ? 'Có sản phẩm vượt tồn kho' : 'Tiến hành đặt hàng',
               icon: Icons.shopping_bag_outlined,
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CheckoutScreen(cartItems: cart.items))),
+              onPressed: cart.hasOverStockItem
+                  ? null
+                  : () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => CheckoutScreen(cartItems: cart.items)),
+                      ),
             ),
           ],
         ),
@@ -161,6 +166,15 @@ class _CartItemTileState extends State<_CartItemTile> {
                   const SizedBox(height: 4),
                   Text(formatCurrency(widget.item.subtotal),
                       style: const TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold)),
+                  if (widget.item.availableQuantity != null &&
+                      widget.item.quantity > widget.item.availableQuantity!)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        'Vượt tồn kho (còn ${widget.item.availableQuantity})',
+                        style: const TextStyle(color: AppTheme.error, fontSize: 11, fontWeight: FontWeight.w600),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -174,7 +188,13 @@ class _CartItemTileState extends State<_CartItemTile> {
                   child: Text('${widget.item.quantity}',
                       style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold, fontSize: 15)),
                 ),
-                _Btn(icon: Icons.add, onTap: () => _update(widget.item.quantity + 1)),
+                _Btn(
+                  icon: Icons.add,
+                  onTap: (widget.item.availableQuantity == null ||
+                          widget.item.quantity < widget.item.availableQuantity!)
+                      ? () => _update(widget.item.quantity + 1)
+                      : null,
+                ),
                 const SizedBox(width: 6),
                 IconButton(
                   onPressed: () => _update(0),
@@ -192,21 +212,24 @@ class _CartItemTileState extends State<_CartItemTile> {
 
 class _Btn extends StatelessWidget {
   final IconData icon;
-  final VoidCallback onTap;
-  const _Btn({required this.icon, required this.onTap});
+  final VoidCallback? onTap;
+  const _Btn({required this.icon, this.onTap});
 
   @override
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
-        child: Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(
-            color: AppTheme.primary.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppTheme.primary.withValues(alpha: 0.4)),
+        child: Opacity(
+          opacity: onTap != null ? 1.0 : 0.35,
+          child: Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: AppTheme.primary.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppTheme.primary.withValues(alpha: 0.4)),
+            ),
+            child: Icon(icon, size: 16, color: AppTheme.primary),
           ),
-          child: Icon(icon, size: 16, color: AppTheme.primary),
         ),
       );
 }

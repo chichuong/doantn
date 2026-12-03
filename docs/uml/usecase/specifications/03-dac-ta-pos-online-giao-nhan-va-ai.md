@@ -1,101 +1,352 @@
-# Đặc tả Chi tiết Use Case — Nhóm Bán hàng POS, Mua sắm Trực tuyến, Xử lý Đơn, Giao nhận & AI Dự báo
+# Đặc tả Chi tiết Use Case — Phân hệ 05, 06, 07 & 08 (POS, Online, Giao nhận & AI)
 
 ---
 
-## 9. UC_POS_01, UC_POS_05 & UC_POS_08 — Mở ca, Bán hàng tại quầy POS & Hủy giao dịch POS
+## PHÂN HỆ 05: BÁN HÀNG TẠI QUẦY POS
 
-| Mục đặc tả | Nội dung chi tiết |
+### 5.1. UC33 — Mở ca bán hàng POS
+| Mục | Nội dung |
 |---|---|
-| **Mã Use Case** | `UC_POS_05` (kèm `UC_POS_01` Mở ca, `UC_POS_06` Trừ tồn trực tiếp `<<include>>`, `UC_POS_04` Chiết khấu `<<extend>>`, `UC_POS_08` Hủy đơn POS) |
-| **Tên Use Case** | Lập đơn và thanh toán tại quầy POS |
-| **Mục tiêu** | Thực hiện giao dịch bán lẻ trực tiếp tại quầy trong ca thu ngân đang mở, ghi nhận thanh toán (`cash`, `card`, `transfer`), trừ tồn kho tức thời và xuất phiếu hóa đơn điện tử. |
-| **Actor chính** | Nhân viên bán hàng (`sales`), Quản trị viên (`admin`) |
-| **Actor phụ** | Không có |
-| **Mô tả** | Nhân viên thu ngân mở ca làm việc với tiền mặt đầu ca, quét/nhập mã SKU để thêm hàng vào giỏ POS, chọn phương thức thanh toán và hoàn tất đơn hàng trạng thái `delivered` + `paid` ngay trong một transaction nguyên tử. |
-| **Sự kiện kích hoạt** | Nhân viên bán hàng nhấn **Thanh toán (F2)** trên màn hình `PosPage.jsx` và xác nhận thu tiền trên `PaymentModal.jsx`. |
-| **Tiền điều kiện** | 1. Người dùng có quyền `pos.sessions.manage`, `pos.products.read`, `pos.sales.create`.<br>2. Nhân viên đang có 1 phiên ca POS mở (`pos_sessions.status = 'open'`) tại kho đang hoạt động (`WH-HCM-01`). |
-| **Hậu điều kiện thành công** | 1. Bản ghi đơn hàng mới trong `orders` được tạo với `channel = 'pos'`, `status = 'delivered'`, `payment_status = 'paid'`, gắn `pos_session_id`.<br>2. Tồn kho thực tế tại kho quầy giảm ngay lập tức (`directDeductStock`) và sinh `inventory_transactions` loại `issue`.<br>3. Bản ghi thanh toán được ghi vào `payments` và lịch sử trạng thái ghi vào `order_status_history`.<br>4. Giao diện hiển thị hóa đơn bán lẻ điện tử (`ReceiptModal.jsx`). |
-| **Hậu điều kiện thất bại** | Transaction rollback, không tạo đơn hàng, không trừ tồn kho, không ghi nhận thanh toán. |
-| **Luồng chính** | 1. Nếu chưa có ca mở, Nhân viên bán hàng thực hiện `UC_POS_01` (**Mở ca bán hàng POS**): khai báo tiền đầu ca (`openingCash >= 0`) để tạo phiên `pos_sessions`.<br>2. Nhân viên bán hàng tìm hoặc quét mã SKU sản phẩm (`UC_POS_03`) để đưa mặt hàng vào giỏ POS.<br>3. Nhân viên bán hàng nhập thông tin khách lẻ (tùy chọn), nhấn **Thanh toán (F2)**, chọn hình thức thanh toán (`cash`, `card`, `transfer`) và xác nhận.<br>4. Hệ thống kiểm tra khóa chống gửi lặp `Idempotency-Key` (`api_idempotency_keys`), khóa phiên `pos_sessions` (`FOR UPDATE`) đảm bảo ca của đúng nhân viên và đang `open`.<br>5. Hệ thống kiểm tra từng sản phẩm đang `is_active = TRUE` và lượng khả dụng `(quantity - reserved_quantity) >= item.quantity`.<br>6. **Thực hiện `UC_POS_06` (`<<include>>`):** Hệ thống tạo `orders`, `order_items` và gọi `directDeductStock` trừ thẳng tồn kho tại kho của ca POS.<br>7. Hệ thống tính tổng tiền đơn, tạo bản ghi `payments`, lưu trạng thái `DELIVERED` và trả về chi tiết hóa đơn POS. |
-| **Luồng thay thế** | - **2a. Áp dụng chiết khấu đơn tại quầy (`UC_POS_04` — `<<extend>>`):** Trước bước 3, thu ngân nhập số tiền giảm giá trên khung giỏ hàng `PosPage.jsx` để tính số tiền khách cần thanh toán.<br>- **7a. Hủy giao dịch POS đã bán (`UC_POS_08`):** Khi phát sinh nhầm lẫn trên hóa đơn POS đã hoàn tất (`delivered`), nhân viên có quyền `pos.sales.void` gọi hủy đơn với `reason`, xác nhận `refundConfirmed = true` (kèm `refundReference` nếu thanh toán thẻ/chuyển khoản) -> Hệ thống cộng hoàn lại tồn kho (`receipt`), cập nhật `payments.status = 'refunded'` và chuyển đơn sang `returned`.<br>- **7b. Chốt và đóng ca POS (`UC_POS_02`):** Cuối ca, người mở ca nhập `closingCash` để đóng phiên `pos_sessions`. |
-| **Luồng ngoại lệ** | - **1a. Nhân viên mở 2 ca POS cùng lúc:** Bị chặn bởi unique index `uq_pos_open_session_user`, trả lỗi HTTP `409` (*"Nhân viên đang có một ca POS mở"*).<br>- **4a. Ca POS không tồn tại hoặc đã đóng:** Trả lỗi HTTP `404` / `409`.<br>- **5a. Tồn kho khả dụng không đủ (`INSUFFICIENT_STOCK`):** Rollback và trả lỗi HTTP `409` (*"Tồn kho khả dụng không đủ"*).<br>- **7a.1. Hủy đơn POS nhưng chưa xác nhận hoàn tiền (`refundConfirmed !== true`) hoặc đơn thẻ/chuyển khoản thiếu `refundReference`:** Trả lỗi HTTP `409` / `400`. |
-| **Quy tắc nghiệp vụ** | - Mỗi nhân viên chỉ có tối đa 1 ca POS `open` tại một thời điểm; chỉ chính người mở ca mới được đóng ca (`SESSION_OWNER_REQUIRED`).<br>- Đơn POS trừ tồn trực tiếp, không qua bước giữ chỗ (`inventory_reservations`). |
-| **Quyền truy cập** | `requireRole('admin', 'sales', 'manager')` + `pos.sessions.manage`, `pos.products.read`, `pos.sales.create`, `pos.sales.read`, `pos.sales.void` *(trong DB mặc định cấp cho `sales` và `admin`)*. |
-| **Use Case liên quan** | Bao gồm (`<<include>>`): `UC_POS_06`. Mở rộng (`<<extend>>`): `UC_POS_04`. Liên quan: `UC_POS_01`, `UC_POS_02`, `UC_POS_07`, `UC_POS_08`. |
-| **Source code chứng minh** | - `Backend/src/routes/pos.routes.js` (dòng 10–18)<br>- `Backend/src/services/pos.service.js`, `Backend/src/models/pos.model.js` (`createSale`, `voidSale` dòng 125–228)<br>- `Frontend_Web/src/pages/PosPage.jsx`, `PaymentModal.jsx`, `ReceiptModal.jsx` |
-| **Trạng thái xác minh** | Đã xác minh đầy đủ. |
+| **Tác nhân chính** | Nhân viên bán hàng, Quản trị viên |
+| **Mô tả** | Khởi tạo phiên làm việc tại quầy thu ngân với số tiền mặt đầu ca để bắt đầu bán hàng. |
+| **Tiền điều kiện** | Nhân viên chưa có ca làm việc nào đang mở và được phân công làm việc tại kho quầy. |
+| **Hậu điều kiện** | Một phiên ca POS được mở và gắn với nhân viên thực hiện. |
+| **Luồng chính** | 1. Thu ngân mở màn hình POS và nhập số tiền mặt đầu ca.<br>2. Hệ thống kiểm tra nhân viên chưa có ca mở và tạo phiên ca mới. |
+| **Ngoại lệ** | Nhân viên đang có ca mở trước đó: hệ thống chặn mở ca thứ hai. |
+
+### 5.2. UC34 — Chốt và đóng ca POS
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Nhân viên bán hàng, Quản trị viên |
+| **Mô tả** | Kết thúc phiên làm việc tại quầy, khai báo tiền mặt thực tế cuối ca để đối soát doanh thu trong ca. |
+| **Tiền điều kiện** | Ca POS đang mở và người đóng ca phải là chính người đã mở ca. |
+| **Hậu điều kiện** | Phiên ca POS chuyển sang trạng thái đã đóng và lưu số liệu tổng kết ca. |
+| **Luồng chính** | 1. Thu ngân chọn Đóng ca và nhập số tiền mặt thực tế kiểm đếm cuối ca.<br>2. Hệ thống tổng hợp doanh thu theo phương thức thanh toán và chốt phiên ca. |
+| **Ngoại lệ** | Không phải chủ ca mở hoặc ca đã đóng: hệ thống từ chối. |
+
+### 5.3. UC35 — Tra cứu và quét mã SKU sản phẩm POS
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Nhân viên bán hàng, Quản trị viên |
+| **Mô tả** | Tìm kiếm nhanh sản phẩm theo tên hoặc quét mã SKU tại quầy để kiểm tra giá bán và lượng tồn khả dụng. |
+| **Tiền điều kiện** | Ca POS đang mở. |
+| **Hậu điều kiện** | Sản phẩm được tìm thấy và sẵn sàng thêm vào giỏ thanh toán. |
+| **Luồng chính** | 1. Thu ngân quét mã vạch/SKU hoặc gõ từ khóa sản phẩm.<br>2. Hệ thống trả về thông tin sản phẩm, giá bán và tồn khả dụng tại kho quầy. |
+| **Ngoại lệ** | Sản phẩm ngừng kinh doanh hoặc hết tồn khả dụng: hệ thống cảnh báo. |
+
+### 5.4. UC36 — Lập đơn và thanh toán tại quầy POS
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Nhân viên bán hàng, Quản trị viên |
+| **Mô tả** | Tạo đơn hàng bán trực tiếp, thu tiền (tiền mặt, thẻ, chuyển khoản) và hoàn tất giao dịch. (Bao gồm `<<include>>` **Trừ tồn kho trực tiếp tại kho quầy**, có thể mở rộng `<<extend>>` **Áp dụng chiết khấu đơn tại quầy**). |
+| **Tiền điều kiện** | Ca POS đang mở; giỏ POS có sản phẩm đủ tồn khả dụng. |
+| **Hậu điều kiện** | Đơn hàng được tạo ở trạng thái đã giao và đã thanh toán; tồn kho bị trừ trực tiếp; xuất hóa đơn điện tử. |
+| **Luồng chính** | 1. Thu ngân thêm sản phẩm vào giỏ (có thể áp dụng chiết khấu nếu cần).<br>2. Chọn phương thức thanh toán và nhấn xác nhận thu tiền.<br>3. Hệ thống kiểm tra chống gửi lặp, thực hiện `<<include>>` **Trừ tồn kho trực tiếp tại kho quầy**, ghi nhận thanh toán và hiển thị hóa đơn. |
+| **Ngoại lệ** | Tồn khả dụng không đủ tại thời điểm thanh toán: hủy giao dịch và báo lỗi. |
+
+### 5.5. UC37 — Trừ tồn kho trực tiếp tại kho quầy
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | *(Được gọi `<<include>>` từ UC36 Lập đơn và thanh toán tại quầy POS)* |
+| **Mô tả** | Khấu trừ trực tiếp số lượng bán khỏi tồn kho thực tế tại kho quầy ngay khi thanh toán POS thành công. |
+| **Tiền điều kiện** | Đã khóa dòng tồn kho và lượng khả dụng đáp ứng đủ số lượng bán. |
+| **Hậu điều kiện** | Tồn kho thực tế giảm tương ứng và phát sinh bản ghi lịch sử xuất kho POS. |
+| **Luồng chính** | 1. Hệ thống khóa dòng tồn kho sản phẩm.<br>2. Trừ thẳng tồn thực tế và ghi nhật ký giao dịch xuất kho. |
+
+### 5.6. UC38 — Áp dụng chiết khấu đơn tại quầy
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | *(Mở rộng `<<extend>>` cho UC36 Lập đơn và thanh toán tại quầy POS)* |
+| **Mô tả** | Cho phép thu ngân nhập số tiền giảm giá cho đơn hàng tại quầy trước khi xác nhận thanh toán. |
+| **Tiền điều kiện** | Giỏ hàng POS đang có sản phẩm; mức giảm giá không vượt quá tổng tiền hàng. |
+| **Hậu điều kiện** | Tổng tiền khách phải thanh toán được cập nhật lại sau chiết khấu. |
+| **Luồng chính** | 1. Thu ngân nhập giá trị chiết khấu tại khung giỏ hàng POS.<br>2. Hệ thống tính toán lại tổng tiền cần thu. |
+
+### 5.7. UC39 — Xem lịch sử và phiếu hóa đơn điện tử POS
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Nhân viên bán hàng, Quản trị viên |
+| **Mô tả** | Tra cứu các giao dịch đã bán tại quầy và xem/in lại phiếu hóa đơn điện tử. |
+| **Tiền điều kiện** | Người dùng đã đăng nhập với quyền POS. |
+| **Hậu điều kiện** | Hiển thị danh sách giao dịch và nội dung chi tiết hóa đơn. |
+| **Luồng chính** | 1. Thu ngân mở danh sách lịch sử bán hàng POS.<br>2. Chọn một hóa đơn để xem chi tiết mặt hàng, thanh toán và in lại phiếu. |
+
+### 5.8. UC40 — Hủy giao dịch POS và hoàn tồn kho
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Nhân viên bán hàng, Quản trị viên |
+| **Mô tả** | Hủy một hóa đơn POS đã thanh toán khi có sai sót, ghi nhận hoàn tiền và cộng trả lại tồn kho. |
+| **Tiền điều kiện** | Hóa đơn POS đang ở trạng thái đã hoàn tất; thu ngân xác nhận đã hoàn tiền cho khách. |
+| **Hậu điều kiện** | Đơn chuyển sang trạng thái hoàn trả, thanh toán chuyển sang đã hoàn tiền và tồn kho được cộng hoàn lại. |
+| **Luồng chính** | 1. Thu ngân chọn hóa đơn cần hủy, nhập lý do và xác nhận đã hoàn tiền (kèm mã tham chiếu nếu chuyển khoản/thẻ).<br>2. Hệ thống cộng trả tồn kho, cập nhật trạng thái hoàn tiền và trạng thái đơn. |
+| **Ngoại lệ** | Thiếu xác nhận hoàn tiền hoặc đơn đã hủy trước đó: hệ thống từ chối. |
 
 ---
 
-## 10. UC_CUS_04, UC_CUS_06 & UC_CUS_09 — Đặt hàng trực tuyến & Đối soát chuyển khoản ngân hàng
+## PHÂN HỆ 06: MUA SẮM TRỰC TUYẾN, THANH TOÁN VÀ ĐỐI SOÁT
 
-| Mục đặc tả | Nội dung chi tiết |
+### 6.1. UC41 — Xem và tìm kiếm sản phẩm trực tuyến
+| Mục | Nội dung |
 |---|---|
-| **Mã Use Case** | `UC_CUS_04` (bao gồm `<<include>>` `UC_CUS_05`, mở rộng `<<extend>>` `UC_CUS_06`), phối hợp `UC_CUS_09` |
-| **Tên Use Case** | Đặt hàng trực tuyến (COD / VietQR) & Đối soát chuyển khoản ngân hàng |
-| **Mục tiêu** | Cho phép Khách hàng đặt mua sản phẩm trực tuyến trên Web/Mobile với cơ chế tự động giữ chỗ tồn kho chống bán vượt (overselling) và hỗ trợ thanh toán COD hoặc chuyển khoản VietQR có đối soát. |
-| **Actor chính** | Khách hàng (`customer`) — Đặt hàng & gửi mã chuyển khoản; Quản lý (`manager`) / Quản trị viên (`admin`) — Đối soát chuyển khoản |
-| **Actor phụ** | Không có |
-| **Mô tả** | Khách hàng chọn địa chỉ nhận hàng và phương thức thanh toán để tạo đơn `pending`. Hệ thống lập tức khóa giữ chỗ tồn kho (`inventory_reservations`). Với đơn chuyển khoản, khách xem mã VietQR động và gửi mã tham chiếu ngân hàng để Quản lý đối soát xác nhận thanh toán. |
-| **Sự kiện kích hoạt** | Khách hàng nhấn **Đặt hàng ngay** trên `ShopPage.jsx` (Web) hoặc `checkout_screen.dart` (Mobile). |
-| **Tiền điều kiện** | 1. Khách hàng đã đăng nhập (`customer`), giỏ hàng (`cart_items`) có ít nhất 1 sản phẩm đang hoạt động.<br>2. Khách hàng đã tạo và chọn một địa chỉ giao hàng hợp lệ thuộc tài khoản của mình (`customer_addresses`). |
-| **Hậu điều kiện thành công** | 1. Đơn hàng mới được tạo trong `orders` (`channel` là `'web'` hoặc `'mobile'`, `status = 'pending'`), lưu bản chụp địa chỉ `shipping_address_snapshot`.<br>2. **Giữ chỗ tồn kho (`UC_CUS_05`):** Tăng `inventory.reserved_quantity` và tạo các dòng `inventory_reservations` (`status = 'active'`).<br>3. Giỏ hàng hiện tại của khách được làm trống.<br>4. Khi Quản lý duyệt đối soát chuyển khoản (`UC_CUS_09`): tạo `payments`, cập nhật `orders.payment_status = 'paid'` và xóa thời hạn hết hạn giữ chỗ (`reservation_expires_at = NULL`). |
-| **Hậu điều kiện thất bại** | Transaction rollback; giỏ hàng và lượng tồn kho khả dụng được giữ nguyên. |
-| **Luồng chính** | 1. Khách hàng kiểm tra giỏ hàng, chọn địa chỉ nhận hàng từ sổ địa chỉ, chọn phương thức thanh toán (`cod` hoặc `transfer`) và nhấn **Đặt hàng ngay**.<br>2. Hệ thống kiểm tra `Idempotency-Key`, khóa giỏ hàng (`FOR UPDATE`), kiểm tra kho trung tâm đang hoạt động và toàn bộ mặt hàng trong giỏ đang `is_active = TRUE`.<br>3. Hệ thống tạo đơn hàng `orders` (`status = 'pending'`), sao chụp địa chỉ nhận hàng vào `shipping_address_snapshot` và tạo các dòng `order_items`.<br>4. **Thực hiện `UC_CUS_05` (`<<include>>` — Giữ chỗ tồn kho tạm thời):** Hệ thống gọi `reserveStock`, kiểm tra `(quantity - reserved_quantity) >= item.quantity` cho từng sản phẩm, tăng `reserved_quantity` và ghi bảng `inventory_reservations` (kèm thời hạn `reservation_expires_at` đối với đơn chưa thanh toán).<br>5. Hệ thống ghi lịch sử trạng thái `PENDING`, xóa các dòng trong `cart_items` và trả về thông tin đơn hàng vừa đặt. |
-| **Luồng thay thế** | - **5a. Khách hàng gửi mã tham chiếu chuyển khoản thủ công (`UC_CUS_06` — `<<extend>>`) & Quản lý đối soát (`UC_CUS_09`):**<br>  1) Đối với đơn `unpaid`, Khách hàng mở xem hướng dẫn thanh toán động VietQR (`GET /payments/orders/:orderId/instructions`) và gửi `bankReference` qua `POST /payments/orders/:orderId/transfers` -> Tạo bản ghi `bank_transfer_requests` (`status = 'pending'`).<br>  2) Quản lý kiểm tra sao kê ngân hàng và gọi `POST /payments/transfers/:requestId/review` với `decision = 'confirmed'`, `bankReference`, `receivedAmount` khớp tổng đơn -> Hệ thống ghi bảng `payments`, đổi `payment_status = 'paid'` và giữ chỗ vĩnh viễn cho đơn.<br>- **5b. Hủy đơn đặt hàng (`UC_CUS_08`):** Khi đơn đang ở trạng thái trước xuất kho (`pending`, `confirmed`, `ready_to_pack`), Khách hàng hoặc Quản lý hủy đơn -> Hệ thống chuyển đơn sang `cancelled` và giải phóng toàn bộ `inventory_reservations` (`status = 'released'`), hoàn lại tồn khả dụng. |
-| **Luồng ngoại lệ** | - **1a. Chưa chọn địa chỉ nhận hàng hoặc `addressId` không thuộc khách hàng:** Trả lỗi HTTP `400`.<br>- **2a. Giỏ hàng rỗng hoặc có sản phẩm vừa ngừng bán:** Trả lỗi HTTP `400` / `409`.<br>- **4a. Tồn kho khả dụng không đủ cho bất kỳ sản phẩm nào (`INSUFFICIENT_STOCK`):** Rollback toàn bộ đơn và trả lỗi HTTP `409` kèm tên sản phẩm thiếu.<br>- **5a.2. Số tiền thực nhận không khớp `total_amount` hoặc mã giao dịch ngân hàng bị trùng (`uq_confirmed_bank_reference`):** Trả lỗi HTTP `409`. |
-| **Quy tắc nghiệp vụ** | - Sử dụng `Idempotency-Key` chống tạo 2 đơn trùng khi mạng chập chờn.<br>- Nếu đơn hủy/trả hàng đã thanh toán (`payment_status = 'paid'`), Quản lý thực hiện `UC_CUS_10` (**Xác nhận hoàn tiền thủ công**) lưu vào bảng `manual_refunds` (đối với đơn `returned`, bắt buộc kho đã lập phiếu nhận hàng hoàn `order_return_receipts` trước khi hoàn tiền). |
-| **Quyền truy cập** | - Khách hàng: `customer.orders.create`, `payments.customer.manage`, `customer.orders.cancel`.<br>- Quản lý / Quản trị viên: `payments.transfers.read`, `payments.transfers.review`, `payments.refunds.confirm`, `manager.orders.cancel`. |
-| **Use Case liên quan** | Bao gồm (`<<include>>`): `UC_CUS_05`. Mở rộng (`<<extend>>`): `UC_CUS_06`. Liên quan: `UC_CUS_07`, `UC_CUS_08`, `UC_CUS_09`, `UC_CUS_10`. |
-| **Source code chứng minh** | - `Backend/src/routes/customer.routes.js` (dòng 17–20), `payment.routes.js` (dòng 8–12)<br>- `Backend/src/models/customer.model.js` (`checkout` dòng 157–232)<br>- `Backend/src/models/payment.model.js` (`submitTransfer`, `reviewTransfer`, `confirmRefund` dòng 15–108)<br>- `Frontend_Web/src/pages/ShopPage.jsx` (dòng 211–241)<br>- `Frontend_Mobile/karat_app/lib/features/customer/screens/checkout_screen.dart` |
-| **Trạng thái xác minh** | Đã xác minh đầy đủ. |
+| **Tác nhân chính** | Khách hàng, Quản trị viên |
+| **Mô tả** | Duyệt danh mục, tìm kiếm sản phẩm và xem thông tin chi tiết, giá bán, tình trạng còn hàng trên Web/App. |
+| **Tiền điều kiện** | Hệ thống có sản phẩm đang mở bán. |
+| **Hậu điều kiện** | Hiển thị thông tin sản phẩm chính xác cho người mua. |
+| **Luồng chính** | 1. Khách hàng truy cập cửa hàng trực tuyến, lọc theo danh mục hoặc từ khóa.<br>2. Chọn sản phẩm để xem chi tiết và lượng hàng khả dụng. |
+
+### 6.2. UC42 — Quản lý giỏ hàng trực tuyến
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Khách hàng, Quản trị viên |
+| **Mô tả** | Thêm sản phẩm, thay đổi số lượng hoặc xóa mặt hàng khỏi giỏ hàng trước khi đặt mua. |
+| **Tiền điều kiện** | Khách hàng đã đăng nhập. |
+| **Hậu điều kiện** | Giỏ hàng được lưu đồng bộ giữa Web và Mobile App. |
+| **Luồng chính** | 1. Khách hàng chọn thêm vào giỏ hoặc mở trang giỏ hàng.<br>2. Tăng/giảm số lượng hoặc xóa sản phẩm.<br>3. Hệ thống kiểm tra tồn khả dụng và lưu giỏ hàng. |
+
+### 6.3. UC43 — Quản lý sổ địa chỉ nhận hàng
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Khách hàng, Quản trị viên |
+| **Mô tả** | Thêm mới, chỉnh sửa, xóa hoặc đặt mặc định các địa chỉ giao hàng của khách hàng. |
+| **Tiền điều kiện** | Khách hàng đã đăng nhập. |
+| **Hậu điều kiện** | Sổ địa chỉ được cập nhật phục vụ quá trình đặt hàng. |
+| **Luồng chính** | 1. Khách hàng mở mục sổ địa chỉ.<br>2. Nhập tên người nhận, số điện thoại, địa chỉ chi tiết và lưu.<br>3. Hệ thống lưu thông tin gắn với tài khoản khách hàng. |
+
+### 6.4. UC44 — Theo dõi lịch sử và tiến trình đơn hàng
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Khách hàng, Quản trị viên |
+| **Mô tả** | Xem danh sách các đơn hàng đã đặt, chi tiết sản phẩm, trạng thái thanh toán và tiến trình xử lý giao nhận. |
+| **Tiền điều kiện** | Khách hàng đã đăng nhập. |
+| **Hậu điều kiện** | Hiển thị đầy đủ lịch sử và dòng thời gian trạng thái đơn hàng. |
+| **Luồng chính** | 1. Khách hàng mở mục Đơn hàng của tôi.<br>2. Chọn một đơn hàng để xem chi tiết trạng thái hiện tại và lịch sử cập nhật. |
+
+### 6.5. UC45 — Đặt hàng trực tuyến (COD / VietQR)
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Khách hàng, Quản trị viên |
+| **Mô tả** | Tạo đơn hàng trực tuyến từ giỏ hàng với địa chỉ giao hàng và phương thức thanh toán COD hoặc chuyển khoản VietQR. (Bao gồm `<<include>>` **Giữ chỗ tồn kho tạm thời**, có thể mở rộng `<<extend>>` **Xem hướng dẫn VietQR và gửi mã chuyển khoản**). |
+| **Tiền điều kiện** | Giỏ hàng có ít nhất một sản phẩm đang bán; đã chọn địa chỉ giao hàng hợp lệ. |
+| **Hậu điều kiện** | Đơn hàng được tạo ở trạng thái chờ xác nhận, làm trống giỏ hàng và giữ chỗ tồn kho thành công. |
+| **Luồng chính** | 1. Khách hàng chọn địa chỉ nhận hàng và phương thức thanh toán (COD hoặc chuyển khoản).<br>2. Nhấn Đặt hàng.<br>3. Hệ thống kiểm tra khóa chống trùng lặp, tạo đơn hàng, sao chụp địa chỉ giao hàng, thực hiện `<<include>>` **Giữ chỗ tồn kho tạm thời** và xóa giỏ hàng. |
+| **Ngoại lệ** | Tồn kho khả dụng không đủ cho sản phẩm trong giỏ: hệ thống hủy tạo đơn và báo lỗi. |
+
+### 6.6. UC46 — Giữ chỗ tồn kho tạm thời
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Khách hàng *(thực hiện đồng thời qua `<<include>>` từ UC45 Đặt hàng trực tuyến)* |
+| **Mô tả** | Tăng lượng tồn kho giữ chỗ tương ứng với số lượng đặt mua để ngăn bán trùng cho đơn khác trong thời gian chờ xử lý. |
+| **Tiền điều kiện** | Tồn kho khả dụng lớn hơn hoặc bằng số lượng đặt. |
+| **Hậu điều kiện** | Lượng tồn khả dụng giảm xuống; bản ghi giữ chỗ được tạo kèm thời hạn hiệu lực nếu chưa thanh toán. |
+| **Luồng chính** | 1. Hệ thống khóa dòng tồn kho sản phẩm.<br>2. Kiểm tra lượng khả dụng, tăng số lượng giữ chỗ và ghi nhận bản ghi giữ chỗ cho đơn hàng. |
+
+### 6.7. UC47 — Xem hướng dẫn VietQR và gửi mã chuyển khoản
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Khách hàng, Quản trị viên |
+| **Mô tả** | Chức năng mở rộng (`<<extend>>` từ UC45) hiển thị mã QR chuyển khoản động VietQR theo số tiền đơn hàng và cho phép khách gửi mã tham chiếu giao dịch ngân hàng để đối soát. |
+| **Tiền điều kiện** | Đơn hàng trực tuyến đang ở trạng thái chưa thanh toán. |
+| **Hậu điều kiện** | Yêu cầu đối soát chuyển khoản được tạo ở trạng thái chờ Quản lý kiểm tra. |
+| **Luồng chính** | 1. Khách hàng mở chi tiết thanh toán đơn hàng để xem mã VietQR động.<br>2. Sau khi chuyển khoản, khách nhập mã tham chiếu ngân hàng và gửi xác nhận.<br>3. Hệ thống lưu yêu cầu đối soát chuyển khoản. |
+| **Ngoại lệ** | Mã tham chiếu đã được sử dụng cho đơn khác: hệ thống từ chối. |
+
+### 6.8. UC48 — Hủy đơn đặt hàng và giải phóng tồn giữ chỗ
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Khách hàng, Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Hủy đơn hàng khi chưa đóng gói xuất kho và tự động giải phóng lượng tồn kho đang giữ chỗ. |
+| **Tiền điều kiện** | Đơn hàng đang ở trạng thái trước khi đóng gói (chờ xác nhận, đã xác nhận, sẵn sàng đóng gói). |
+| **Hậu điều kiện** | Đơn hàng chuyển sang trạng thái đã hủy và tồn kho giữ chỗ được giải phóng trả về tồn khả dụng. |
+| **Luồng chính** | 1. Tác nhân chọn hủy đơn hàng và nhập lý do.<br>2. Hệ thống kiểm tra điều kiện trạng thái hợp lệ, chuyển đơn sang đã hủy và giải phóng giữ chỗ tồn kho. |
+| **Ngoại lệ** | Đơn đã đóng gói hoặc đang giao hàng: không cho phép hủy trực tiếp. |
+
+### 6.9. UC49 — Đối soát và duyệt yêu cầu chuyển khoản ngân hàng
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Kiểm tra sao kê ngân hàng thực tế để xác nhận hoặc từ chối yêu cầu chuyển khoản VietQR của khách hàng. |
+| **Tiền điều kiện** | Có yêu cầu đối soát chuyển khoản đang chờ duyệt. |
+| **Hậu điều kiện** | Nếu duyệt: đơn hàng cập nhật đã thanh toán và giữ chỗ vĩnh viễn; nếu từ chối: giữ nguyên chưa thanh toán. |
+| **Luồng chính** | 1. Quản lý mở danh sách yêu cầu chuyển khoản chờ duyệt.<br>2. Đối chiếu số tiền thực nhận và mã giao dịch ngân hàng.<br>3. Nhấn xác nhận (hoặc từ chối kèm lý do); hệ thống ghi nhận thanh toán cho đơn hàng. |
+| **Ngoại lệ** | Số tiền thực nhận không khớp tổng đơn hoặc trùng mã giao dịch: hệ thống chặn duyệt. |
+
+### 6.10. UC50 — Xác nhận hoàn tiền thủ công
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Ghi nhận chứng từ đã hoàn trả tiền thủ công cho các đơn hàng đã thanh toán nhưng bị hủy hoặc hoàn trả hàng. |
+| **Tiền điều kiện** | Đơn hàng đã thanh toán và ở trạng thái đã hủy hoặc hoàn trả (nếu hoàn trả phải có phiếu nhận hàng hoàn của kho). |
+| **Hậu điều kiện** | Giao dịch hoàn tiền được lưu vết và cập nhật trạng thái thanh toán đã hoàn tiền. |
+| **Luồng chính** | 1. Quản lý chọn đơn cần hoàn tiền, nhập số tiền hoàn, mã giao dịch hoàn và ghi chú.<br>2. Hệ thống kiểm tra điều kiện hợp lệ và lưu bản ghi hoàn tiền. |
 
 ---
 
-## 11. UC_FUL_02, UC_FUL_06, UC_FUL_07 & UC_FUL_09 — Xử lý đơn hàng, Đóng gói & Giao nhận vận đơn
+## PHÂN HỆ 07: XỬ LÝ ĐƠN HÀNG, ĐÓNG GÓI VÀ GIAO NHẬN
 
-| Mục đặc tả | Nội dung chi tiết |
+### 7.1. UC51 — Xác nhận tiếp nhận đơn trực tuyến
+| Mục | Nội dung |
 |---|---|
-| **Mã Use Case** | `UC_FUL_02` -> `UC_FUL_04` -> `UC_FUL_06` (bao gồm `<<include>>` `UC_FUL_05`) -> `UC_FUL_07` -> `UC_FUL_09` (và `UC_FUL_10`) |
-| **Tên Use Case** | Chuỗi xử lý đơn trực tuyến, đóng gói xuất kho và giao nhận vận đơn |
-| **Mục tiêu** | Vận hành khép kín vòng đời đơn hàng trực tuyến theo máy trạng thái chuẩn (`pending` -> `confirmed` -> `ready_to_pack` -> `packed` -> `handover` -> `shipping` -> `delivered` / `returned`). |
-| **Actor chính** | Quản lý (`manager`), Nhân viên xử lý đơn (`order_processor`), Nhân viên kho (`warehouse`), Nhân viên giao hàng (`shipper`), Quản trị viên (`admin`) |
-| **Actor phụ** | Không có |
-| **Mô tả** | Đơn hàng trực tuyến được xác nhận tiếp nhận, lấy hàng trên kệ, quét mã SKU kiểm tra đủ số lượng từng dòng, đóng gói khấu trừ tồn kho giữ chỗ, tạo vận đơn bàn giao cho Shipper và cập nhật kết quả giao hàng thực tế trên ứng dụng di động. |
-| **Sự kiện kích hoạt** | Nhân sự vận hành thao tác chuyển trạng thái đơn trên `OrdersPage.jsx` / `StateActions.jsx` (Web) hoặc trên ứng dụng Flutter Kho (`pack_order_screen.dart`) & Giao hàng (`shipment_detail_screen.dart`). |
-| **Tiền điều kiện** | Đơn hàng kênh `web` hoặc `mobile` đang ở trạng thái nguồn hợp lệ theo trigger máy trạng thái `enforce_order_state_transition`. |
-| **Hậu điều kiện thành công** | 1. Khi Đóng gói (`UC_FUL_06`): Các bản ghi `inventory_reservations` chuyển từ `active` sang `consumed`, `inventory.quantity` và `reserved_quantity` cùng giảm đi đúng số lượng đơn, sinh `inventory_transactions` loại `issue`, đơn chuyển sang `packed`.<br>2. Khi Tạo vận đơn (`UC_FUL_07`): Tạo bản ghi `shipments` (`status = 'assigned'`) gắn với Shipper, đơn chuyển sang `handover`.<br>3. Khi Giao hàng (`UC_FUL_09`): Cập nhật tiến trình `picked_up` -> `in_transit` -> `delivered` (hoặc `failed` -> `returned`), đồng bộ trạng thái bảng `orders` và `order_status_history`. |
-| **Hậu điều kiện thất bại** | Mọi chuyển đổi sai thứ tự máy trạng thái hoặc thiếu quét kiểm hàng đều bị từ chối và rollback. |
-| **Luồng chính** | 1. **Xác nhận & chuẩn bị hàng (`UC_FUL_02`, `UC_FUL_03`, `UC_FUL_04`):**<br>   - Quản lý xác nhận đơn `pending` -> `confirmed` (`POST /order-processing/orders/:orderId/confirm`), hệ thống khởi tạo tác vụ trong `order_processing_tasks` và xóa thời hạn hết hạn giữ chỗ.<br>   - Quản lý phân công Nhân viên xử lý đơn (nếu cần) và Nhân viên xử lý đơn / Quản lý cập nhật hoàn tất lấy hàng (`ready_to_pack`).<br>2. **Quét kiểm hàng & Đóng gói xuất kho (`UC_FUL_06` `<<include>>` `UC_FUL_05`):**<br>   - Trên App Kho (`PackOrderScreen`), Nhân viên kho mở đơn `ready_to_pack`, quét mã SKU từng sản phẩm (`POST /warehouse/orders/:orderId/scan` — lưu `order_scan_events`) cho đến khi `scanned_quantity === required_quantity` ở mọi dòng đơn.<br>   - Nhân viên kho nhấn **Hoàn tất đóng gói** (`POST /warehouse/orders/:orderId/pack`) -> Hệ thống gọi `consumeReservation` khấu trừ tồn kho thực tế và chuyển đơn sang `packed`.<br>3. **Tạo vận đơn bàn giao (`UC_FUL_07`):**<br>   - Quản lý tạo vận đơn (`POST /shipping/shipments`) với mã `trackingNumber` và gán cho Nhân viên giao hàng đang hoạt động -> Đơn chuyển sang `handover`.<br>4. **Giao nhận vận đơn (`UC_FUL_08`, `UC_FUL_09`):**<br>   - Trên App Shipper, Nhân viên giao hàng quét mã vận đơn (`ShipperScanScreen`) và tuần tự cập nhật trạng thái: **Nhận hàng từ kho** (`picked_up` -> đơn sang `shipping`), **Bắt đầu giao hàng** (`in_transit`), và **Giao thành công** (`delivered` -> đơn sang `delivered`). |
-| **Luồng thay thế** | - **4a. Giao hàng thất bại và hoàn trả về kho (`UC_FUL_09` -> `UC_FUL_10`):**<br>  1) Khi khách không nhận hàng, Shipper cập nhật vận đơn sang `failed`, sau đó xác nhận **Hoàn trả hàng về kho** (`returned` -> đơn sang `returned`).<br>  2) Nhân viên kho kiểm tra kiện hoàn và lập phiếu nhận hàng hoàn (`POST /warehouse/orders/:orderId/return-receipt` — `UC_FUL_10`), hệ thống ghi `order_return_receipts` và cộng lại số lượng đủ điều kiện bán lại (`restockQuantity`) vào bảng `inventory`. |
-| **Luồng ngoại lệ** | - **1a. Xác nhận đơn nhưng thời gian giữ chỗ đã hết hạn (`reservation_expired`):** Trả lỗi HTTP `409` (*"Thời gian giữ hàng đã hết; cần hủy và đặt lại"*).<br>- **2a. Nhân viên kho bấm đóng gói khi chưa quét đủ số lượng sản phẩm trên các dòng đơn:** Trả lỗi HTTP `409` (*"Phải quét kiểm tra đủ sản phẩm và số lượng trước khi đóng gói"*).<br>- **2b. Số lượng quét vượt quá số lượng đặt trên dòng đơn:** Trả lỗi HTTP `409`.<br>- **3a. Tạo vận đơn khi đơn chưa ở trạng thái `packed` hoặc trùng `trackingNumber`:** Trả lỗi HTTP `409`.<br>- **4b. Shipper truy cập hoặc cập nhật vận đơn không được phân công cho mình (`SHIPPER_NOT_ASSIGNED`):** Trả lỗi HTTP `403`. |
-| **Quy tắc nghiệp vụ** | Trigger PostgreSQL/SQL `trg_orders_enforce_state_transition` cưỡng chế nghiêm ngặt đồ thị chuyển trạng thái đơn hàng ở tầng cơ sở dữ liệu. |
-| **Quyền truy cập** | `order_processing.orders.*`, `order_processing.tasks.update`, `warehouse.orders.read/scan/pack/returns`, `shipping.shipments.create/assign/read/update`. |
-| **Use Case liên quan** | `UC_FUL_06` bao gồm (`<<include>>`) `UC_FUL_05`. |
-| **Source code chứng minh** | - `Backend/database/migrations/016_core_inventory_and_state_machine.sql` (dòng 176–200)<br>- `Backend/src/models/order-processing.model.js`, `warehouse.model.js` (`packOrder`), `warehouse-workflow.model.js` (`scanOrderItem`, `receiveOrderReturn`), `shipping.model.js`<br>- `Frontend_Web/src/components/orders/StateActions.jsx`<br>- `Frontend_Mobile/karat_app/lib/features/warehouse/screens/pack_order_screen.dart`<br>- `Frontend_Mobile/karat_app/lib/features/shipper/screens/shipment_detail_screen.dart` |
-| **Trạng thái xác minh** | Đã xác minh đầy đủ. |
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Kiểm tra và xác nhận đơn hàng mới đặt để chuyển vào quy trình chuẩn bị hàng hóa. |
+| **Tiền điều kiện** | Đơn hàng đang ở trạng thái chờ xác nhận. |
+| **Hậu điều kiện** | Đơn hàng chuyển sang trạng thái đã xác nhận và ghi lịch sử trạng thái. |
+| **Luồng chính** | 1. Quản lý xem thông tin đơn chờ xác nhận.<br>2. Nhấn xác nhận tiếp nhận đơn; hệ thống kiểm tra máy trạng thái và cập nhật. |
+
+### 7.2. UC52 — Phân công nhân viên xử lý đơn
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Giao nhiệm vụ lấy hàng và chuẩn bị đơn cho một Nhân viên xử lý đơn cụ thể. |
+| **Tiền điều kiện** | Đơn hàng đã được xác nhận; nhân viên được phân công đang hoạt động. |
+| **Hậu điều kiện** | Đơn hàng gắn với nhân viên xử lý được chỉ định. |
+| **Luồng chính** | 1. Quản lý chọn đơn hàng cần xử lý và chọn nhân viên phụ trách.<br>2. Hệ thống lưu thông tin phân công. |
+
+### 7.3. UC53 — Tạo vận đơn và bàn giao nhân viên giao
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Khởi tạo mã vận đơn cho kiện hàng đã đóng gói và phân công cho Nhân viên giao hàng. |
+| **Tiền điều kiện** | Đơn hàng đang ở trạng thái đã đóng gói. |
+| **Hậu điều kiện** | Vận đơn được tạo và đơn hàng chuyển sang trạng thái đã bàn giao vận chuyển. |
+| **Luồng chính** | 1. Quản lý chọn đơn đã đóng gói và chỉ định nhân viên giao hàng.<br>2. Hệ thống sinh vận đơn và chuyển trạng thái đơn sang bàn giao. |
+
+### 7.4. UC54 — Đóng gói kiện hàng và khấu trừ tồn giữ chỗ
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)*, Nhân viên kho |
+| **Mô tả** | Hoàn tất đóng gói kiện hàng vật lý và chuyển đổi phần tồn kho đang giữ chỗ thành xuất kho thực tế. |
+| **Tiền điều kiện** | Đơn hàng đang ở trạng thái sẵn sàng đóng gói. |
+| **Hậu điều kiện** | Đơn chuyển sang trạng thái đã đóng gói; giảm đồng thời tồn kho thực tế và tồn giữ chỗ. |
+| **Luồng chính** | 1. Tác nhân kiểm tra hàng đã lấy đủ và đóng gói kiện hàng.<br>2. Nhấn xác nhận đóng gói.<br>3. Hệ thống tiêu thụ phần giữ chỗ thành xuất kho thực tế trong giao dịch ACID và cập nhật trạng thái đơn. |
+
+### 7.5. UC55 — Tiếp nhận hàng hoàn trả và nhập lại kho
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)*, Nhân viên kho |
+| **Mô tả** | Lập phiếu tiếp nhận hàng hoàn trả từ đơn giao thất bại/hoàn trả và kiểm tra nhập lại tồn kho. |
+| **Tiền điều kiện** | Đơn hàng ở trạng thái hoàn trả và chưa lập phiếu nhận hoàn trước đó. |
+| **Hậu điều kiện** | Ghi nhận phiếu nhận hàng hoàn và cộng lại số lượng hàng đạt chất lượng vào tồn kho. |
+| **Luồng chính** | 1. Nhân viên kho kiểm tra tình trạng hàng hoàn trả.<br>2. Xác nhận tiếp nhận hàng hoàn trên hệ thống để cộng lại tồn kho (nếu hàng còn tốt). |
+
+### 7.6. UC56 — Tra cứu danh sách và tiến trình đơn hàng
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)*, Nhân viên kho, Nhân viên xử lý đơn |
+| **Mô tả** | Xem danh sách đơn hàng cần xử lý theo từng trạng thái vận hành và theo dõi lịch sử chuyển trạng thái. |
+| **Tiền điều kiện** | Người dùng đã đăng nhập với quyền xử lý đơn hoặc kho. |
+| **Hậu điều kiện** | Hiển thị danh sách và chi tiết đơn hàng đúng phạm vi kho phụ trách. |
+| **Luồng chính** | 1. Tác nhân mở màn hình quản lý đơn hàng.<br>2. Lọc theo trạng thái hoặc mã đơn để xem chi tiết sản phẩm và tiến trình. |
+
+### 7.7. UC57 — Cập nhật trạng thái lấy hàng và sẵn sàng đóng gói
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)*, Nhân viên xử lý đơn |
+| **Mô tả** | Cập nhật tiến độ lấy hàng tại kệ và chuyển đơn sang trạng thái sẵn sàng đóng gói. |
+| **Tiền điều kiện** | Đơn hàng đang ở trạng thái đã xác nhận. |
+| **Hậu điều kiện** | Đơn hàng chuyển sang trạng thái sẵn sàng đóng gói để kho tiến hành đóng kiện. |
+| **Luồng chính** | 1. Nhân viên xử lý đơn thực hiện lấy hàng theo danh sách sản phẩm.<br>2. Nhấn cập nhật hoàn tất lấy hàng; hệ thống chuyển trạng thái đơn sang sẵn sàng đóng gói. |
+
+### 7.8. UC58 — Cập nhật trạng thái giao hàng (Nhận/Giao/Hoàn)
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)*, Nhân viên giao hàng |
+| **Mô tả** | Cập nhật kết quả giao nhận thực tế của vận đơn: nhận hàng đi giao, giao thành công (kèm thu hộ COD nếu có) hoặc giao thất bại/hoàn trả. |
+| **Tiền điều kiện** | Vận đơn đã được tạo và phân công cho nhân viên giao. |
+| **Hậu điều kiện** | Trạng thái vận đơn và đơn hàng được cập nhật đồng bộ (giao thành công hoặc hoàn trả). |
+| **Luồng chính** | 1. Nhân viên giao hàng xác nhận nhận kiện đi giao (chuyển sang đang giao).<br>2. Khi đến điểm giao, cập nhật kết quả giao thành công hoặc hoàn trả kèm lý do. |
+
+### 7.9. UC59 — Quét mã vận đơn và xem chi tiết giao hàng
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)*, Nhân viên giao hàng |
+| **Mô tả** | Sử dụng camera ứng dụng di động quét mã trên kiện hàng để mở nhanh thông tin người nhận, địa chỉ và số tiền cần thu hộ. |
+| **Tiền điều kiện** | Vận đơn đã tồn tại trong hệ thống. |
+| **Hậu điều kiện** | Hiển thị chính xác thông tin chi tiết vận đơn trên ứng dụng giao hàng. |
+| **Luồng chính** | 1. Nhân viên giao hàng mở chức năng quét vận đơn trên App.<br>2. Quét mã kiện hàng; hệ thống tra cứu và hiển thị thông tin giao nhận. |
 
 ---
 
-## 12. UC_RPT_01, UC_RPT_03 & UC_RPT_04 — Dự báo nhu cầu AI, Cảnh báo thiếu hàng & Lập phiếu nhập đề xuất
+## PHÂN HỆ 08: AI DỰ BÁO NHU CẦU, BÁO CÁO VÀ TRAO ĐỔI DỮ LIỆU
 
-| Mục đặc tả | Nội dung chi tiết |
+### 8.1. UC60 — Xem cảnh báo nguy cơ thiếu hàng theo dự báo
+| Mục | Nội dung |
 |---|---|
-| **Mã Use Case** | `UC_RPT_01`, `UC_RPT_03`, `UC_RPT_04` (`<<extend>>`) |
-| **Tên Use Case** | Khởi chạy mô hình dự báo nhu cầu AI & Xem cảnh báo thiếu hàng / Lập phiếu nhập đề xuất AI |
-| **Mục tiêu** | Dự báo sản lượng bán ra trong tương lai từ chuỗi thời gian lịch sử giao dịch bằng mô hình học máy `LightGBM` (hoặc `Moving Average 7d`), phát hiện sớm sản phẩm có nguy cơ thiếu hụt tồn kho và hỗ trợ lập nhanh phiếu nhập kho đề xuất. |
-| **Actor chính** | Quản lý (`manager`), Quản trị viên (`admin`) |
-| **Actor phụ** | Dịch vụ AI Dự báo nhu cầu (`<<Hệ thống ngoài>>` — FastAPI Python `LightGBM`) |
-| **Mô tả** | Quản lý cấu hình khoảng ngày lịch sử (`lookbackDays`), tầm nhìn dự báo (`horizonDays`), phạm vi kho và mô hình (`python` LightGBM hoặc `baseline`). Backend tổng hợp chuỗi doanh số đơn hoàn tất theo ngày, gọi sang dịch vụ FastAPI Python để nhận dự báo, tính MAE/RMSE, đối chiếu với tồn khả dụng để cảnh báo thiếu hàng và cho phép lập phiếu nhập kho đề xuất 1 chạm. |
-| **Sự kiện kích hoạt** | Quản lý mở trang **Dự báo nhu cầu AI** (`/forecasting`), nhấn **Tạo dự báo mới** hoặc chọn đợt dự báo để xem cảnh báo và nhấn **Lập phiếu nhập kho AI**. |
-| **Tiền điều kiện** | 1. Người dùng có vai trò `manager` hoặc `admin` với quyền `forecasting.run`, `forecasting.read`, `forecasting.alerts.read`.<br>2. Có ít nhất 1 sản phẩm đang hoạt động (`is_active = TRUE`) trong hệ thống. |
-| **Hậu điều kiện thành công** | 1. Bản ghi đợt chạy được lưu vào `forecast_runs` (`status = 'completed'`, lưu `model_name`, `mae`, `rmse`, `metadata`) và chi tiết dự báo từng ngày lưu vào `forecast_values`.<br>2. Nếu Quản lý chọn `UC_RPT_04`: Một phiếu nhập kho (`type = 'receipt'`, `status = 'pending'`) chứa các mặt hàng cần bổ sung được tạo tự động trong `warehouse_documents`. |
-| **Hậu điều kiện thất bại** | Không lưu đợt chạy dự báo nếu tham số đầu vào vi phạm ràng buộc kiểm tra. |
-| **Luồng chính** | 1. Quản lý mở hộp thoại **Tạo dự báo mới** (`CreateForecastModal.jsx`), chọn mô hình (`python` LightGBM 7 ngày hoặc `baseline`), khoảng lịch sử (`fromDate`..`toDate` hoặc `lookbackDays`), kho hàng (tùy chọn) và nhấn khởi chạy (`POST /api/v1/forecasting/runs`).<br>2. Hệ thống kiểm tra tham số (`toDate < today`, `lookbackDays` từ 7–365 ngày; riêng mô hình `python` yêu cầu tối thiểu 29 ngày lịch sử và `horizonDays = 7`).<br>3. Hệ thống trích xuất lịch sử số lượng bán hoàn tất theo ngày (`getHistoricalDemand`) cho từng sản phẩm.<br>4. Khi chọn mô hình `python`, hệ thống gửi chuỗi thời gian kèm header `X-Service-Token` sang `POST /forecast` của Dịch vụ AI Dự báo nhu cầu (`Forecasting/src/api/main.py`).<br>5. Dịch vụ AI trích xuất 15 đặc trưng chuỗi thời gian (`extract_features`), chạy mô hình `lightgbm_l1` (`model.joblib`) dự báo tổng nhu cầu 7 ngày và phân bổ theo ngày, trả kết quả về Backend.<br>6. Hệ thống lưu `forecast_runs` và `forecast_values`, sau đó hiển thị bảng dự báo và thực hiện `UC_RPT_03` (**Xem cảnh báo nguy cơ thiếu hàng**) bằng cách so sánh tổng dự báo với tồn kho khả dụng hiện tại. |
-| **Luồng thay thế** | - **5a. Dịch vụ Python FastAPI tạm thời không phản hồi hoặc chưa bật:** Trong `forecasting.service.js` (dòng 126–129), hệ thống tự động fallback an toàn về mô hình `baseline_moving_average_7d`, ghi chú `metadata.fallback = 'python_unavailable_used_baseline'` và hoàn tất đợt dự báo mà không làm gián đoạn người dùng.<br>- **6a. Lập phiếu nhập đề xuất tự động từ dự báo AI (`UC_RPT_04` — `<<extend>>`):** Khi xem danh sách cảnh báo thiếu hàng (`status = 'attention'`), Quản lý nhấn **Lập phiếu nhập kho AI** -> Hệ thống tính lượng thiếu hụt và gọi tạo phiếu nhập kho `pending` chuyển sang phân hệ Phê duyệt phiếu kho. |
-| **Luồng ngoại lệ** | - **2a. Chọn mô hình `python` nhưng khoảng lịch sử `< 29` ngày hoặc `horizonDays != 7`:** Hệ thống trả lỗi HTTP `400` (*"Dự báo LightGBM cần ít nhất 29 ngày lịch sử"* / *"Mô hình LightGBM hiện chỉ hỗ trợ dự báo 7 ngày"*).<br>- **2b. Số lượng sản phẩm hoạt động vượt quá 100 mà không giới hạn `productId`:** Hệ thống trả lỗi HTTP `400`. |
-| **Quy tắc nghiệp vụ** | Mô hình AI đóng vai trò hỗ trợ ra quyết định (Decision Support); phiếu nhập đề xuất từ AI vẫn được tạo ở trạng thái `pending` để tuân thủ quy trình xét duyệt và quét mã QR kho. |
-| **Quyền truy cập** | `requireRole('admin', 'manager')` + `forecasting.run`, `forecasting.read`, `forecasting.alerts.read`, `manager.documents.read`. |
-| **Use Case liên quan** | `UC_RPT_04` mở rộng (`<<extend>>`) từ `UC_RPT_03`; kết nối đầu ra sang `UC_WH_04` (Phê duyệt phiếu kho). |
-| **Source code chứng minh** | - `Backend/src/routes/forecasting.routes.js` (dòng 9–12)<br>- `Backend/src/services/forecasting.service.js` (`run`, `alerts` dòng 65–172)<br>- `Backend/src/services/forecasting-python.service.js` (`forecastWithPython`)<br>- `Forecasting/src/api/main.py` (`POST /forecast` dòng 188–290)<br>- `Frontend_Web/src/pages/ForecastingPage.jsx` (`handleTriggerRun`, `handleCreateBatchReplenishDoc` dòng 150–347) |
-| **Trạng thái xác minh** | Đã xác minh đầy đủ. |
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Xem danh sách các sản phẩm có tồn kho hiện tại không đủ đáp ứng nhu cầu dự báo 7 ngày tới, kèm mức độ ưu tiên. (Có thể mở rộng `<<extend>>` **Lập phiếu nhập đề xuất tự động từ dự báo AI**). |
+| **Tiền điều kiện** | Đã có kết quả từ một lần chạy dự báo nhu cầu. |
+| **Hậu điều kiện** | Hiển thị danh sách cảnh báo thiếu hàng kèm số lượng đề xuất nhập thêm. |
+| **Luồng chính** | 1. Quản lý mở trang Dự báo bán hàng.<br>2. Xem danh sách cảnh báo thiếu hàng được tính từ chênh lệch giữa nhu cầu dự báo và tồn khả dụng. |
+
+### 8.2. UC61 — Khởi chạy mô hình dự báo nhu cầu AI
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Tác nhân phụ** | Dịch vụ AI Dự báo nhu cầu (`<<Hệ thống ngoài>>`) |
+| **Mô tả** | Kích hoạt tổng hợp dữ liệu bán hàng lịch sử và gọi dịch vụ AI LightGBM để tính toán dự báo nhu cầu 7 ngày tiếp theo cho toàn bộ sản phẩm. |
+| **Tiền điều kiện** | Quản lý đã đăng nhập. |
+| **Hậu điều kiện** | Lưu lại phiên dự báo mới, kết quả dự báo theo ngày và sinh các cảnh báo thiếu hàng tương ứng. |
+| **Luồng chính** | 1. Quản lý nhấn nút Chạy dự báo AI.<br>2. Hệ thống tổng hợp chuỗi bán hàng lịch sử và gửi sang Dịch vụ AI.<br>3. Dịch vụ AI chạy mô hình LightGBM (hoặc tự động dùng trung bình động dự phòng nếu thiếu dữ liệu 29 ngày/lỗi dịch vụ) và trả kết quả.<br>4. Hệ thống lưu kết quả dự báo và cảnh báo mới. |
+
+### 8.3. UC62 — Xem kết quả và chỉ số đánh giá dự báo (MAE/RMSE)
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Xem biểu đồ tổng lượng bán dự báo 7 ngày tới của từng sản phẩm và các chỉ số đánh giá độ chính xác mô hình (MAE, RMSE). |
+| **Tiền điều kiện** | Hệ thống đã lưu thông tin phiên dự báo và metadata mô hình. |
+| **Hậu điều kiện** | Hiển thị trực quan biểu đồ và thông số kỹ thuật mô hình. |
+| **Luồng chính** | 1. Quản lý chọn phiên dự báo và sản phẩm cần xem.<br>2. Hệ thống hiển thị biểu đồ dự báo 7 ngày cùng thông số MAE, RMSE của mô hình. |
+
+### 8.4. UC63 — Lập phiếu nhập đề xuất tự động từ dự báo AI
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Chức năng mở rộng (`<<extend>>` từ UC60) cho phép tạo nhanh phiếu yêu cầu nhập kho với danh sách và số lượng sản phẩm được AI gợi ý bù đắp thiếu hụt. |
+| **Tiền điều kiện** | Có cảnh báo thiếu hàng từ kết quả dự báo AI. |
+| **Hậu điều kiện** | Phiếu nhập kho đề xuất được tạo ở trạng thái chờ duyệt. |
+| **Luồng chính** | 1. Từ danh sách cảnh báo thiếu hàng, Quản lý chọn các mặt hàng cần nhập và nhấn Lập phiếu nhập kho.<br>2. Hệ thống điền sẵn số lượng đề xuất và khởi tạo phiếu nhập kho chờ duyệt. |
+
+### 8.5. UC64 — Xem bảng tổng quan kinh doanh
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Theo dõi các chỉ số KPI tổng hợp theo thời gian thực: doanh thu, số đơn hàng, cảnh báo tồn thấp và trạng thái vận hành. |
+| **Tiền điều kiện** | Quản lý đã đăng nhập. |
+| **Hậu điều kiện** | Hiển thị bảng tổng quan trực quan trên giao diện Web. |
+| **Luồng chính** | 1. Quản lý truy cập trang Tổng quan (Dashboard).<br>2. Hệ thống tổng hợp số liệu từ các kênh bán và hiển thị các thẻ KPI, biểu đồ. |
+
+### 8.6. UC65 — Xem báo cáo doanh thu đa kênh và theo ngày
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Thống kê doanh thu chi tiết theo từng kênh bán (POS, Web, Mobile) và theo khoảng thời gian tùy chọn. |
+| **Tiền điều kiện** | Quản lý đã đăng nhập. |
+| **Hậu điều kiện** | Hiển thị bảng và biểu đồ báo cáo doanh thu chính xác. |
+| **Luồng chính** | 1. Quản lý mở trang Báo cáo, chọn khoảng ngày cần thống kê.<br>2. Hệ thống tổng hợp doanh thu theo ngày và theo kênh bán để hiển thị. |
+
+### 8.7. UC66 — Nhập dữ liệu hàng loạt từ file Excel / CSV
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Tải lên tệp Excel/CSV theo biểu mẫu chuẩn để thêm hoặc cập nhật hàng loạt sản phẩm vào hệ thống. |
+| **Tiền điều kiện** | Tệp tin đúng định dạng và cấu trúc cột quy định. |
+| **Hậu điều kiện** | Dữ liệu hợp lệ được nhập vào hệ thống; các dòng lỗi được ghi nhận báo cáo chi tiết. |
+| **Luồng chính** | 1. Quản lý tải file mẫu, điền dữ liệu và tải tệp lên hệ thống.<br>2. Hệ thống phân tích từng dòng, kiểm tra hợp lệ, nhập dữ liệu và lưu kết quả tác vụ. |
+| **Ngoại lệ** | Sai định dạng tệp hoặc lỗi dữ liệu dòng: hệ thống ghi nhận chi tiết lỗi để người dùng tải về kiểm tra. |
+
+### 8.8. UC67 — Xuất dữ liệu và báo cáo ra Excel / CSV
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Kết xuất danh mục sản phẩm, tồn kho hoặc báo cáo doanh thu ra tệp Excel/CSV phục vụ lưu trữ và báo cáo ngoài hệ thống. |
+| **Tiền điều kiện** | Quản lý đã đăng nhập. |
+| **Hậu điều kiện** | Tệp Excel/CSV được tạo và tải về máy người dùng. |
+| **Luồng chính** | 1. Quản lý chọn loại dữ liệu và định dạng cần xuất.<br>2. Hệ thống tổng hợp dữ liệu, sinh tệp và trả về cho trình duyệt tải xuống. |
+
+### 8.9. UC68 — Tra cứu lịch sử tác vụ nhập xuất dữ liệu
+| Mục | Nội dung |
+|---|---|
+| **Tác nhân chính** | Quản lý *(Quản trị viên kế thừa)* |
+| **Mô tả** | Xem lại lịch sử các lần nhập/xuất tệp Excel/CSV, trạng thái thành công/thất bại và thông tin lỗi chi tiết (nếu có). |
+| **Tiền điều kiện** | Quản lý đã đăng nhập. |
+| **Hậu điều kiện** | Hiển thị danh sách lịch sử tác vụ trao đổi dữ liệu. |
+| **Luồng chính** | 1. Quản lý mở danh sách lịch sử tác vụ trên trang Trao đổi dữ liệu.<br>2. Xem trạng thái xử lý, số dòng thành công/lỗi của từng tác vụ. |

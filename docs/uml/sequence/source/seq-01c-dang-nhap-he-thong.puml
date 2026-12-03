@@ -1,0 +1,62 @@
+@startuml seq-01c-dang-nhap-he-thong
+title Sơ đồ tuần tự: 3. Đăng nhập hệ thống
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 190
+skinparam ParticipantPadding 14
+skinparam BoxPadding 10
+skinparam SequenceBoxBorderColor #94A3B8
+skinparam SequenceBoxBackgroundColor #F8FAFC
+skinparam ActorBorderColor #1E293B
+skinparam ActorBackgroundColor #F1F5F9
+skinparam ParticipantBorderColor #1E293B
+skinparam ParticipantBackgroundColor #F8FAFC
+skinparam DatabaseBorderColor #1E293B
+skinparam DatabaseBackgroundColor #EFF6FF
+skinparam ArrowColor #1E293B
+skinparam LifeLineBorderColor #64748B
+skinparam LifeLineBackgroundColor #E2E8F0
+
+hide footbox
+autonumber
+
+actor "Khách hàng" as User
+boundary "Giao diện Đăng nhập\n(LoginPage.jsx)" as UI
+control "AuthController\n(auth.controller.js)" as Ctrl
+control "AuthService\n(auth.service.js)" as Svc
+database "Database\n(users, email_otp_verifications)" as DB
+control "Email Service\n(email.js)" as Mail
+
+== 3. Đăng nhập hệ thống ==
+User -> UI : Nhập email, mật khẩu và nhấn Đăng nhập
+activate UI
+UI -> Ctrl : POST /api/v1/auth/login\n({ email, password })
+activate Ctrl
+Ctrl -> Svc : login({ email, password })
+activate Svc
+Svc -> DB : SELECT u.*, r.code AS role_code;\nSELECT permissions & warehouse_ids
+activate DB
+DB --> Svc : Thông tin tài khoản & quyền
+deactivate DB
+
+alt Sai email/mật khẩu hoặc tài khoản bị khóa
+  Svc --> Ctrl : Ném AppError(401 / 403)
+  Ctrl --> UI : 401 Unauthorized / 403 Forbidden
+  UI --> User : Hiển thị lỗi đăng nhập
+else Xác thực mật khẩu scrypt thành công
+  Svc -> Svc : Ký JWT HS256 (signToken)
+  Svc --> Ctrl : { token, user }
+  Ctrl --> UI : 200 OK ({ data: { token, user } })
+  UI --> User : Lưu phiên và điều hướng theo vai trò
+end
+deactivate Svc
+deactivate Ctrl
+deactivate UI
+
+@enduml

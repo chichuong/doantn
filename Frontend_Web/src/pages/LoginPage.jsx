@@ -83,6 +83,10 @@ export const LoginPage = () => {
       setError('Mật khẩu phải có ít nhất 8 ký tự');
       return;
     }
+    if (phone.trim() && !/^\d{10}$/.test(phone.trim())) {
+      setError('Số điện thoại phải gồm đúng 10 chữ số');
+      return;
+    }
 
     try {
       setLoading(true);
@@ -419,9 +423,11 @@ export const LoginPage = () => {
                   <input
                     id="register-phone"
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
                     autoComplete="tel"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     placeholder="0901234567"
                     className="wm-field !h-10 w-full pl-10"
                   />
