@@ -124,7 +124,7 @@ export const ShopPage = () => {
   const loadCatalog = useCallback(async () => {
     setLoadingCatalog(true);
     try {
-      const params = { page: 1, limit: 40 };
+      const params = { page: 1, limit: 100 };
       if (search.trim()) params.search = search.trim();
       if (categoryId) params.categoryId = categoryId;
       const res = await customerApi.getCatalog(params);

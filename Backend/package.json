@@ -8,6 +8,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "db:check": "node scripts/check-db.js",
+    "db:seed:demo": "node scripts/seed-demo-products.js",
     "templates:create": "node scripts/create-import-templates.js",
     "docs:generate": "node scripts/generate-openapi.js",
     "db:expire-reservations": "node scripts/expire-reservations.js",
