@@ -1,5 +1,17 @@
 import { pool, query } from '../src/config/database.js';
 
+const buildImageUrl = (searchQuery) =>
+  `https://tse2.mm.bing.net/th?q=${encodeURIComponent(searchQuery)}&w=600&h=600&c=7&rs=1&p=0`;
+
+/**
+ * 50 sản phẩm demo chia đều 5 danh mục (10 SP / danh mục) với:
+ * - Ảnh khớp từng tên sản phẩm (studio product photo)
+ * - Đa dạng tình trạng hàng hóa:
+ *   + 30 sản phẩm Còn hàng dồi dào (isActive: true, stock > reorderLevel)
+ *   + 10 sản phẩm Sắp hết hàng     (isActive: true, 0 < stock <= reorderLevel)
+ *   +  5 sản phẩm Hết hàng         (isActive: true, stock = 0)
+ *   +  5 sản phẩm Ngừng kinh doanh (isActive: false, stock = 0)
+ */
 const DEMO_PRODUCTS = [
   // 1. Chăm sóc cá nhân (10)
   {
@@ -11,6 +23,8 @@ const DEMO_PRODUCTS = [
     salePrice: 149000,
     reorderLevel: 15,
     stock: 48,
+    isActive: true,
+    imageQuery: 'ceramide facial cleanser pump bottle skincare product photo',
     description: 'Sữa rửa mặt tạo bọt mịn chứa Ceramide và Vitamin B5 giúp làm sạch bụi bẩn, giữ ẩm tự nhiên và không gây khô căng da. Phù hợp mọi loại da, kể cả da nhạy cảm.',
   },
   {
@@ -22,6 +36,8 @@ const DEMO_PRODUCTS = [
     salePrice: 175000,
     reorderLevel: 12,
     stock: 36,
+    isActive: true,
+    imageQuery: 'herbal ginger shampoo pump bottle 500ml product photo',
     description: 'Chiết xuất từ bồ kết, gừng tươi và tinh dầu vỏ bưởi giúp làm sạch da đầu, giảm gãy rụng và nuôi dưỡng mái tóc suôn mượt tự nhiên.',
   },
   {
@@ -33,6 +49,8 @@ const DEMO_PRODUCTS = [
     salePrice: 139000,
     reorderLevel: 15,
     stock: 52,
+    isActive: true,
+    imageQuery: 'cherry blossom body wash bottle pink 650ml product photo',
     description: 'Công thức bổ sung Glycerin và tinh chất hoa anh đào Nhật Bản giúp làm sạch nhẹ nhàng, lưu hương thơm dịu nhẹ suốt nhiều giờ.',
   },
   {
@@ -42,8 +60,10 @@ const DEMO_PRODUCTS = [
     name: 'Kem chống nắng nâng tông SPF50+ PA++++ 50ml',
     costPrice: 145000,
     salePrice: 229000,
-    reorderLevel: 10,
-    stock: 40,
+    reorderLevel: 12,
+    stock: 6,
+    isActive: true,
+    imageQuery: 'sunscreen spf 50 pa++++ tube 50ml skincare product photo',
     description: 'Bảo vệ da toàn diện trước tia UVA/UVB với màng lọc quang phổ rộng, kết cấu mỏng nhẹ thấm nhanh, không bết rít và kháng nước nhẹ.',
   },
   {
@@ -55,6 +75,8 @@ const DEMO_PRODUCTS = [
     salePrice: 85000,
     reorderLevel: 20,
     stock: 65,
+    isActive: true,
+    imageQuery: 'mint mouthwash bottle 500ml oral care product photo',
     description: 'Loại bỏ mảng bám và vi khuẩn gây mùi hiệu quả mà không gây cay rát khoang miệng. Mang lại hơi thở thơm mát dài lâu.',
   },
   {
@@ -65,7 +87,9 @@ const DEMO_PRODUCTS = [
     costPrice: 58000,
     salePrice: 92000,
     reorderLevel: 15,
-    stock: 44,
+    stock: 0,
+    isActive: true,
+    imageQuery: 'men roll on deodorant bottle 50ml product photo',
     description: 'Kiểm soát mồ hôi hiệu quả đến 48 giờ, không để lại vệt ố vàng trên áo trắng. Hương gỗ tuyết tùng nam tính, dễ chịu.',
   },
   {
@@ -76,7 +100,9 @@ const DEMO_PRODUCTS = [
     costPrice: 105000,
     salePrice: 169000,
     reorderLevel: 12,
-    stock: 38,
+    stock: 8,
+    isActive: true,
+    imageQuery: 'micellar cleansing water bottle 400ml skincare product photo',
     description: 'Công nghệ hạt Micelles hút sạch lớp trang điểm, kem chống nắng và dầu thừa mà không cần rửa lại với nước. Không chứa paraben và hương liệu.',
   },
   {
@@ -88,6 +114,8 @@ const DEMO_PRODUCTS = [
     salePrice: 75000,
     reorderLevel: 20,
     stock: 72,
+    isActive: true,
+    imageQuery: 'shea butter lip balm stick tube product photo',
     description: 'Giàu vitamin E và bơ hạt mỡ hữu cơ giúp cấp ẩm tức thì, làm mềm môi nứt nẻ và bảo vệ môi trước thời tiết hanh khô.',
   },
   {
@@ -99,6 +127,8 @@ const DEMO_PRODUCTS = [
     salePrice: 49000,
     reorderLevel: 25,
     stock: 90,
+    isActive: true,
+    imageQuery: 'cotton facial pads pack 222 skincare product photo',
     description: 'Sợi bông tự nhiên mềm mịn, dập viền chắc chắn không xơ bông khi lau. Đóng gói túi rút tiện lợi, hợp vệ sinh.',
   },
   {
@@ -109,7 +139,9 @@ const DEMO_PRODUCTS = [
     costPrice: 115000,
     salePrice: 185000,
     reorderLevel: 10,
-    stock: 30,
+    stock: 0,
+    isActive: false,
+    imageQuery: 'niacinamide body lotion bottle 250ml skincare product photo',
     description: 'Chứa 5% Niacinamide kết hợp Hyaluronic Acid giúp dưỡng ẩm sâu, cải thiện sắc tố da đều màu và mịn màng hơn sau 2 tuần.',
   },
 
@@ -123,6 +155,8 @@ const DEMO_PRODUCTS = [
     salePrice: 329000,
     reorderLevel: 10,
     stock: 28,
+    isActive: true,
+    imageQuery: 'stainless steel electric kettle 1.8L kitchen product photo',
     description: 'Thân ấm 2 lớp cách nhiệt chống bỏng, ruột inox 304 an toàn thực phẩm. Công suất 1500W đun sôi nhanh và tự ngắt khi cạn nước.',
   },
   {
@@ -134,6 +168,8 @@ const DEMO_PRODUCTS = [
     salePrice: 215000,
     reorderLevel: 12,
     stock: 42,
+    isActive: true,
+    imageQuery: 'glass food storage containers set lock lid product photo',
     description: 'Thủy tinh Borosilicate chịu nhiệt đến 400°C, dùng được trong lò vi sóng và máy rửa chén. Nắp nhựa PP có ron silicon chống tràn.',
   },
   {
@@ -144,7 +180,9 @@ const DEMO_PRODUCTS = [
     costPrice: 185000,
     salePrice: 289000,
     reorderLevel: 10,
-    stock: 34,
+    stock: 5,
+    isActive: true,
+    imageQuery: 'nonstick granite stone frying pan 26cm product photo',
     description: 'Phủ 5 lớp chống dính vân đá siêu bền không chứa PFOA, dẫn nhiệt đều và tương thích mọi loại bếp kể cả bếp từ.',
   },
   {
@@ -156,6 +194,8 @@ const DEMO_PRODUCTS = [
     salePrice: 225000,
     reorderLevel: 12,
     stock: 39,
+    isActive: true,
+    imageQuery: 'modern foldable led desk lamp white product photo',
     description: 'Ánh sáng chuẩn CRI > 90 không nhấp nháy, bảo vệ mắt khi đọc sách hoặc làm việc ban đêm. Điều chỉnh độ sáng cảm ứng và cổ gập linh hoạt.',
   },
   {
@@ -166,7 +206,9 @@ const DEMO_PRODUCTS = [
     costPrice: 240000,
     salePrice: 379000,
     reorderLevel: 8,
-    stock: 25,
+    stock: 0,
+    isActive: true,
+    imageQuery: '360 spin mop stainless steel bucket set product photo',
     description: 'Cây lau thép không gỉ chắc chắn, lồng vắt ly tâm inox giúp vắt khô nhanh chóng. Kèm 2 bông lau sợi Microfiber thấm hút vượt trội.',
   },
   {
@@ -178,6 +220,8 @@ const DEMO_PRODUCTS = [
     salePrice: 159000,
     reorderLevel: 15,
     stock: 46,
+    isActive: true,
+    imageQuery: 'stainless steel double sided cutting board kitchen product photo',
     description: 'Thiết kế 2 mặt tiện lợi: mặt inox thái thịt cá không bám mùi, mặt nhựa PP dùng cho rau củ quả và đồ chín. Có rãnh chống tràn nước.',
   },
   {
@@ -188,7 +232,9 @@ const DEMO_PRODUCTS = [
     costPrice: 165000,
     salePrice: 259000,
     reorderLevel: 10,
-    stock: 31,
+    stock: 7,
+    isActive: true,
+    imageQuery: 'portable usb mini smoothie blender cup 400ml product photo',
     description: '6 lưỡi dao thép không gỉ xoay 18.000 vòng/phút, xay nhuyễn đá viên nhỏ và trái cây trong 30 giây. Pin 2000mAh sạc cổng Type-C tiện lợi.',
   },
   {
@@ -200,6 +246,8 @@ const DEMO_PRODUCTS = [
     salePrice: 199000,
     reorderLevel: 10,
     stock: 33,
+    isActive: true,
+    imageQuery: '2 tier metal kitchen spice rack organizer black product photo',
     description: 'Khung thép carbon sơn tĩnh điện chống gỉ sét, chịu tải lên đến 20kg. Thiết kế gọn gàng giúp tối ưu không gian bàn bếp.',
   },
   {
@@ -211,6 +259,8 @@ const DEMO_PRODUCTS = [
     salePrice: 109000,
     reorderLevel: 20,
     stock: 58,
+    isActive: true,
+    imageQuery: 'aluminum alloy clothes hangers set non slip product photo',
     description: 'Chất liệu hợp kim nhôm nguyên khối nhẹ nhưng cứng cáp, vai móc bo tròn không làm hằn nếp áo sơ mi và áo len.',
   },
   {
@@ -221,7 +271,9 @@ const DEMO_PRODUCTS = [
     costPrice: 780000,
     salePrice: 1190000,
     reorderLevel: 5,
-    stock: 18,
+    stock: 0,
+    isActive: false,
+    imageQuery: 'air fryer 5.5L black kitchen appliance product photo',
     description: 'Công nghệ khí nóng Rapid Air 360 độ giúp thực phẩm giòn rụm giảm đến 85% lượng dầu mỡ. Dung tích 5.5L phù hợp gia đình 3-5 người.',
   },
 
@@ -235,6 +287,8 @@ const DEMO_PRODUCTS = [
     salePrice: 76000,
     reorderLevel: 20,
     stock: 80,
+    isActive: true,
+    imageQuery: 'vietnamese 3in1 instant iced milk coffee box product photo',
     description: 'Hương vị cà phê Robusta Buôn Ma Thuột đậm đà kết hợp sữa đặc béo ngậy, pha nóng hay đá đều thơm ngon chuẩn gu Việt.',
   },
   {
@@ -246,6 +300,8 @@ const DEMO_PRODUCTS = [
     salePrice: 66000,
     reorderLevel: 20,
     stock: 75,
+    isActive: true,
+    imageQuery: 'oolong tea bottled drink 455ml tea plus product photo',
     description: 'Ủ từ lá trà ô long tuyển chọn, giữ trọn vị chát nhẹ thanh mát và hậu ngọt tự nhiên, 0 calo phù hợp người ăn kiêng.',
   },
   {
@@ -256,7 +312,9 @@ const DEMO_PRODUCTS = [
     costPrice: 46000,
     salePrice: 72000,
     reorderLevel: 15,
-    stock: 54,
+    stock: 9,
+    isActive: true,
+    imageQuery: '100 percent apple juice carton 1L box product photo',
     description: 'Ép từ táo tươi chín mọng không thêm đường tinh luyện và không chất bảo quản, giàu vitamin C và chất chống oxy hóa.',
   },
   {
@@ -268,6 +326,8 @@ const DEMO_PRODUCTS = [
     salePrice: 55000,
     reorderLevel: 25,
     stock: 84,
+    isActive: true,
+    imageQuery: 'walnut almond nut milk carton drink 180ml product photo',
     description: 'Kết hợp hạt óc chó Mỹ và hạnh nhân giàu Omega-3, vị béo thanh tự nhiên, thích hợp cho bữa sáng nhanh gọn.',
   },
   {
@@ -278,7 +338,9 @@ const DEMO_PRODUCTS = [
     costPrice: 120000,
     salePrice: 189000,
     reorderLevel: 10,
-    stock: 32,
+    stock: 0,
+    isActive: true,
+    imageQuery: 'japanese uji matcha green tea powder pouch 100g product photo',
     description: 'Bột trà xanh nghiền mịn từ lá trà non Uji, màu xanh ngọc bích tự nhiên dùng pha Matcha Latte hoặc làm bánh.',
   },
   {
@@ -290,6 +352,8 @@ const DEMO_PRODUCTS = [
     salePrice: 59000,
     reorderLevel: 20,
     stock: 68,
+    isActive: true,
+    imageQuery: 'salted lemon sparkling water can 330ml drink product photo',
     description: 'Bù nước và điện giải nhanh chóng sau vận động với vị chanh muối thanh mát sảng khoái.',
   },
   {
@@ -300,7 +364,9 @@ const DEMO_PRODUCTS = [
     costPrice: 115000,
     salePrice: 179000,
     reorderLevel: 10,
-    stock: 35,
+    stock: 4,
+    isActive: true,
+    imageQuery: 'roasted arabica coffee beans bag 250g product photo',
     description: '100% hạt Arabica Cầu Đất rang vừa (Medium Roast), hương thơm hoa trái thanh tao, hậu vị chua dịu cân bằng cho pha máy và Pour Over.',
   },
   {
@@ -312,6 +378,8 @@ const DEMO_PRODUCTS = [
     salePrice: 108000,
     reorderLevel: 15,
     stock: 45,
+    isActive: true,
+    imageQuery: 'pure unsweetened cocoa powder tin box 200g product photo',
     description: 'Bột ca cao nguyên chất từ Đắk Lắk rang xay mịn, hương vị đậm đà nguyên bản dùng pha nóng với sữa hoặc làm nguyên liệu bánh.',
   },
   {
@@ -323,6 +391,8 @@ const DEMO_PRODUCTS = [
     salePrice: 69000,
     reorderLevel: 15,
     stock: 60,
+    isActive: true,
+    imageQuery: 'chamomile honey tea box sachets herbal tea product photo',
     description: 'Hòa quyện hoa cúc vàng dịu nhẹ và mật ong rừng giúp thanh nhiệt, thư giãn tinh thần và ngủ ngon hơn mỗi tối.',
   },
   {
@@ -333,7 +403,9 @@ const DEMO_PRODUCTS = [
     costPrice: 40000,
     salePrice: 64000,
     reorderLevel: 20,
-    stock: 70,
+    stock: 0,
+    isActive: false,
+    imageQuery: 'fresh coconut water carton 330ml drink product photo',
     description: '100% nước dừa xiêm Bến Tre tiệt trùng UHT, giữ nguyên vị ngọt thanh tự nhiên và giàu khoáng chất Kali.',
   },
 
@@ -347,6 +419,8 @@ const DEMO_PRODUCTS = [
     salePrice: 299000,
     reorderLevel: 12,
     stock: 40,
+    isActive: true,
+    imageQuery: '33W GaN fast charger USB-C USB-A adapter product photo',
     description: 'Công nghệ bán dẫn GaN siêu nhỏ gọn, hỗ trợ PD 3.0 & QC 3.0 sạc nhanh cho điện thoại và máy tính bảng, tích hợp chip bảo vệ quá nhiệt.',
   },
   {
@@ -358,6 +432,8 @@ const DEMO_PRODUCTS = [
     salePrice: 399000,
     reorderLevel: 10,
     stock: 34,
+    isActive: true,
+    imageQuery: '10000mAh power bank 22.5W portable charger LED display product photo',
     description: 'Dung lượng chuẩn 10.000mAh lõi pin Li-Polymer an toàn, màn hình LED hiển thị phần trăm pin, hỗ trợ sạc nhanh hai chiều USB-C.',
   },
   {
@@ -368,7 +444,9 @@ const DEMO_PRODUCTS = [
     costPrice: 155000,
     salePrice: 249000,
     reorderLevel: 15,
-    stock: 48,
+    stock: 8,
+    isActive: true,
+    imageQuery: 'wireless silent bluetooth computer mouse modern product photo',
     description: 'Switch bấm êm giảm 90% tiếng ồn, kết nối kép Bluetooth và đầu thu USB 2.4GHz. Độ phân giải 1600 DPI mượt mà trên nhiều bề mặt.',
   },
   {
@@ -379,7 +457,9 @@ const DEMO_PRODUCTS = [
     costPrice: 320000,
     salePrice: 499000,
     reorderLevel: 8,
-    stock: 26,
+    stock: 0,
+    isActive: true,
+    imageQuery: 'true wireless bluetooth earbuds charging case product photo',
     description: 'Bluetooth 5.3 kết nối ổn định, micro lọc ồn đàm thoại ENC, tổng thời lượng pin kèm hộp sạc lên tới 28 giờ và chuẩn kháng nước IPX4.',
   },
   {
@@ -391,6 +471,8 @@ const DEMO_PRODUCTS = [
     salePrice: 429000,
     reorderLevel: 10,
     stock: 29,
+    isActive: true,
+    imageQuery: 'usb c hub 6 in 1 aluminum hdmi adapter product photo',
     description: 'Vỏ hợp kim nhôm tản nhiệt tốt, mở rộng 1 cổng HDMI 4K@30Hz, 2 cổng USB 3.0, khe thẻ SD/TF và sạc truyền qua PD 100W.',
   },
   {
@@ -402,6 +484,8 @@ const DEMO_PRODUCTS = [
     salePrice: 189000,
     reorderLevel: 15,
     stock: 45,
+    isActive: true,
+    imageQuery: 'foldable aluminum laptop stand holder silver product photo',
     description: 'Nâng tầm màn hình chống mỏi cổ vai gáy, đệm silicon chống trượt và cấu trúc rỗng giúp tản nhiệt Laptop hiệu quả.',
   },
   {
@@ -412,7 +496,9 @@ const DEMO_PRODUCTS = [
     costPrice: 230000,
     salePrice: 359000,
     reorderLevel: 8,
-    stock: 24,
+    stock: 3,
+    isActive: true,
+    imageQuery: 'computer monitor light bar led screen lamp product photo',
     description: 'Thiết kế chiếu sáng bất đối xứng không gây chói màn hình, điều chỉnh 3 mức nhiệt độ màu từ 3000K đến 6500K.',
   },
   {
@@ -424,6 +510,8 @@ const DEMO_PRODUCTS = [
     salePrice: 155000,
     reorderLevel: 15,
     stock: 55,
+    isActive: true,
+    imageQuery: 'microsd 64gb memory card u3 class 10 product photo',
     description: 'Tốc độ đọc lên đến 100MB/s, phù hợp cho camera an ninh, camera hành trình, điện thoại và máy chơi game cầm tay.',
   },
   {
@@ -435,6 +523,8 @@ const DEMO_PRODUCTS = [
     salePrice: 95000,
     reorderLevel: 20,
     stock: 64,
+    isActive: true,
+    imageQuery: 'extended desk mouse pad 80x30cm stitched edges black product photo',
     description: 'Bề mặt vải mịn tối ưu độ chính xác cho chuột, đáy cao su tự nhiên chống trượt và viền may bo mép bền bỉ.',
   },
   {
@@ -445,7 +535,9 @@ const DEMO_PRODUCTS = [
     costPrice: 145000,
     salePrice: 229000,
     reorderLevel: 12,
-    stock: 37,
+    stock: 0,
+    isActive: false,
+    imageQuery: '14 inch canvas laptop sleeve bag zipper gray product photo',
     description: 'Lớp lót lông nhung êm ái chống trầy xước, ngăn phụ đựng sạc và chuột tiện dụng, khóa kéo kim loại mượt mà.',
   },
 
@@ -459,6 +551,8 @@ const DEMO_PRODUCTS = [
     salePrice: 145000,
     reorderLevel: 15,
     stock: 50,
+    isActive: true,
+    imageQuery: 'honey nuts granola cereal pouch 500g product photo',
     description: 'Yến mạch nướng giòn cùng hạnh nhân, óc chó, hạt bí, nho khô và mật ong nguyên chất. Không đường tinh luyện, giàu chất xơ.',
   },
   {
@@ -470,6 +564,8 @@ const DEMO_PRODUCTS = [
     salePrice: 135000,
     reorderLevel: 15,
     stock: 46,
+    isActive: true,
+    imageQuery: 'roasted salted cashew nuts jar 300g vietnam product photo',
     description: 'Hạt điều loại A vỏ lụa giòn rụm, vị mặn nhẹ hài hòa, đóng hộp kín giữ độ giòn lâu và thích hợp làm quà biếu.',
   },
   {
@@ -480,7 +576,9 @@ const DEMO_PRODUCTS = [
     costPrice: 45000,
     salePrice: 72000,
     reorderLevel: 20,
-    stock: 62,
+    stock: 10,
+    isActive: true,
+    imageQuery: 'Barilla whole grain spaghetti pasta 500g box product photo',
     description: 'Làm từ 100% lúa mì cứng nguyên cám nhập khẩu Ý, sợi mì dai ngon tự nhiên, giàu dinh dưỡng cho bữa ăn lành mạnh.',
   },
   {
@@ -492,6 +590,8 @@ const DEMO_PRODUCTS = [
     salePrice: 82000,
     reorderLevel: 20,
     stock: 74,
+    isActive: true,
+    imageQuery: 'korean roasted seaweed snack olive oil pack product photo',
     description: 'Lá rong biển Hàn Quốc giòn tan, tẩm dầu ô liu và muối biển dịu nhẹ, ăn kèm cơm nóng hoặc làm món ăn vặt ít calo.',
   },
   {
@@ -502,7 +602,9 @@ const DEMO_PRODUCTS = [
     costPrice: 58000,
     salePrice: 95000,
     reorderLevel: 15,
-    stock: 53,
+    stock: 0,
+    isActive: true,
+    imageQuery: 'dried mango slices snack zip pouch 250g product photo',
     description: 'Chế biến từ xoài cát chín cây sấy lạnh giữ trọn vị chua ngọt tự nhiên, dẻo thơm và không phẩm màu.',
   },
   {
@@ -514,6 +616,8 @@ const DEMO_PRODUCTS = [
     salePrice: 175000,
     reorderLevel: 10,
     stock: 36,
+    isActive: true,
+    imageQuery: 'pure raw honey glass bottle 500ml product photo',
     description: 'Thu hoạch từ vùng hoa cà phê Tây Nguyên, màu vàng hổ phách sánh mịn, hương thơm dịu ngọt tự nhiên dùng pha trà hoặc nấu ăn.',
   },
   {
@@ -525,6 +629,8 @@ const DEMO_PRODUCTS = [
     salePrice: 45000,
     reorderLevel: 25,
     stock: 85,
+    isActive: true,
+    imageQuery: 'brown rice cakes healthy snack pack 200g product photo',
     description: 'Nướng giòn không chiên dầu, vị thanh nhẹ tự nhiên của gạo lứt đỏ, thích hợp cho người tập gym và kiểm soát cân nặng.',
   },
   {
@@ -535,7 +641,9 @@ const DEMO_PRODUCTS = [
     costPrice: 48000,
     salePrice: 78000,
     reorderLevel: 15,
-    stock: 44,
+    stock: 6,
+    isActive: true,
+    imageQuery: 'tomato basil pasta sauce glass jar 350g product photo',
     description: 'Nấu từ cà chua chín mọng, dầu ô liu nguyên chất và lá húng quế tươi, giúp chế biến món mì Ý chuẩn vị chỉ trong 5 phút.',
   },
   {
@@ -547,6 +655,8 @@ const DEMO_PRODUCTS = [
     salePrice: 109000,
     reorderLevel: 15,
     stock: 49,
+    isActive: true,
+    imageQuery: 'organic rolled oats canister 800g product photo',
     description: '100% yến mạch nguyên hạt cán dẹt không chất bảo quản, nấu cháo hoặc ngâm qua đêm (Overnight Oats) nhanh chóng và bổ dưỡng.',
   },
   {
@@ -557,7 +667,9 @@ const DEMO_PRODUCTS = [
     costPrice: 49000,
     salePrice: 79000,
     reorderLevel: 20,
-    stock: 60,
+    stock: 0,
+    isActive: false,
+    imageQuery: '70 percent dark chocolate bar 100g cacao product photo',
     description: 'Hàm lượng 70% cacao Bến Tre kết hợp bơ cacao nguyên chất, vị đắng thanh hậu ngọt mượt mà và giàu chất chống oxy hóa.',
   },
 ];
@@ -574,10 +686,22 @@ async function seedDemoProducts() {
 
   let insertedCount = 0;
   let updatedCount = 0;
+  const stats = { inStock: 0, lowStock: 0, outOfStock: 0, inactive: 0 };
 
   for (const item of DEMO_PRODUCTS) {
     const categoryId = categoryMap.get(item.category) || null;
-    const imageUrl = `https://picsum.photos/seed/${item.sku.toLowerCase()}/600/600`;
+    const imageUrl = buildImageUrl(item.imageQuery);
+    const isActiveFlag = item.isActive ? 1 : 0;
+
+    if (!item.isActive) {
+      stats.inactive += 1;
+    } else if (item.stock <= 0) {
+      stats.outOfStock += 1;
+    } else if (item.stock <= item.reorderLevel) {
+      stats.lowStock += 1;
+    } else {
+      stats.inStock += 1;
+    }
 
     const existing = await query('SELECT id FROM products WHERE sku = $1', [item.sku]);
     let productId;
@@ -587,7 +711,7 @@ async function seedDemoProducts() {
       await query(
         `UPDATE products
          SET name = $2, description = $3, category_id = $4, cost_price = $5, sale_price = $6,
-             reorder_level = $7, image_url = $8, is_active = 1, updated_at = NOW()
+             reorder_level = $7, image_url = $8, is_active = $9, updated_at = NOW()
          WHERE id = $1`,
         [
           productId,
@@ -598,13 +722,14 @@ async function seedDemoProducts() {
           item.salePrice,
           item.reorderLevel,
           imageUrl,
+          isActiveFlag,
         ]
       );
       updatedCount += 1;
     } else {
       const ins = await query(
         `INSERT INTO products (sku, barcode, name, description, category_id, cost_price, sale_price, reorder_level, image_url, is_active)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 1)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          RETURNING id`,
         [
           item.sku,
@@ -616,6 +741,7 @@ async function seedDemoProducts() {
           item.salePrice,
           item.reorderLevel,
           imageUrl,
+          isActiveFlag,
         ]
       );
       productId = ins.rows[0].id;
@@ -633,9 +759,16 @@ async function seedDemoProducts() {
     );
   }
 
-  const totalRes = await query('SELECT COUNT(*)::int AS total FROM products WHERE is_active = 1');
+  const totalRes = await query('SELECT COUNT(*)::int AS total FROM products');
+  const activeRes = await query('SELECT COUNT(*)::int AS total FROM products WHERE is_active = 1');
   console.log(
-    `Seeded 50 demo products into warehouse "${whRes.rows[0].name}" (${warehouseId}). Inserted: ${insertedCount}, Updated: ${updatedCount}. Total active products: ${totalRes.rows[0].total}`
+    `Seeded 50 demo products into warehouse "${whRes.rows[0].name}" (${warehouseId}). Inserted: ${insertedCount}, Updated: ${updatedCount}.`
+  );
+  console.log(
+    `Demo breakdown -> In stock: ${stats.inStock}, Low stock: ${stats.lowStock}, Out of stock: ${stats.outOfStock}, Inactive: ${stats.inactive}.`
+  );
+  console.log(
+    `Total products in DB: ${totalRes.rows[0].total} (Active: ${activeRes.rows[0].total}, Inactive: ${totalRes.rows[0].total - activeRes.rows[0].total}).`
   );
 }
 

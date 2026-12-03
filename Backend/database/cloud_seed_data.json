@@ -1365,6 +1365,201 @@
       "image_url": "https://product.hstatic.net/1000301274/product/_10100995__nuoc_suoi_aquafina_500ml_chai_23249e397601447daa01bfa350fa66c1_1024x1024.png"
     },
     {
+      "id": "b2339a8d-7520-47a2-a0a9-03fbcf02c690",
+      "sku": "DU-DEMO-05",
+      "barcode": "8938599001025",
+      "name": "Trà xanh Matcha Nhật Bản bột nguyên chất 100g",
+      "description": "Bột trà xanh nghiền mịn từ lá trà non Uji, màu xanh ngọc bích tự nhiên dùng pha Matcha Latte hoặc làm bánh.",
+      "category_id": "faf35d10-79d9-4da4-8a24-e68aecbfb999",
+      "cost_price": "120000.00",
+      "sale_price": "189000.00",
+      "reorder_level": 10,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.589Z",
+      "updated_at": "2026-12-03T17:05:05.748Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=japanese%20uji%20matcha%20green%20tea%20powder%20pouch%20100g%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "c25f5088-7b1f-4583-9623-062ff4e0be67",
+      "sku": "CS-DEMO-03",
+      "barcode": "8938599001003",
+      "name": "Sữa tắm dưỡng ẩm hương hoa anh đào 650ml",
+      "description": "Công thức bổ sung Glycerin và tinh chất hoa anh đào Nhật Bản giúp làm sạch nhẹ nhàng, lưu hương thơm dịu nhẹ suốt nhiều giờ.",
+      "category_id": "ae629a36-3cc0-4ced-b879-82bc2c8a0dac",
+      "cost_price": "88000.00",
+      "sale_price": "139000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.310Z",
+      "updated_at": "2026-12-03T17:05:05.499Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=cherry%20blossom%20body%20wash%20bottle%20pink%20650ml%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "7b32c5a3-d2ed-42f5-ab45-0b39466b8c13",
+      "sku": "CN-DEMO-04",
+      "barcode": "8938599001034",
+      "name": "Tai nghe Bluetooth True Wireless chống ồn ENC",
+      "description": "Bluetooth 5.3 kết nối ổn định, micro lọc ồn đàm thoại ENC, tổng thời lượng pin kèm hộp sạc lên tới 28 giờ và chuẩn kháng nước IPX4.",
+      "category_id": "87cd7176-2736-4f5e-9451-130039175071",
+      "cost_price": "320000.00",
+      "sale_price": "499000.00",
+      "reorder_level": 8,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.683Z",
+      "updated_at": "2026-12-03T17:05:05.850Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=true%20wireless%20bluetooth%20earbuds%20charging%20case%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "41bcc4db-dc1a-4cc5-9c34-0cc76fd026e9",
+      "sku": "DU-DEMO-04",
+      "barcode": "8938599001024",
+      "name": "Sữa hạt óc chó hạnh nhân ít đường (Lốc 4 hộp 180ml)",
+      "description": "Kết hợp hạt óc chó Mỹ và hạnh nhân giàu Omega-3, vị béo thanh tự nhiên, thích hợp cho bữa sáng nhanh gọn.",
+      "category_id": "faf35d10-79d9-4da4-8a24-e68aecbfb999",
+      "cost_price": "36000.00",
+      "sale_price": "55000.00",
+      "reorder_level": 25,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.582Z",
+      "updated_at": "2026-12-03T17:05:05.737Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=walnut%20almond%20nut%20milk%20carton%20drink%20180ml%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "d9d28bcb-7882-44e6-8bb5-172052bdcfa5",
+      "sku": "CS-DEMO-06",
+      "barcode": "8938599001006",
+      "name": "Lăn khử mùi khô thoáng hương gỗ 50ml",
+      "description": "Kiểm soát mồ hôi hiệu quả đến 48 giờ, không để lại vệt ố vàng trên áo trắng. Hương gỗ tuyết tùng nam tính, dễ chịu.",
+      "category_id": "ae629a36-3cc0-4ced-b879-82bc2c8a0dac",
+      "cost_price": "58000.00",
+      "sale_price": "92000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.368Z",
+      "updated_at": "2026-12-03T17:05:05.532Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=men%20roll%20on%20deodorant%20bottle%2050ml%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "77692cf3-3600-4f0a-92c9-253c64988822",
+      "sku": "DU-DEMO-08",
+      "barcode": "8938599001028",
+      "name": "Ca cao nguyên chất không đường hộp 200g",
+      "description": "Bột ca cao nguyên chất từ Đắk Lắk rang xay mịn, hương vị đậm đà nguyên bản dùng pha nóng với sữa hoặc làm nguyên liệu bánh.",
+      "category_id": "faf35d10-79d9-4da4-8a24-e68aecbfb999",
+      "cost_price": "68000.00",
+      "sale_price": "108000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.617Z",
+      "updated_at": "2026-12-03T17:05:05.780Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=pure%20unsweetened%20cocoa%20powder%20tin%20box%20200g%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "eabd01bc-3e3a-4c7a-a5c4-26a7931c48ef",
+      "sku": "DU-DEMO-01",
+      "barcode": "8938599001021",
+      "name": "Cà phê sữa đá hòa tan 3in1 hộp 20 gói",
+      "description": "Hương vị cà phê Robusta Buôn Ma Thuột đậm đà kết hợp sữa đặc béo ngậy, pha nóng hay đá đều thơm ngon chuẩn gu Việt.",
+      "category_id": "faf35d10-79d9-4da4-8a24-e68aecbfb999",
+      "cost_price": "48000.00",
+      "sale_price": "76000.00",
+      "reorder_level": 20,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.560Z",
+      "updated_at": "2026-12-03T17:05:05.705Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=vietnamese%203in1%20instant%20iced%20milk%20coffee%20box%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "943ae20b-6356-4178-9b11-274ccdd0209a",
+      "sku": "CN-DEMO-08",
+      "barcode": "8938599001038",
+      "name": "Thẻ nhớ MicroSD 64GB Class 10 U3 đọc 100MB/s",
+      "description": "Tốc độ đọc lên đến 100MB/s, phù hợp cho camera an ninh, camera hành trình, điện thoại và máy chơi game cầm tay.",
+      "category_id": "87cd7176-2736-4f5e-9451-130039175071",
+      "cost_price": "95000.00",
+      "sale_price": "155000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.719Z",
+      "updated_at": "2026-12-03T17:05:05.890Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=microsd%2064gb%20memory%20card%20u3%20class%2010%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "f83cda71-2a6d-431f-bf82-2773599bcbdc",
+      "sku": "TP-DEMO-01",
+      "barcode": "8938599001041",
+      "name": "Ngũ cốc Granola siêu hạt mật ong túi 500g",
+      "description": "Yến mạch nướng giòn cùng hạnh nhân, óc chó, hạt bí, nho khô và mật ong nguyên chất. Không đường tinh luyện, giàu chất xơ.",
+      "category_id": "8648b4f6-b42b-413c-bda0-e7ceb35fa945",
+      "cost_price": "92000.00",
+      "sale_price": "145000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.751Z",
+      "updated_at": "2026-12-03T17:05:05.931Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=honey%20nuts%20granola%20cereal%20pouch%20500g%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "d7a2a4b5-3d4c-4929-93ba-2b30033d6ba6",
+      "sku": "TP-DEMO-03",
+      "barcode": "8938599001043",
+      "name": "Mì Ý Spaghetti nguyên cám Barilla gói 500g",
+      "description": "Làm từ 100% lúa mì cứng nguyên cám nhập khẩu Ý, sợi mì dai ngon tự nhiên, giàu dinh dưỡng cho bữa ăn lành mạnh.",
+      "category_id": "8648b4f6-b42b-413c-bda0-e7ceb35fa945",
+      "cost_price": "45000.00",
+      "sale_price": "72000.00",
+      "reorder_level": 20,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.763Z",
+      "updated_at": "2026-12-03T17:05:05.951Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=Barilla%20whole%20grain%20spaghetti%20pasta%20500g%20box%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "9184e658-d17f-4072-bd63-2d8e9cffab6f",
+      "sku": "TP-DEMO-04",
+      "barcode": "8938599001044",
+      "name": "Rong biển sấy giòn tẩm dầu ô liu (Lốc 12 gói)",
+      "description": "Lá rong biển Hàn Quốc giòn tan, tẩm dầu ô liu và muối biển dịu nhẹ, ăn kèm cơm nóng hoặc làm món ăn vặt ít calo.",
+      "category_id": "8648b4f6-b42b-413c-bda0-e7ceb35fa945",
+      "cost_price": "52000.00",
+      "sale_price": "82000.00",
+      "reorder_level": 20,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.770Z",
+      "updated_at": "2026-12-03T17:05:05.960Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=korean%20roasted%20seaweed%20snack%20olive%20oil%20pack%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "5387cf5e-f9d0-47fe-b279-32ddf0afe475",
+      "sku": "GD-DEMO-10",
+      "barcode": "8938599001020",
+      "name": "Nồi chiên không dầu cơ 5.5L lòng phủ ceramic",
+      "description": "Công nghệ khí nóng Rapid Air 360 độ giúp thực phẩm giòn rụm giảm đến 85% lượng dầu mỡ. Dung tích 5.5L phù hợp gia đình 3-5 người.",
+      "category_id": "768c349f-b064-4a3d-a6d8-29e2590aec91",
+      "cost_price": "780000.00",
+      "sale_price": "1190000.00",
+      "reorder_level": 5,
+      "is_active": false,
+      "created_at": "2026-12-03T16:43:44.554Z",
+      "updated_at": "2026-12-03T17:05:05.695Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=air%20fryer%205.5L%20black%20kitchen%20appliance%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "cc954bb2-d4ba-40fa-871f-35819f99238c",
+      "sku": "GD-DEMO-03",
+      "barcode": "8938599001013",
+      "name": "Chảo chống dính vân đá đáy từ 26cm",
+      "description": "Phủ 5 lớp chống dính vân đá siêu bền không chứa PFOA, dẫn nhiệt đều và tương thích mọi loại bếp kể cả bếp từ.",
+      "category_id": "768c349f-b064-4a3d-a6d8-29e2590aec91",
+      "cost_price": "185000.00",
+      "sale_price": "289000.00",
+      "reorder_level": 10,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.477Z",
+      "updated_at": "2026-12-03T17:05:05.618Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=nonstick%20granite%20stone%20frying%20pan%2026cm%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
       "id": "88479a1d-229e-466f-b0be-3fdf4a1b8977",
       "sku": "CN-CAP-USBC",
       "barcode": "8938500011303",
@@ -1380,6 +1575,36 @@
       "image_url": "https://product.hstatic.net/200000348419/product/cap_sac_apple_usb_c_boc_du_0_39e8a6b3f7764a4aa138ab7c4a007127_master.png"
     },
     {
+      "id": "43128aa8-76e6-4709-b94d-40c3a79380ef",
+      "sku": "GD-DEMO-07",
+      "barcode": "8938599001017",
+      "name": "Máy xay sinh tố mini cầm tay sạc USB 400ml",
+      "description": "6 lưỡi dao thép không gỉ xoay 18.000 vòng/phút, xay nhuyễn đá viên nhỏ và trái cây trong 30 giây. Pin 2000mAh sạc cổng Type-C tiện lợi.",
+      "category_id": "768c349f-b064-4a3d-a6d8-29e2590aec91",
+      "cost_price": "165000.00",
+      "sale_price": "259000.00",
+      "reorder_level": 10,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.515Z",
+      "updated_at": "2026-12-03T17:05:05.658Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=portable%20usb%20mini%20smoothie%20blender%20cup%20400ml%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "d55502c4-5c5d-4c48-bb25-428d9efdec97",
+      "sku": "CN-DEMO-06",
+      "barcode": "8938599001036",
+      "name": "Giá đỡ Laptop hợp kim nhôm gập gọn 6 nấc",
+      "description": "Nâng tầm màn hình chống mỏi cổ vai gáy, đệm silicon chống trượt và cấu trúc rỗng giúp tản nhiệt Laptop hiệu quả.",
+      "category_id": "87cd7176-2736-4f5e-9451-130039175071",
+      "cost_price": "115000.00",
+      "sale_price": "189000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.702Z",
+      "updated_at": "2026-12-03T17:05:05.871Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=foldable%20aluminum%20laptop%20stand%20holder%20silver%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
       "id": "a2a1dab1-a175-4a12-a85d-435504d75268",
       "sku": "GD-LY-300",
       "barcode": "8938500001002",
@@ -1393,6 +1618,81 @@
       "created_at": "2026-11-13T11:04:43.046Z",
       "updated_at": "2026-11-13T11:04:43.046Z",
       "image_url": "https://img.lazcdn.com/g/p/21c807a3de66d33b026844b70d6824e6.jpg_720x720q80.jpg"
+    },
+    {
+      "id": "f8594d0d-373e-437c-8fc4-446d6f5b02dc",
+      "sku": "GD-DEMO-06",
+      "barcode": "8938599001016",
+      "name": "Thớt kháng khuẩn 2 mặt inox 304 và nhựa PP",
+      "description": "Thiết kế 2 mặt tiện lợi: mặt inox thái thịt cá không bám mùi, mặt nhựa PP dùng cho rau củ quả và đồ chín. Có rãnh chống tràn nước.",
+      "category_id": "768c349f-b064-4a3d-a6d8-29e2590aec91",
+      "cost_price": "98000.00",
+      "sale_price": "159000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.506Z",
+      "updated_at": "2026-12-03T17:05:05.648Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=stainless%20steel%20double%20sided%20cutting%20board%20kitchen%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "2ce2528d-b975-4e19-b399-47dc6b5791da",
+      "sku": "GD-DEMO-01",
+      "barcode": "8938599001011",
+      "name": "Ấm đun siêu tốc inox 304 dung tích 1.8L",
+      "description": "Thân ấm 2 lớp cách nhiệt chống bỏng, ruột inox 304 an toàn thực phẩm. Công suất 1500W đun sôi nhanh và tự ngắt khi cạn nước.",
+      "category_id": "768c349f-b064-4a3d-a6d8-29e2590aec91",
+      "cost_price": "210000.00",
+      "sale_price": "329000.00",
+      "reorder_level": 10,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.452Z",
+      "updated_at": "2026-12-03T17:05:05.596Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=stainless%20steel%20electric%20kettle%201.8L%20kitchen%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "91ebce42-c6f3-424c-ba02-516507457f09",
+      "sku": "GD-DEMO-02",
+      "barcode": "8938599001012",
+      "name": "Bộ 3 hộp thủy tinh chịu nhiệt nắp khóa 640ml",
+      "description": "Thủy tinh Borosilicate chịu nhiệt đến 400°C, dùng được trong lò vi sóng và máy rửa chén. Nắp nhựa PP có ron silicon chống tràn.",
+      "category_id": "768c349f-b064-4a3d-a6d8-29e2590aec91",
+      "cost_price": "135000.00",
+      "sale_price": "215000.00",
+      "reorder_level": 12,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.464Z",
+      "updated_at": "2026-12-03T17:05:05.607Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=glass%20food%20storage%20containers%20set%20lock%20lid%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "387eabb1-ba7e-4c0a-a649-53b0fd84c247",
+      "sku": "DU-DEMO-02",
+      "barcode": "8938599001022",
+      "name": "Trà ô long không đường chai 455ml (Lốc 6 chai)",
+      "description": "Ủ từ lá trà ô long tuyển chọn, giữ trọn vị chát nhẹ thanh mát và hậu ngọt tự nhiên, 0 calo phù hợp người ăn kiêng.",
+      "category_id": "faf35d10-79d9-4da4-8a24-e68aecbfb999",
+      "cost_price": "42000.00",
+      "sale_price": "66000.00",
+      "reorder_level": 20,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.568Z",
+      "updated_at": "2026-12-03T17:05:05.714Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=oolong%20tea%20bottled%20drink%20455ml%20tea%20plus%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "5fa9c18d-41e6-4a10-913f-5a2e99e6035f",
+      "sku": "GD-DEMO-04",
+      "barcode": "8938599001014",
+      "name": "Đèn bàn học LED chống cận 3 chế độ sáng",
+      "description": "Ánh sáng chuẩn CRI > 90 không nhấp nháy, bảo vệ mắt khi đọc sách hoặc làm việc ban đêm. Điều chỉnh độ sáng cảm ứng và cổ gập linh hoạt.",
+      "category_id": "768c349f-b064-4a3d-a6d8-29e2590aec91",
+      "cost_price": "140000.00",
+      "sale_price": "225000.00",
+      "reorder_level": 12,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.486Z",
+      "updated_at": "2026-12-03T17:05:05.630Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=modern%20foldable%20led%20desk%20lamp%20white%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
     },
     {
       "id": "2f9879b6-22ae-4a7e-844e-5bbac4ad4450",
@@ -1440,6 +1740,66 @@
       "image_url": "https://product.hstatic.net/1000165376/product/khan_mat_cotton_mb01_kem_the_gioi_khan_bong_0f5725e53ba24747b8f2c472bec65d54.jpg"
     },
     {
+      "id": "f2dca823-cbbe-4dcc-b010-5c6ad9baf082",
+      "sku": "TP-DEMO-10",
+      "barcode": "8938599001050",
+      "name": "Socola đen 70% Cacao nguyên chất thanh 100g",
+      "description": "Hàm lượng 70% cacao Bến Tre kết hợp bơ cacao nguyên chất, vị đắng thanh hậu ngọt mượt mà và giàu chất chống oxy hóa.",
+      "category_id": "8648b4f6-b42b-413c-bda0-e7ceb35fa945",
+      "cost_price": "49000.00",
+      "sale_price": "79000.00",
+      "reorder_level": 20,
+      "is_active": false,
+      "created_at": "2026-12-03T16:43:44.826Z",
+      "updated_at": "2026-12-03T17:05:06.029Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=70%20percent%20dark%20chocolate%20bar%20100g%20cacao%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "2b95ad1d-1a0b-47b1-8796-621586e0a2a1",
+      "sku": "CS-DEMO-09",
+      "barcode": "8938599001009",
+      "name": "Bông tẩy trang 3 lớp 100% cotton hộp 222 miếng",
+      "description": "Sợi bông tự nhiên mềm mịn, dập viền chắc chắn không xơ bông khi lau. Đóng gói túi rút tiện lợi, hợp vệ sinh.",
+      "category_id": "ae629a36-3cc0-4ced-b879-82bc2c8a0dac",
+      "cost_price": "28000.00",
+      "sale_price": "49000.00",
+      "reorder_level": 25,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.420Z",
+      "updated_at": "2026-12-03T17:05:05.572Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=cotton%20facial%20pads%20pack%20222%20skincare%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "f7973470-213f-45c8-97dc-687cb39f677b",
+      "sku": "CN-DEMO-02",
+      "barcode": "8938599001032",
+      "name": "Pin sạc dự phòng 10.000mAh sạc nhanh 22.5W",
+      "description": "Dung lượng chuẩn 10.000mAh lõi pin Li-Polymer an toàn, màn hình LED hiển thị phần trăm pin, hỗ trợ sạc nhanh hai chiều USB-C.",
+      "category_id": "87cd7176-2736-4f5e-9451-130039175071",
+      "cost_price": "260000.00",
+      "sale_price": "399000.00",
+      "reorder_level": 10,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.666Z",
+      "updated_at": "2026-12-03T17:05:05.831Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=10000mAh%20power%20bank%2022.5W%20portable%20charger%20LED%20display%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "f0691ecd-4f1b-4211-9afc-6ff63ac52c83",
+      "sku": "CN-DEMO-10",
+      "barcode": "8938599001040",
+      "name": "Túi chống sốc Laptop 14 inch vải Canvas kháng nước",
+      "description": "Lớp lót lông nhung êm ái chống trầy xước, ngăn phụ đựng sạc và chuột tiện dụng, khóa kéo kim loại mượt mà.",
+      "category_id": "87cd7176-2736-4f5e-9451-130039175071",
+      "cost_price": "145000.00",
+      "sale_price": "229000.00",
+      "reorder_level": 12,
+      "is_active": false,
+      "created_at": "2026-12-03T16:43:44.743Z",
+      "updated_at": "2026-12-03T17:05:05.918Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=14%20inch%20canvas%20laptop%20sleeve%20bag%20zipper%20gray%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
       "id": "58b26b7e-1fb4-4e33-9491-720e08d91de9",
       "sku": "CS-BAN-CHAI",
       "barcode": "8938500011301",
@@ -1470,6 +1830,66 @@
       "image_url": "https://product.hstatic.net/200000567141/product/ia-do-dien-thoai-ipad-de-ban-xep-gon-choetech-h88-bk-hang-chinh-hang-1_92bdb90a2c45487c86fc052da25acb78_master.jpg"
     },
     {
+      "id": "b84decec-d771-4710-a57e-74176190a563",
+      "sku": "CS-DEMO-01",
+      "barcode": "8938599001001",
+      "name": "Sữa rửa mặt dịu nhẹ Ceramide 150ml",
+      "description": "Sữa rửa mặt tạo bọt mịn chứa Ceramide và Vitamin B5 giúp làm sạch bụi bẩn, giữ ẩm tự nhiên và không gây khô căng da. Phù hợp mọi loại da, kể cả da nhạy cảm.",
+      "category_id": "ae629a36-3cc0-4ced-b879-82bc2c8a0dac",
+      "cost_price": "95000.00",
+      "sale_price": "149000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.243Z",
+      "updated_at": "2026-12-03T17:05:05.457Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=ceramide%20facial%20cleanser%20pump%20bottle%20skincare%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "39381ed8-cb07-4b9c-9450-74deb7393011",
+      "sku": "CS-DEMO-05",
+      "barcode": "8938599001005",
+      "name": "Nước súc miệng bạc hà không cồn 500ml",
+      "description": "Loại bỏ mảng bám và vi khuẩn gây mùi hiệu quả mà không gây cay rát khoang miệng. Mang lại hơi thở thơm mát dài lâu.",
+      "category_id": "ae629a36-3cc0-4ced-b879-82bc2c8a0dac",
+      "cost_price": "52000.00",
+      "sale_price": "85000.00",
+      "reorder_level": 20,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.339Z",
+      "updated_at": "2026-12-03T17:05:05.522Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=mint%20mouthwash%20bottle%20500ml%20oral%20care%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "22eb620f-454d-4084-b86b-7dc87d6f1235",
+      "sku": "DU-DEMO-06",
+      "barcode": "8938599001026",
+      "name": "Nước khoáng có ga chanh muối lon 330ml (Lốc 6 lon)",
+      "description": "Bù nước và điện giải nhanh chóng sau vận động với vị chanh muối thanh mát sảng khoái.",
+      "category_id": "faf35d10-79d9-4da4-8a24-e68aecbfb999",
+      "cost_price": "38000.00",
+      "sale_price": "59000.00",
+      "reorder_level": 20,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.598Z",
+      "updated_at": "2026-12-03T17:05:05.757Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=salted%20lemon%20sparkling%20water%20can%20330ml%20drink%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "e0b1a621-f37f-47c2-9757-7f4ec4cde16b",
+      "sku": "DU-DEMO-07",
+      "barcode": "8938599001027",
+      "name": "Cà phê hạt rang mộc Arabica Cầu Đất túi 250g",
+      "description": "100% hạt Arabica Cầu Đất rang vừa (Medium Roast), hương thơm hoa trái thanh tao, hậu vị chua dịu cân bằng cho pha máy và Pour Over.",
+      "category_id": "faf35d10-79d9-4da4-8a24-e68aecbfb999",
+      "cost_price": "115000.00",
+      "sale_price": "179000.00",
+      "reorder_level": 10,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.607Z",
+      "updated_at": "2026-12-03T17:05:05.767Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=roasted%20arabica%20coffee%20beans%20bag%20250g%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
       "id": "c09d6dc0-43da-48bf-bfd3-7f922211e222",
       "sku": "GD-BINH-500",
       "barcode": "8938500001001",
@@ -1483,6 +1903,51 @@
       "created_at": "2026-11-13T11:04:43.046Z",
       "updated_at": "2026-11-13T11:04:43.046Z",
       "image_url": "https://product.hstatic.net/200000574527/product/binh-giu-nhiet-inox-carlmann-bes523-g_8f13c758374f49ed91db9727a21034cf_1024x1024.jpg"
+    },
+    {
+      "id": "0d2e7bc2-576f-4a77-8cf6-864d8b2c8004",
+      "sku": "DU-DEMO-03",
+      "barcode": "8938599001023",
+      "name": "Nước ép táo nguyên chất 100% hộp 1 lít",
+      "description": "Ép từ táo tươi chín mọng không thêm đường tinh luyện và không chất bảo quản, giàu vitamin C và chất chống oxy hóa.",
+      "category_id": "faf35d10-79d9-4da4-8a24-e68aecbfb999",
+      "cost_price": "46000.00",
+      "sale_price": "72000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.572Z",
+      "updated_at": "2026-12-03T17:05:05.725Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=100%20percent%20apple%20juice%20carton%201L%20box%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "540054b2-5310-4418-990b-875e10b838e8",
+      "sku": "CN-DEMO-05",
+      "barcode": "8938599001035",
+      "name": "Hub chuyển đổi USB-C 6 trong 1 HDMI 4K & LAN",
+      "description": "Vỏ hợp kim nhôm tản nhiệt tốt, mở rộng 1 cổng HDMI 4K@30Hz, 2 cổng USB 3.0, khe thẻ SD/TF và sạc truyền qua PD 100W.",
+      "category_id": "87cd7176-2736-4f5e-9451-130039175071",
+      "cost_price": "280000.00",
+      "sale_price": "429000.00",
+      "reorder_level": 10,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.692Z",
+      "updated_at": "2026-12-03T17:05:05.861Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=usb%20c%20hub%206%20in%201%20aluminum%20hdmi%20adapter%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "94aade1a-2088-4bcd-93f8-8d9a7654d0a5",
+      "sku": "TP-DEMO-06",
+      "barcode": "8938599001046",
+      "name": "Mật ong hoa cà phê nguyên chất chai thủy tinh 500ml",
+      "description": "Thu hoạch từ vùng hoa cà phê Tây Nguyên, màu vàng hổ phách sánh mịn, hương thơm dịu ngọt tự nhiên dùng pha trà hoặc nấu ăn.",
+      "category_id": "8648b4f6-b42b-413c-bda0-e7ceb35fa945",
+      "cost_price": "110000.00",
+      "sale_price": "175000.00",
+      "reorder_level": 10,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.786Z",
+      "updated_at": "2026-12-03T17:05:05.982Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=pure%20raw%20honey%20glass%20bottle%20500ml%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
     },
     {
       "id": "5f64b60b-244c-4685-a4cf-8f56f14d9bf0",
@@ -1515,6 +1980,21 @@
       "image_url": "https://product.hstatic.net/200000662087/product/ca-phe-rang-goi-250g_arabica_02_6e257532ed1d416186ee848ea1613ee3_master.jpg"
     },
     {
+      "id": "99bc866d-1cab-416f-87c3-998d65b1f6ee",
+      "sku": "TP-DEMO-05",
+      "barcode": "8938599001045",
+      "name": "Xoài sấy dẻo không đường túi zip 250g",
+      "description": "Chế biến từ xoài cát chín cây sấy lạnh giữ trọn vị chua ngọt tự nhiên, dẻo thơm và không phẩm màu.",
+      "category_id": "8648b4f6-b42b-413c-bda0-e7ceb35fa945",
+      "cost_price": "58000.00",
+      "sale_price": "95000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.777Z",
+      "updated_at": "2026-12-03T17:05:05.970Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=dried%20mango%20slices%20snack%20zip%20pouch%20250g%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
       "id": "e3fc7cc3-c9fa-42cb-a604-9eb44dec6b72",
       "sku": "DU-KHOANG-500",
       "barcode": "8938500001005",
@@ -1528,6 +2008,276 @@
       "created_at": "2026-11-13T11:04:43.046Z",
       "updated_at": "2026-11-13T11:04:43.046Z",
       "image_url": "https://lzd-img-global.slatic.net/g/p/6969d418e3ddc466548c2aa4c28d0ab3.png_720x720q80.png"
+    },
+    {
+      "id": "e0e901ec-db1f-4d39-9980-a16fcca5fa79",
+      "sku": "GD-DEMO-09",
+      "barcode": "8938599001019",
+      "name": "Bộ 10 móc treo quần áo hợp kim nhôm chống trượt",
+      "description": "Chất liệu hợp kim nhôm nguyên khối nhẹ nhưng cứng cáp, vai móc bo tròn không làm hằn nếp áo sơ mi và áo len.",
+      "category_id": "768c349f-b064-4a3d-a6d8-29e2590aec91",
+      "cost_price": "65000.00",
+      "sale_price": "109000.00",
+      "reorder_level": 20,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.542Z",
+      "updated_at": "2026-12-03T17:05:05.686Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=aluminum%20alloy%20clothes%20hangers%20set%20non%20slip%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "c48814d5-3802-4cfe-a570-a356e14d4e0e",
+      "sku": "CN-DEMO-07",
+      "barcode": "8938599001037",
+      "name": "Đèn LED kẹp màn hình bảo vệ mắt cảm ứng",
+      "description": "Thiết kế chiếu sáng bất đối xứng không gây chói màn hình, điều chỉnh 3 mức nhiệt độ màu từ 3000K đến 6500K.",
+      "category_id": "87cd7176-2736-4f5e-9451-130039175071",
+      "cost_price": "230000.00",
+      "sale_price": "359000.00",
+      "reorder_level": 8,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.711Z",
+      "updated_at": "2026-12-03T17:05:05.881Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=computer%20monitor%20light%20bar%20led%20screen%20lamp%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "08845de6-751e-422f-b9f6-a7ce3556ac5b",
+      "sku": "CS-DEMO-08",
+      "barcode": "8938599001008",
+      "name": "Son dưỡng môi bơ hạt mỡ không màu 4.8g",
+      "description": "Giàu vitamin E và bơ hạt mỡ hữu cơ giúp cấp ẩm tức thì, làm mềm môi nứt nẻ và bảo vệ môi trước thời tiết hanh khô.",
+      "category_id": "ae629a36-3cc0-4ced-b879-82bc2c8a0dac",
+      "cost_price": "45000.00",
+      "sale_price": "75000.00",
+      "reorder_level": 20,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.396Z",
+      "updated_at": "2026-12-03T17:05:05.554Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=shea%20butter%20lip%20balm%20stick%20tube%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "ed98dd77-8f04-40b6-a947-b32a3d8a6512",
+      "sku": "GD-DEMO-05",
+      "barcode": "8938599001015",
+      "name": "Bộ lau nhà xoay 360 độ thùng inox cao cấp",
+      "description": "Cây lau thép không gỉ chắc chắn, lồng vắt ly tâm inox giúp vắt khô nhanh chóng. Kèm 2 bông lau sợi Microfiber thấm hút vượt trội.",
+      "category_id": "768c349f-b064-4a3d-a6d8-29e2590aec91",
+      "cost_price": "240000.00",
+      "sale_price": "379000.00",
+      "reorder_level": 8,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.496Z",
+      "updated_at": "2026-12-03T17:05:05.640Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=360%20spin%20mop%20stainless%20steel%20bucket%20set%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "3b89c7ed-70ae-4c20-ba75-c05b90f1445f",
+      "sku": "CN-DEMO-09",
+      "barcode": "8938599001039",
+      "name": "Lót chuột cỡ lớn 80x30cm viền bo chống rách",
+      "description": "Bề mặt vải mịn tối ưu độ chính xác cho chuột, đáy cao su tự nhiên chống trượt và viền may bo mép bền bỉ.",
+      "category_id": "87cd7176-2736-4f5e-9451-130039175071",
+      "cost_price": "55000.00",
+      "sale_price": "95000.00",
+      "reorder_level": 20,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.734Z",
+      "updated_at": "2026-12-03T17:05:05.908Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=extended%20desk%20mouse%20pad%2080x30cm%20stitched%20edges%20black%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "7eeaf9c0-4442-45f4-848a-c5fc2674ae72",
+      "sku": "TP-DEMO-07",
+      "barcode": "8938599001047",
+      "name": "Bánh gạo lứt huyết rồng ăn kiêng gói 200g",
+      "description": "Nướng giòn không chiên dầu, vị thanh nhẹ tự nhiên của gạo lứt đỏ, thích hợp cho người tập gym và kiểm soát cân nặng.",
+      "category_id": "8648b4f6-b42b-413c-bda0-e7ceb35fa945",
+      "cost_price": "28000.00",
+      "sale_price": "45000.00",
+      "reorder_level": 25,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.795Z",
+      "updated_at": "2026-12-03T17:05:05.992Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=brown%20rice%20cakes%20healthy%20snack%20pack%20200g%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "f07200a9-7f5e-4de8-9e6c-cb877a530773",
+      "sku": "GD-DEMO-08",
+      "barcode": "8938599001018",
+      "name": "Kệ gia vị nhà bếp 2 tầng thép sơn tĩnh điện",
+      "description": "Khung thép carbon sơn tĩnh điện chống gỉ sét, chịu tải lên đến 20kg. Thiết kế gọn gàng giúp tối ưu không gian bàn bếp.",
+      "category_id": "768c349f-b064-4a3d-a6d8-29e2590aec91",
+      "cost_price": "125000.00",
+      "sale_price": "199000.00",
+      "reorder_level": 10,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.524Z",
+      "updated_at": "2026-12-03T17:05:05.668Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=2%20tier%20metal%20kitchen%20spice%20rack%20organizer%20black%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "d7937294-515f-426e-b57e-cc07a0ccc2c2",
+      "sku": "CS-DEMO-10",
+      "barcode": "8938599001010",
+      "name": "Kem dưỡng thể trắng mịn Niacinamide 250ml",
+      "description": "Chứa 5% Niacinamide kết hợp Hyaluronic Acid giúp dưỡng ẩm sâu, cải thiện sắc tố da đều màu và mịn màng hơn sau 2 tuần.",
+      "category_id": "ae629a36-3cc0-4ced-b879-82bc2c8a0dac",
+      "cost_price": "115000.00",
+      "sale_price": "185000.00",
+      "reorder_level": 10,
+      "is_active": false,
+      "created_at": "2026-12-03T16:43:44.436Z",
+      "updated_at": "2026-12-03T17:05:05.583Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=niacinamide%20body%20lotion%20bottle%20250ml%20skincare%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "098a3890-be7f-46a8-9065-cd0b1c77a964",
+      "sku": "DU-DEMO-09",
+      "barcode": "8938599001029",
+      "name": "Trà hoa cúc mật ong hòa tan hộp 15 gói",
+      "description": "Hòa quyện hoa cúc vàng dịu nhẹ và mật ong rừng giúp thanh nhiệt, thư giãn tinh thần và ngủ ngon hơn mỗi tối.",
+      "category_id": "faf35d10-79d9-4da4-8a24-e68aecbfb999",
+      "cost_price": "44000.00",
+      "sale_price": "69000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.631Z",
+      "updated_at": "2026-12-03T17:05:05.798Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=chamomile%20honey%20tea%20box%20sachets%20herbal%20tea%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "f770a799-77ac-498e-a1f5-cf5ed3ea022a",
+      "sku": "CN-DEMO-03",
+      "barcode": "8938599001033",
+      "name": "Chuột không dây Silent Bluetooth 5.1 & 2.4GHz",
+      "description": "Switch bấm êm giảm 90% tiếng ồn, kết nối kép Bluetooth và đầu thu USB 2.4GHz. Độ phân giải 1600 DPI mượt mà trên nhiều bề mặt.",
+      "category_id": "87cd7176-2736-4f5e-9451-130039175071",
+      "cost_price": "155000.00",
+      "sale_price": "249000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.674Z",
+      "updated_at": "2026-12-03T17:05:05.841Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=wireless%20silent%20bluetooth%20computer%20mouse%20modern%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "2ee27ede-d16a-49d7-a70f-e4eb0f0d7079",
+      "sku": "TP-DEMO-09",
+      "barcode": "8938599001049",
+      "name": "Yến mạch cán dẹt hữu cơ Úc hộp 800g",
+      "description": "100% yến mạch nguyên hạt cán dẹt không chất bảo quản, nấu cháo hoặc ngâm qua đêm (Overnight Oats) nhanh chóng và bổ dưỡng.",
+      "category_id": "8648b4f6-b42b-413c-bda0-e7ceb35fa945",
+      "cost_price": "68000.00",
+      "sale_price": "109000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.818Z",
+      "updated_at": "2026-12-03T17:05:06.018Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=organic%20rolled%20oats%20canister%20800g%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "85410dc1-fab6-453b-a7f5-e7c78c08a2f2",
+      "sku": "CS-DEMO-04",
+      "barcode": "8938599001004",
+      "name": "Kem chống nắng nâng tông SPF50+ PA++++ 50ml",
+      "description": "Bảo vệ da toàn diện trước tia UVA/UVB với màng lọc quang phổ rộng, kết cấu mỏng nhẹ thấm nhanh, không bết rít và kháng nước nhẹ.",
+      "category_id": "ae629a36-3cc0-4ced-b879-82bc2c8a0dac",
+      "cost_price": "145000.00",
+      "sale_price": "229000.00",
+      "reorder_level": 12,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.322Z",
+      "updated_at": "2026-12-03T17:05:05.511Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=sunscreen%20spf%2050%20pa%2B%2B%2B%2B%20tube%2050ml%20skincare%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "0e68165c-85a0-4ab3-8f2d-e8d9281a19cc",
+      "sku": "CS-DEMO-07",
+      "barcode": "8938599001007",
+      "name": "Nước tẩy trang Micellar làm sạch sâu 400ml",
+      "description": "Công nghệ hạt Micelles hút sạch lớp trang điểm, kem chống nắng và dầu thừa mà không cần rửa lại với nước. Không chứa paraben và hương liệu.",
+      "category_id": "ae629a36-3cc0-4ced-b879-82bc2c8a0dac",
+      "cost_price": "105000.00",
+      "sale_price": "169000.00",
+      "reorder_level": 12,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.384Z",
+      "updated_at": "2026-12-03T17:05:05.541Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=micellar%20cleansing%20water%20bottle%20400ml%20skincare%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "2f644361-7278-4a4f-82a7-ef9193b74f6e",
+      "sku": "TP-DEMO-02",
+      "barcode": "8938599001042",
+      "name": "Hạt điều rang muối Bình Phước hộp 300g",
+      "description": "Hạt điều loại A vỏ lụa giòn rụm, vị mặn nhẹ hài hòa, đóng hộp kín giữ độ giòn lâu và thích hợp làm quà biếu.",
+      "category_id": "8648b4f6-b42b-413c-bda0-e7ceb35fa945",
+      "cost_price": "85000.00",
+      "sale_price": "135000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.756Z",
+      "updated_at": "2026-12-03T17:05:05.941Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=roasted%20salted%20cashew%20nuts%20jar%20300g%20vietnam%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "0daaac23-2911-4f33-a810-f3058bc50a3e",
+      "sku": "CS-DEMO-02",
+      "barcode": "8938599001002",
+      "name": "Dầu gội thảo mộc bồ kết gừng 500ml",
+      "description": "Chiết xuất từ bồ kết, gừng tươi và tinh dầu vỏ bưởi giúp làm sạch da đầu, giảm gãy rụng và nuôi dưỡng mái tóc suôn mượt tự nhiên.",
+      "category_id": "ae629a36-3cc0-4ced-b879-82bc2c8a0dac",
+      "cost_price": "110000.00",
+      "sale_price": "175000.00",
+      "reorder_level": 12,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.284Z",
+      "updated_at": "2026-12-03T17:05:05.487Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=herbal%20ginger%20shampoo%20pump%20bottle%20500ml%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "9e7234ef-0f01-40e6-8376-f564e37dd82e",
+      "sku": "TP-DEMO-08",
+      "barcode": "8938599001048",
+      "name": "Sốt cà chua húng quế nấu mì Ý hũ 350g",
+      "description": "Nấu từ cà chua chín mọng, dầu ô liu nguyên chất và lá húng quế tươi, giúp chế biến món mì Ý chuẩn vị chỉ trong 5 phút.",
+      "category_id": "8648b4f6-b42b-413c-bda0-e7ceb35fa945",
+      "cost_price": "48000.00",
+      "sale_price": "78000.00",
+      "reorder_level": 15,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.804Z",
+      "updated_at": "2026-12-03T17:05:06.002Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=tomato%20basil%20pasta%20sauce%20glass%20jar%20350g%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "66138e41-bde2-416b-91fe-f8edb052a099",
+      "sku": "CN-DEMO-01",
+      "barcode": "8938599001031",
+      "name": "Củ sạc nhanh GaN 33W 2 cổng USB-C & USB-A",
+      "description": "Công nghệ bán dẫn GaN siêu nhỏ gọn, hỗ trợ PD 3.0 & QC 3.0 sạc nhanh cho điện thoại và máy tính bảng, tích hợp chip bảo vệ quá nhiệt.",
+      "category_id": "87cd7176-2736-4f5e-9451-130039175071",
+      "cost_price": "195000.00",
+      "sale_price": "299000.00",
+      "reorder_level": 12,
+      "is_active": true,
+      "created_at": "2026-12-03T16:43:44.656Z",
+      "updated_at": "2026-12-03T17:05:05.820Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=33W%20GaN%20fast%20charger%20USB-C%20USB-A%20adapter%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
+    },
+    {
+      "id": "db05b027-cec5-457d-90d7-ffee6b2709b2",
+      "sku": "DU-DEMO-10",
+      "barcode": "8938599001030",
+      "name": "Nước dừa tươi đóng hộp 330ml (Lốc 4 hộp)",
+      "description": "100% nước dừa xiêm Bến Tre tiệt trùng UHT, giữ nguyên vị ngọt thanh tự nhiên và giàu khoáng chất Kali.",
+      "category_id": "faf35d10-79d9-4da4-8a24-e68aecbfb999",
+      "cost_price": "40000.00",
+      "sale_price": "64000.00",
+      "reorder_level": 20,
+      "is_active": false,
+      "created_at": "2026-12-03T16:43:44.646Z",
+      "updated_at": "2026-12-03T17:05:05.810Z",
+      "image_url": "https://tse2.mm.bing.net/th?q=fresh%20coconut%20water%20carton%20330ml%20drink%20product%20photo&w=600&h=600&c=7&rs=1&p=0"
     }
   ],
   "inventory": [
@@ -1540,6 +2290,97 @@
     },
     {
       "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "b2339a8d-7520-47a2-a0a9-03fbcf02c690",
+      "quantity": 0,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.749Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "c25f5088-7b1f-4583-9623-062ff4e0be67",
+      "quantity": 52,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.502Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "7b32c5a3-d2ed-42f5-ab45-0b39466b8c13",
+      "quantity": 0,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.852Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "41bcc4db-dc1a-4cc5-9c34-0cc76fd026e9",
+      "quantity": 84,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.739Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "d9d28bcb-7882-44e6-8bb5-172052bdcfa5",
+      "quantity": 0,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.534Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "77692cf3-3600-4f0a-92c9-253c64988822",
+      "quantity": 45,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.783Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "eabd01bc-3e3a-4c7a-a5c4-26a7931c48ef",
+      "quantity": 80,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.707Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "943ae20b-6356-4178-9b11-274ccdd0209a",
+      "quantity": 55,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.892Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "f83cda71-2a6d-431f-bf82-2773599bcbdc",
+      "quantity": 50,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.933Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "d7a2a4b5-3d4c-4929-93ba-2b30033d6ba6",
+      "quantity": 10,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.953Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "9184e658-d17f-4072-bd63-2d8e9cffab6f",
+      "quantity": 74,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.963Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "5387cf5e-f9d0-47fe-b279-32ddf0afe475",
+      "quantity": 0,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.698Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "cc954bb2-d4ba-40fa-871f-35819f99238c",
+      "quantity": 5,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.621Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
       "product_id": "88479a1d-229e-466f-b0be-3fdf4a1b8977",
       "quantity": 60,
       "reserved_quantity": 0,
@@ -1547,10 +2388,59 @@
     },
     {
       "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "43128aa8-76e6-4709-b94d-40c3a79380ef",
+      "quantity": 7,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.661Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "d55502c4-5c5d-4c48-bb25-428d9efdec97",
+      "quantity": 45,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.873Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
       "product_id": "a2a1dab1-a175-4a12-a85d-435504d75268",
       "quantity": 60,
       "reserved_quantity": 0,
       "updated_at": "2026-11-13T11:41:01.176Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "f8594d0d-373e-437c-8fc4-446d6f5b02dc",
+      "quantity": 46,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.652Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "2ce2528d-b975-4e19-b399-47dc6b5791da",
+      "quantity": 28,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.599Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "91ebce42-c6f3-424c-ba02-516507457f09",
+      "quantity": 42,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.609Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "387eabb1-ba7e-4c0a-a649-53b0fd84c247",
+      "quantity": 75,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.716Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "5fa9c18d-41e6-4a10-913f-5a2e99e6035f",
+      "quantity": 39,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.632Z"
     },
     {
       "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
@@ -1575,6 +2465,34 @@
     },
     {
       "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "f2dca823-cbbe-4dcc-b010-5c6ad9baf082",
+      "quantity": 0,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:06.032Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "2b95ad1d-1a0b-47b1-8796-621586e0a2a1",
+      "quantity": 90,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.575Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "f7973470-213f-45c8-97dc-687cb39f677b",
+      "quantity": 34,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.833Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "f0691ecd-4f1b-4211-9afc-6ff63ac52c83",
+      "quantity": 0,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.922Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
       "product_id": "58b26b7e-1fb4-4e33-9491-720e08d91de9",
       "quantity": 33,
       "reserved_quantity": 0,
@@ -1589,10 +2507,59 @@
     },
     {
       "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "b84decec-d771-4710-a57e-74176190a563",
+      "quantity": 48,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.476Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "39381ed8-cb07-4b9c-9450-74deb7393011",
+      "quantity": 65,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.524Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "22eb620f-454d-4084-b86b-7dc87d6f1235",
+      "quantity": 68,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.759Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "e0b1a621-f37f-47c2-9757-7f4ec4cde16b",
+      "quantity": 4,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.771Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
       "product_id": "c09d6dc0-43da-48bf-bfd3-7f922211e222",
       "quantity": 79,
       "reserved_quantity": 0,
       "updated_at": "2026-11-16T02:47:20.583Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "0d2e7bc2-576f-4a77-8cf6-864d8b2c8004",
+      "quantity": 9,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.727Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "540054b2-5310-4418-990b-875e10b838e8",
+      "quantity": 29,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.863Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "94aade1a-2088-4bcd-93f8-8d9a7654d0a5",
+      "quantity": 36,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.984Z"
     },
     {
       "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
@@ -1610,10 +2577,143 @@
     },
     {
       "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "99bc866d-1cab-416f-87c3-998d65b1f6ee",
+      "quantity": 0,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.972Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
       "product_id": "e3fc7cc3-c9fa-42cb-a604-9eb44dec6b72",
       "quantity": 60,
       "reserved_quantity": 0,
       "updated_at": "2026-11-13T11:41:01.180Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "e0e901ec-db1f-4d39-9980-a16fcca5fa79",
+      "quantity": 58,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.688Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "c48814d5-3802-4cfe-a570-a356e14d4e0e",
+      "quantity": 3,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.883Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "08845de6-751e-422f-b9f6-a7ce3556ac5b",
+      "quantity": 72,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.555Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "ed98dd77-8f04-40b6-a947-b32a3d8a6512",
+      "quantity": 0,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.642Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "3b89c7ed-70ae-4c20-ba75-c05b90f1445f",
+      "quantity": 64,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.910Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "7eeaf9c0-4442-45f4-848a-c5fc2674ae72",
+      "quantity": 85,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.994Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "f07200a9-7f5e-4de8-9e6c-cb877a530773",
+      "quantity": 33,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.671Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "d7937294-515f-426e-b57e-cc07a0ccc2c2",
+      "quantity": 0,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.587Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "098a3890-be7f-46a8-9065-cd0b1c77a964",
+      "quantity": 60,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.800Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "f770a799-77ac-498e-a1f5-cf5ed3ea022a",
+      "quantity": 8,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.843Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "2ee27ede-d16a-49d7-a70f-e4eb0f0d7079",
+      "quantity": 49,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:06.020Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "85410dc1-fab6-453b-a7f5-e7c78c08a2f2",
+      "quantity": 6,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.513Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "0e68165c-85a0-4ab3-8f2d-e8d9281a19cc",
+      "quantity": 8,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.544Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "2f644361-7278-4a4f-82a7-ef9193b74f6e",
+      "quantity": 46,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.944Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "0daaac23-2911-4f33-a810-f3058bc50a3e",
+      "quantity": 36,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.489Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "9e7234ef-0f01-40e6-8376-f564e37dd82e",
+      "quantity": 6,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:06.004Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "66138e41-bde2-416b-91fe-f8edb052a099",
+      "quantity": 40,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.821Z"
+    },
+    {
+      "warehouse_id": "43efd948-a5dc-4d39-b41a-02ef6733037c",
+      "product_id": "db05b027-cec5-457d-90d7-ffee6b2709b2",
+      "quantity": 0,
+      "reserved_quantity": 0,
+      "updated_at": "2026-12-03T17:05:05.812Z"
     }
   ],
   "orders": [
@@ -18141,6 +19241,7 @@
       "created_at": "2026-10-29T06:38:51.350Z"
     }
   ],
+  "sysdiagrams": [],
   "warehouse_document_items": [
     {
       "id": "8fe426f5-8330-497e-b99e-0146805ee312",
