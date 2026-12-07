@@ -45,7 +45,7 @@ const COLUMN_LABELS = {
   reorder_level: 'Mức cảnh báo sắp hết',
   description: 'Mô tả',
   is_active: 'Đang kinh doanh',
-  quantity: 'Số lượng thực tế',
+  quantity: 'Số lượng nhập thêm',
 };
 
 const DATA_TYPES = [
@@ -630,7 +630,7 @@ export const DataExchangePage = () => {
                 </select>
                 {warehouseLoadError && <p className="mt-1 text-[11px] text-red-600">{warehouseLoadError}</p>}
                 <p className="mt-1 text-[11px] text-slate-500">
-                  Số lượng trong file sẽ thay thế số lượng hiện tại tại kho này.
+                  Số lượng trong file sẽ được cộng dồn vào tồn kho hiện tại tại kho này.
                 </p>
               </div>
             )}

@@ -77,8 +77,13 @@ export const importInventory = async ({ rows, warehouseId, job, userId }) => {
     for (const row of [...rows].sort((a, b) => a.productId.localeCompare(b.productId))) {
       try {
       const current = await lockInventory(client, warehouseId, row.productId, { create: true });
-      if (row.quantity < Number(current.reserved_quantity)) {
-        const error = new Error(`Sá»‘ lÆ°á»£ng ${row.quantity} nhá» hÆ¡n lÆ°á»£ng Ä‘Ã£ giá»¯ ${current.reserved_quantity}`);
+      const nextQuantity = Number(current.quantity) + row.quantity;
+      if (nextQuantity < Number(current.reserved_quantity)) {
+        const error = new Error(\Số lượng sau khi cộng (\) nhỏ hơn lượng đã giữ chỗ (\)\);
+        error.code = 'RESERVED_QUANTITY_CONFLICT';
+        error.rowNumber = row.rowNumber;
+        throw error;
+      }
         error.code = 'RESERVED_QUANTITY_CONFLICT';
         error.rowNumber = row.rowNumber;
         throw error;
