@@ -79,11 +79,9 @@ export const importInventory = async ({ rows, warehouseId, job, userId }) => {
       const current = await lockInventory(client, warehouseId, row.productId, { create: true });
       const nextQuantity = Number(current.quantity) + row.quantity;
       if (nextQuantity < Number(current.reserved_quantity)) {
-        const error = new Error(\Số lượng sau khi cộng (\) nhỏ hơn lượng đã giữ chỗ (\)\);
-        error.code = 'RESERVED_QUANTITY_CONFLICT';
-        error.rowNumber = row.rowNumber;
-        throw error;
-      }
+        const error = new Error(
+          `Số lượng sau khi cộng (${nextQuantity}) nhỏ hơn lượng đã giữ chỗ (${current.reserved_quantity})`
+        );
         error.code = 'RESERVED_QUANTITY_CONFLICT';
         error.rowNumber = row.rowNumber;
         throw error;
