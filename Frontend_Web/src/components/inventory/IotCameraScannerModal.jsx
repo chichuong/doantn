@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { ModalPortal } from '../common/Modal';
 import QRCode from 'qrcode';
 import { inventoryApi } from '../../api/inventoryApi';
 import { formatNumber } from '../../utils/formatters';
@@ -489,17 +490,18 @@ export const IotCameraScannerModal = ({ isOpen, onClose, onScanVerified }) => {
     : '';
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-xs"
-      onMouseDown={onClose}
-    >
+    <ModalPortal>
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Trạm Camera Quét QR Đối soát Kho"
-        className="bg-white rounded-2xl max-w-5xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[94vh]"
-        onMouseDown={(e) => e.stopPropagation()}
+        className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 backdrop-blur-xs"
+        onMouseDown={onClose}
       >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Trạm Camera Quét QR Đối soát Kho"
+          className="bg-white rounded-2xl max-w-5xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92dvh]"
+          onMouseDown={(e) => e.stopPropagation()}
+        >
         {/* Header */}
         <div className="bg-white border-b border-slate-200 text-slate-900 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -1157,5 +1159,6 @@ export const IotCameraScannerModal = ({ isOpen, onClose, onScanVerified }) => {
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 };

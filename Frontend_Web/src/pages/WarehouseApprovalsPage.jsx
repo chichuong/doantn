@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import QRCode from 'qrcode';
 import { inventoryApi } from '../api/inventoryApi';
 import { IotCameraScannerModal } from '../components/inventory/IotCameraScannerModal';
+import { ModalPortal } from '../components/common/Modal';
 import { useAuth } from '../context/AuthContext';
 import { formatNumber } from '../utils/formatters';
 import {
@@ -527,14 +528,15 @@ export const WarehouseApprovalsPage = () => {
 
       {/* DETAIL MODAL */}
       {selectedDoc && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-2xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 backdrop-blur-2xs"
           onMouseDown={() => setSelectedDoc(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            className="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto"
+            className="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-slate-200 max-h-[90dvh] overflow-y-auto overscroll-contain"
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -672,18 +674,20 @@ export const WarehouseApprovalsPage = () => {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* REJECT MODAL */}
       {rejectingDocId && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-2xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-2xs"
           onMouseDown={() => setRejectingDocId(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200"
+            className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200 max-h-[90dvh] overflow-y-auto"
             onMouseDown={(e) => e.stopPropagation()}
           >
             <h3 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
@@ -723,18 +727,20 @@ export const WarehouseApprovalsPage = () => {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* QR MODAL */}
       {qrModalDoc && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-2xs"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-2xs"
           onMouseDown={() => setQrModalDoc(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            className="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl border border-slate-200"
+            className="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl border border-slate-200 max-h-[90dvh] overflow-y-auto"
             onMouseDown={(e) => e.stopPropagation()}
           >
             <h3 className="font-extrabold text-base text-slate-900">Mã QR Phiếu Kho</h3>
@@ -771,6 +777,7 @@ export const WarehouseApprovalsPage = () => {
             </button>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       <IotCameraScannerModal

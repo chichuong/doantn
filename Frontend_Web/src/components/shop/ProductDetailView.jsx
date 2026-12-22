@@ -17,6 +17,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatters';
+import { ModalPortal } from '../common/Modal';
 
 const extractProductImages = (product) => {
   if (!product) return [];
@@ -477,8 +478,9 @@ export const ProductDetailView = ({
       )}
       {/* Fullscreen Lightbox Viewer */}
       {isLightboxOpen && activeImgUrl && !failedUrls.has(activeImgUrl) && (
+        <ModalPortal>
         <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xs flex flex-col justify-between p-4 sm:p-6"
+          className="fixed inset-0 z-[110] bg-black/90 backdrop-blur-xs flex flex-col justify-between p-4 sm:p-6"
           onClick={() => setIsLightboxOpen(false)}
           role="dialog"
           aria-modal="true"
@@ -568,6 +570,7 @@ export const ProductDetailView = ({
             </div>
           )}
         </div>
+        </ModalPortal>
       )}
     </div>
   );

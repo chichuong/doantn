@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ModalPortal } from '../common/Modal';
 import { STATE_TRANSITION_ACTIONS } from '../../utils/stateMachine';
 import { orderApi } from '../../api/orderApi';
 import { useAuth } from '../../context/AuthContext';
@@ -173,8 +174,9 @@ export const StateActions = ({ order, onRefresh }) => {
 
       {/* Modal xác nhận lý do hoặc mã vận đơn */}
       {modalAction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-2xs">
-          <div className="w-full max-w-sm bg-white border border-slate-200 rounded-xl p-5 space-y-3.5 shadow-xl">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-2xs">
+            <div className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-5 space-y-3.5 shadow-2xl max-h-[90dvh] overflow-y-auto">
             <h4 className="text-sm font-bold text-slate-900">
               {modalAction.label}
             </h4>
@@ -232,6 +234,7 @@ export const StateActions = ({ order, onRefresh }) => {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

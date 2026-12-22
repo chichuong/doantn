@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ModalPortal } from '../common/Modal';
 import { X, Sparkles, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { formatNumber } from '../../utils/formatters';
@@ -59,17 +60,18 @@ export const ForecastDetailModal = ({ isOpen, onClose, product, selectedRun }) =
     : `~${formatNumber(Math.round(pred))} SP`;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-3 sm:p-4"
-      onMouseDown={onClose}
-    >
+    <ModalPortal>
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="forecast-detail-title"
-        className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-xl overflow-hidden max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh] flex flex-col"
-        onMouseDown={(e) => e.stopPropagation()}
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 sm:p-5"
+        onMouseDown={onClose}
       >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="forecast-detail-title"
+          className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden max-h-[90dvh] flex flex-col"
+          onMouseDown={(e) => e.stopPropagation()}
+        >
         {/* Header */}
         <div className="px-5 py-3.5 border-b border-slate-100 flex items-start justify-between bg-slate-50/60">
           <div className="space-y-0.5">
@@ -297,5 +299,6 @@ export const ForecastDetailModal = ({ isOpen, onClose, product, selectedRun }) =
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 };
