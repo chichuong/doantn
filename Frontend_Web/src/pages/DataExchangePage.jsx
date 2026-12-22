@@ -511,7 +511,20 @@ export const DataExchangePage = () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${exportType}-${new Date().toISOString().slice(0, 10)}.${exportFormat}`;
+      const slugMap = {
+        products: 'bao-cao-san-pham',
+        categories: 'bao-cao-danh-muc',
+        inventory: 'bao-cao-ton-kho',
+        orders: 'bao-cao-don-hang',
+        sales: 'bao-cao-doanh-thu',
+      };
+      const vnDate = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      }).format(new Date()).replace(/\//g, '-');
+      a.download = `${slugMap[exportType] || exportType}_${vnDate}.${exportFormat}`;
       document.body.appendChild(a);
       a.click();
       a.remove();

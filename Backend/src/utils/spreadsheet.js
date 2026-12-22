@@ -1,6 +1,12 @@
 import ExcelJS from 'exceljs';
+import fs from 'node:fs';
 import { Readable } from 'node:stream';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const SCHOOL_LOGO_PATH = path.resolve(__dirname, '../../assets/logo-hcmunre.png');
+const APP_LOGO_PATH = path.resolve(__dirname, '../../assets/logo-karat.jpg');
 
 const stripDiacritics = (value) =>
   String(value ?? '')
@@ -129,6 +135,261 @@ export const assertHeaders = (headers, required, optional = []) => {
   if (missing.length) errors.push(`Thiếu cột bắt buộc: ${missing.map((h) => HEADER_DISPLAY_LABELS[h] || h).join(', ')}`);
   if (unknown.length) errors.push(`Cột không hợp lệ trong file: ${unknown.join(', ')}`);
   return errors;
+};
+
+const sanitizeCsvValue = (value) => {
+  const str = value === null || value === undefined ? '' : String(value);
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  if (/[",\r\n]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
+};
+
+const formatVietnamNow = (date = new Date()) => {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const get = (type) => parts.find((p) => p.type === type)?.value || '';
+  return {
+    day: get('day'),
+    month: get('month'),
+    year: get('year'),
+    hour: get('hour'),
+    minute: get('minute'),
+    dateStr: `${get('day')}/${get('month')}/${get('year')}`,
+    dateTimeStr: `${get('day')}/${get('month')}/${get('year')} lúc ${get('hour')}:${get('minute')}`,
+    fileStamp: `${get('day')}-${get('month')}-${get('year')}`,
+  };
+};
+
+export const buildStyledExport = async ({
+  title,
+  subtitle = '',
+  columns = [],
+  rows = [],
+  summaryRow = null,
+  format = 'xlsx',
+  exportedAt = new Date(),
+}) => {
+  const vnTime = formatVietnamNow(exportedAt);
+
+  if (format === 'csv') {
+    const lines = [
+      sanitizeCsvValue('TRƯỜNG ĐẠI HỌC TÀI NGUYÊN VÀ MÔI TRƯỜNG TP.HCM'),
+      sanitizeCsvValue('HỆ THỐNG QUẢN LÝ KHO & BÁN HÀNG ĐA KÊNH - KARAT RETAIL'),
+      sanitizeCsvValue(title),
+      `${sanitizeCsvValue('Ngày xuất:')},${sanitizeCsvValue(vnTime.dateTimeStr)}`,
+      ...(subtitle ? [`${sanitizeCsvValue('Phạm vi:')},${sanitizeCsvValue(subtitle)}`] : []),
+      `${sanitizeCsvValue('Tổng số dòng:')},${rows.length}`,
+      '',
+      columns.map((c) => sanitizeCsvValue(c.header)).join(','),
+      ...rows.map((row) => columns.map((c) => sanitizeCsvValue(row[c.key])).join(',')),
+    ];
+    if (summaryRow) {
+      lines.push(columns.map((c) => sanitizeCsvValue(summaryRow[c.key] ?? '')).join(','));
+    }
+    return Buffer.from('\uFEFF' + lines.join('\r\n'), 'utf8');
+  }
+
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'Karat Retail - HCMUNRE';
+  workbook.created = exportedAt;
+
+  const sheet = workbook.addWorksheet('Báo cáo', {
+    pageSetup: {
+      paperSize: 9, // A4
+      orientation: columns.length > 5 ? 'landscape' : 'portrait',
+      fitToPage: true,
+      fitToWidth: 1,
+      fitToHeight: 0,
+    },
+    views: [{ state: 'frozen', ySplit: 6 }],
+  });
+
+  const totalCols = Math.max(columns.length, 4);
+  sheet.columns = columns.map((col, idx) => ({
+    key: col.key,
+    width: Math.max(col.width || 16, idx === 0 || idx === columns.length - 1 ? 13 : 12),
+  }));
+
+  // Rows 1-4: Header block with School Logo (left) and Karat Retail Logo (right) - flat solid colors only
+  sheet.getRow(1).height = 22;
+  sheet.getRow(2).height = 20;
+  sheet.getRow(3).height = 26;
+  sheet.getRow(4).height = 20;
+  sheet.getRow(5).height = 10;
+
+  const textStartCol = totalCols >= 4 ? 2 : 1;
+  const textEndCol = totalCols >= 4 ? totalCols - 1 : totalCols;
+
+  for (let r = 1; r <= 4; r += 1) {
+    if (textEndCol > textStartCol) {
+      sheet.mergeCells(r, textStartCol, r, textEndCol);
+    }
+    for (let c = 1; c <= totalCols; c += 1) {
+      const cell = sheet.getCell(r, c);
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+      if (r === 4) {
+        cell.border = { bottom: { style: 'medium', color: { argb: 'FFB8860B' } } };
+      }
+    }
+  }
+
+  const schoolCell = sheet.getCell(1, textStartCol);
+  schoolCell.value = 'TRƯỜNG ĐẠI HỌC TÀI NGUYÊN VÀ MÔI TRƯỜNG TP.HCM';
+  schoolCell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF1E293B' } };
+  schoolCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+  const appCell = sheet.getCell(2, textStartCol);
+  appCell.value = 'HỆ THỐNG QUẢN LÝ KHO & BÁN HÀNG ĐA KÊNH — KARAT RETAIL';
+  appCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF926A09' } };
+  appCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+  const titleCell = sheet.getCell(3, textStartCol);
+  titleCell.value = title;
+  titleCell.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FF0F172A' } };
+  titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+  const metaCell = sheet.getCell(4, textStartCol);
+  metaCell.value = [
+    `Ngày xuất: ${vnTime.dateTimeStr}`,
+    subtitle || null,
+    `Tổng số dòng: ${rows.length}`,
+  ].filter(Boolean).join('   |   ');
+  metaCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF475569' } };
+  metaCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+  // Embed School Logo (left) & App Logo (right)
+  if (fs.existsSync(SCHOOL_LOGO_PATH)) {
+    const schoolLogoId = workbook.addImage({
+      filename: SCHOOL_LOGO_PATH,
+      extension: 'png',
+    });
+    sheet.addImage(schoolLogoId, {
+      tl: { col: 0.15, row: 0.25 },
+      ext: { width: 68, height: 68 },
+      editAs: 'oneCell',
+    });
+  }
+
+  if (fs.existsSync(APP_LOGO_PATH)) {
+    const appLogoId = workbook.addImage({
+      filename: APP_LOGO_PATH,
+      extension: 'jpeg',
+    });
+    sheet.addImage(appLogoId, {
+      tl: { col: Math.max(totalCols - 0.92, 0.2), row: 0.25 },
+      ext: { width: 68, height: 68 },
+      editAs: 'oneCell',
+    });
+  }
+
+  // Row 6: Table Header (flat solid slate #1E293B, no gradient)
+  const tableHeaderRow = sheet.getRow(6);
+  tableHeaderRow.height = 26;
+  columns.forEach((col, index) => {
+    const cell = tableHeaderRow.getCell(index + 1);
+    cell.value = col.header;
+    cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+    cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+    cell.border = {
+      top: { style: 'thin', color: { argb: 'FF1E293B' } },
+      bottom: { style: 'thin', color: { argb: 'FF1E293B' } },
+      left: { style: 'thin', color: { argb: 'FF334155' } },
+      right: { style: 'thin', color: { argb: 'FF334155' } },
+    };
+  });
+
+  // Data Rows (Row 7+)
+  rows.forEach((row, rowIdx) => {
+    const excelRow = sheet.getRow(7 + rowIdx);
+    excelRow.height = 21;
+    const isEven = rowIdx % 2 === 1;
+    columns.forEach((col, colIdx) => {
+      const cell = excelRow.getCell(colIdx + 1);
+      const rawVal = row[col.key];
+      cell.value = typeof rawVal === 'string' && /^[=+\-@\t\r]/.test(rawVal) ? `'${rawVal}` : (rawVal ?? '');
+      cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF0F172A' } };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: isEven ? 'FFF8FAFC' : 'FFFFFFFF' },
+      };
+      cell.alignment = {
+        vertical: 'middle',
+        horizontal: col.align || 'left',
+        wrapText: Boolean(col.wrap),
+      };
+      if (col.numFmt && typeof rawVal === 'number') {
+        cell.numFmt = col.numFmt;
+      }
+      cell.border = {
+        top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        right: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+      };
+    });
+  });
+
+  let nextRowIndex = 7 + rows.length;
+
+  // Optional Summary Row (flat warm cream #FDF8E6, no gradient)
+  if (summaryRow && rows.length > 0) {
+    const sumRow = sheet.getRow(nextRowIndex);
+    sumRow.height = 24;
+    columns.forEach((col, colIdx) => {
+      const cell = sumRow.getCell(colIdx + 1);
+      const val = summaryRow[col.key];
+      cell.value = val ?? '';
+      cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FF0F172A' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFDF8E6' } };
+      cell.alignment = { vertical: 'middle', horizontal: col.align || 'left' };
+      if (col.numFmt && typeof val === 'number') {
+        cell.numFmt = col.numFmt;
+      }
+      cell.border = {
+        top: { style: 'medium', color: { argb: 'FFB8860B' } },
+        bottom: { style: 'medium', color: { argb: 'FFB8860B' } },
+        left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        right: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+      };
+    });
+    nextRowIndex += 1;
+  }
+
+  // Footer date & signature line
+  const footerStart = nextRowIndex + 1;
+  const sigStartCol = Math.max(totalCols - 2, 1);
+  if (totalCols > sigStartCol) {
+    sheet.mergeCells(footerStart, sigStartCol, footerStart, totalCols);
+    sheet.mergeCells(footerStart + 1, sigStartCol, footerStart + 1, totalCols);
+  }
+  const dateFooterCell = sheet.getCell(footerStart, sigStartCol);
+  dateFooterCell.value = `TP. Hồ Chí Minh, ngày ${vnTime.day} tháng ${vnTime.month} năm ${vnTime.year}`;
+  dateFooterCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF334155' } };
+  dateFooterCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+  const sigTitleCell = sheet.getCell(footerStart + 1, sigStartCol);
+  sigTitleCell.value = 'Người lập báo cáo';
+  sigTitleCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+  sigTitleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+  // Enable AutoFilter on the table header
+  sheet.autoFilter = {
+    from: { row: 6, column: 1 },
+    to: { row: 6, column: columns.length },
+  };
+
+  return workbook.xlsx.writeBuffer();
 };
 
 export const rowsToSheet = (rows, format) => {

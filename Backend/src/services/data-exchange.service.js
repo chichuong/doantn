@@ -1,7 +1,7 @@
 import { AppError } from '../utils/app-error.js';
 import { assertDate, assertUuid } from '../utils/validation.js';
 import { importCategories, findCategoryNames, exportCategories, exportSales } from '../models/data-exchange-extra.model.js';
-import { assertHeaders, buildTemplateWorkbook, parseSpreadsheet, rowsToSheet } from '../utils/spreadsheet.js';
+import { assertHeaders, buildStyledExport, buildTemplateWorkbook, parseSpreadsheet } from '../utils/spreadsheet.js';
 import {
   createJob,
   exportInventory,
@@ -133,29 +133,229 @@ export const importFile = async ({ file, dataType, warehouseId, userId }) => {
   }
 };
 
+const ORDER_STATUS_VI = {
+  pending: 'Chờ xác nhận',
+  confirmed: 'Đã xác nhận',
+  ready_to_pack: 'Chờ đóng gói',
+  packed: 'Đã đóng gói',
+  handover: 'Bàn giao vận chuyển',
+  shipping: 'Đang giao hàng',
+  delivered: 'Đã giao',
+  cancelled: 'Đã hủy',
+  returned: 'Hoàn trả',
+};
+
+const PAYMENT_STATUS_VI = {
+  unpaid: 'Chưa thanh toán',
+  paid: 'Đã thanh toán',
+  refunded: 'Đã hoàn tiền',
+  partial: 'Thanh toán một phần',
+};
+
+const CHANNEL_VI = {
+  pos: 'Tại quầy',
+  web: 'Website',
+  mobile: 'Ứng dụng di động',
+};
+
+const formatDateVn = (val) => {
+  if (!val) return '';
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return String(val);
+  return new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(d);
+};
+
+const formatDayOnlyVn = (val) => {
+  if (!val) return '';
+  const str = String(val).slice(0, 10);
+  const m = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : str;
+};
+
 export const exportFile = async ({ dataType, format, query, userId }) => {
   if (!['categories', 'products', 'inventory', 'orders', 'sales'].includes(dataType)) throw new AppError(400, 'dataType không hợp lệ');
   if (!['xlsx', 'csv'].includes(format)) throw new AppError(400, 'format phải là xlsx hoặc csv');
-  let rows;
+  let rawRows = [];
   if (query.categoryId) assertUuid(query.categoryId, 'categoryId');
   if (query.isActive !== undefined && !['true', 'false'].includes(query.isActive)) throw new AppError(400, 'isActive không hợp lệ');
-  if (dataType === 'categories') rows = await exportCategories();
-  if (dataType === 'products') rows = await exportProducts({ categoryId: query.categoryId, isActive: query.isActive === undefined ? undefined : query.isActive === 'true' });
+  if (dataType === 'categories') rawRows = await exportCategories();
+  if (dataType === 'products') rawRows = await exportProducts({ categoryId: query.categoryId, isActive: query.isActive === undefined ? undefined : query.isActive === 'true' });
   if (dataType === 'inventory') {
     if (!isUuid(query.warehouseId)) throw new AppError(400, 'warehouseId là bắt buộc và phải là UUID');
-    rows = await exportInventory(query.warehouseId);
+    rawRows = await exportInventory(query.warehouseId);
   }
   if (['orders', 'sales'].includes(dataType)) {
     assertDate(query.from, 'from'); assertDate(query.to, 'to');
     if (query.from > query.to) throw new AppError(400, 'from không được lớn hơn to');
     if (query.status && !['pending','confirmed','ready_to_pack','packed','handover','shipping','delivered','cancelled','returned'].includes(query.status)) throw new AppError(400, 'status không hợp lệ');
-    rows = dataType === 'sales' ? await exportSales({ from: query.from, to: query.to })
+    rawRows = dataType === 'sales' ? await exportSales({ from: query.from, to: query.to })
       : await exportOrders({ from: query.from, to: query.to, status: query.status });
   }
-  const buffer = await rowsToSheet(rows, format);
-  await createJob({ operation: 'export', dataType, fileName: `${dataType}.${format}`, fileFormat: format,
-    userId, status: 'completed', totalRows: rows.length, successRows: rows.length });
-  return { buffer, filename: `${dataType}-${new Date().toISOString().slice(0, 10)}.${format}`, count: rows.length };
+
+  let config;
+  if (dataType === 'categories') {
+    config = {
+      title: 'BÁO CÁO DANH MỤC HÀNG HÓA',
+      fileSlug: 'bao-cao-danh-muc',
+      columns: [
+        { key: 'stt', header: 'STT', width: 13, align: 'center' },
+        { key: 'name', header: 'Tên danh mục', width: 32 },
+        { key: 'description', header: 'Mô tả', width: 46, wrap: true },
+        { key: 'is_active', header: 'Trạng thái', width: 18, align: 'center' },
+      ],
+      rows: rawRows.map((r, i) => ({
+        stt: i + 1,
+        name: r.name,
+        description: r.description || '—',
+        is_active: r.is_active ? 'Đang hoạt động' : 'Tạm ẩn',
+      })),
+    };
+  } else if (dataType === 'products') {
+    config = {
+      title: 'BÁO CÁO DANH SÁCH SẢN PHẨM',
+      fileSlug: 'bao-cao-san-pham',
+      columns: [
+        { key: 'stt', header: 'STT', width: 10, align: 'center' },
+        { key: 'sku', header: 'Mã sản phẩm', width: 18, align: 'center' },
+        { key: 'name', header: 'Tên sản phẩm', width: 36, wrap: true },
+        { key: 'category', header: 'Danh mục', width: 22 },
+        { key: 'cost_price', header: 'Giá vốn (VNĐ)', width: 16, align: 'right', numFmt: '#,##0' },
+        { key: 'sale_price', header: 'Giá bán (VNĐ)', width: 16, align: 'right', numFmt: '#,##0' },
+        { key: 'is_active', header: 'Trạng thái', width: 16, align: 'center' },
+      ],
+      rows: rawRows.map((r, i) => ({
+        stt: i + 1,
+        sku: r.sku,
+        name: r.name,
+        category: r.category || 'Chưa phân loại',
+        cost_price: Number(r.cost_price || 0),
+        sale_price: Number(r.sale_price || 0),
+        is_active: r.is_active ? 'Đang bán' : 'Ngừng bán',
+      })),
+    };
+  } else if (dataType === 'inventory') {
+    const whLabel = rawRows[0] ? `${rawRows[0].warehouse_name} (${rawRows[0].warehouse_code})` : '';
+    const sumQty = rawRows.reduce((s, r) => s + Number(r.quantity || 0), 0);
+    const sumReserved = rawRows.reduce((s, r) => s + Number(r.reserved_quantity || 0), 0);
+    const sumAvail = rawRows.reduce((s, r) => s + Number(r.available_quantity || 0), 0);
+    config = {
+      title: 'BÁO CÁO TỒN KHO HÀNG HÓA',
+      subtitle: whLabel ? `Kho: ${whLabel}` : '',
+      fileSlug: 'bao-cao-ton-kho',
+      columns: [
+        { key: 'stt', header: 'STT', width: 10, align: 'center' },
+        { key: 'sku', header: 'Mã sản phẩm', width: 18, align: 'center' },
+        { key: 'product_name', header: 'Tên sản phẩm', width: 38, wrap: true },
+        { key: 'quantity', header: 'Tồn thực tế', width: 15, align: 'right', numFmt: '#,##0' },
+        { key: 'reserved_quantity', header: 'Đang giữ chỗ', width: 15, align: 'right', numFmt: '#,##0' },
+        { key: 'available_quantity', header: 'Có thể bán', width: 15, align: 'right', numFmt: '#,##0' },
+      ],
+      rows: rawRows.map((r, i) => ({
+        stt: i + 1,
+        sku: r.sku,
+        product_name: r.product_name,
+        quantity: Number(r.quantity || 0),
+        reserved_quantity: Number(r.reserved_quantity || 0),
+        available_quantity: Number(r.available_quantity || 0),
+      })),
+      summaryRow: {
+        product_name: 'TỔNG CỘNG',
+        quantity: sumQty,
+        reserved_quantity: sumReserved,
+        available_quantity: sumAvail,
+      },
+    };
+  } else if (dataType === 'orders') {
+    const sumAmount = rawRows.reduce((s, r) => s + Number(r.total_amount || 0), 0);
+    config = {
+      title: 'BÁO CÁO DANH SÁCH ĐƠN HÀNG',
+      subtitle: `Từ ngày ${formatDayOnlyVn(query.from)} đến ngày ${formatDayOnlyVn(query.to)}`,
+      fileSlug: 'bao-cao-don-hang',
+      columns: [
+        { key: 'stt', header: 'STT', width: 10, align: 'center' },
+        { key: 'order_number', header: 'Mã đơn hàng', width: 22, align: 'center' },
+        { key: 'created_at', header: 'Ngày đặt', width: 18, align: 'center' },
+        { key: 'customer_name', header: 'Khách hàng', width: 24 },
+        { key: 'customer_phone', header: 'Số điện thoại', width: 16, align: 'center' },
+        { key: 'channel', header: 'Kênh bán', width: 16, align: 'center' },
+        { key: 'status', header: 'Trạng thái', width: 18, align: 'center' },
+        { key: 'payment_status', header: 'Thanh toán', width: 18, align: 'center' },
+        { key: 'total_amount', header: 'Tổng tiền (VNĐ)', width: 18, align: 'right', numFmt: '#,##0' },
+      ],
+      rows: rawRows.map((r, i) => ({
+        stt: i + 1,
+        order_number: r.order_number,
+        created_at: formatDateVn(r.created_at),
+        customer_name: r.customer_name || 'Khách lẻ',
+        customer_phone: r.customer_phone || '—',
+        channel: CHANNEL_VI[r.channel] || r.channel,
+        status: ORDER_STATUS_VI[r.status] || r.status,
+        payment_status: PAYMENT_STATUS_VI[r.payment_status] || r.payment_status,
+        total_amount: Number(r.total_amount || 0),
+      })),
+      summaryRow: {
+        payment_status: 'TỔNG CỘNG',
+        total_amount: sumAmount,
+      },
+    };
+  } else {
+    const sumOrders = rawRows.reduce((s, r) => s + Number(r.orders || 0), 0);
+    const sumCompleted = rawRows.reduce((s, r) => s + Number(r.completed_orders || 0), 0);
+    const sumRevenue = rawRows.reduce((s, r) => s + Number(r.revenue || 0), 0);
+    const sumReturned = rawRows.reduce((s, r) => s + Number(r.returned_amount || 0), 0);
+    config = {
+      title: 'BÁO CÁO DOANH THU BÁN HÀNG',
+      subtitle: `Từ ngày ${formatDayOnlyVn(query.from)} đến ngày ${formatDayOnlyVn(query.to)}`,
+      fileSlug: 'bao-cao-doanh-thu',
+      columns: [
+        { key: 'stt', header: 'STT', width: 10, align: 'center' },
+        { key: 'date', header: 'Ngày', width: 16, align: 'center' },
+        { key: 'channel', header: 'Kênh bán', width: 18, align: 'center' },
+        { key: 'orders', header: 'Số đơn hàng', width: 15, align: 'right', numFmt: '#,##0' },
+        { key: 'completed_orders', header: 'Đơn thành công', width: 16, align: 'right', numFmt: '#,##0' },
+        { key: 'revenue', header: 'Doanh thu (VNĐ)', width: 20, align: 'right', numFmt: '#,##0' },
+        { key: 'returned_amount', header: 'Hoàn trả (VNĐ)', width: 18, align: 'right', numFmt: '#,##0' },
+      ],
+      rows: rawRows.map((r, i) => ({
+        stt: i + 1,
+        date: formatDayOnlyVn(r.date),
+        channel: CHANNEL_VI[r.channel] || r.channel,
+        orders: Number(r.orders || 0),
+        completed_orders: Number(r.completed_orders || 0),
+        revenue: Number(r.revenue || 0),
+        returned_amount: Number(r.returned_amount || 0),
+      })),
+      summaryRow: {
+        channel: 'TỔNG CỘNG',
+        orders: sumOrders,
+        completed_orders: sumCompleted,
+        revenue: sumRevenue,
+        returned_amount: sumReturned,
+      },
+    };
+  }
+
+  const now = new Date();
+  const buffer = await buildStyledExport({ ...config, format, exportedAt: now });
+  const dateTag = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(now).replace(/\//g, '-');
+  const filename = `${config.fileSlug}_${dateTag}.${format}`;
+
+  await createJob({ operation: 'export', dataType, fileName: filename, fileFormat: format,
+    userId, status: 'completed', totalRows: rawRows.length, successRows: rawRows.length });
+  return { buffer, filename, count: rawRows.length };
 };
 
 const IMPORT_TEMPLATES = {
