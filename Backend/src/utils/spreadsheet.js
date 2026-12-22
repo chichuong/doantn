@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCHOOL_LOGO_PATH = path.resolve(__dirname, '../../assets/logo-hcmunre.png');
-const APP_LOGO_PATH = path.resolve(__dirname, '../../assets/logo-karat.jpg');
+const APP_LOGO_PATH = path.resolve(__dirname, '../../assets/logo-karat.png');
 
 const stripDiacritics = (value) =>
   String(value ?? '')
@@ -282,7 +282,7 @@ export const buildStyledExport = async ({
   if (fs.existsSync(APP_LOGO_PATH)) {
     const appLogoId = workbook.addImage({
       filename: APP_LOGO_PATH,
-      extension: 'jpeg',
+      extension: 'png',
     });
     sheet.addImage(appLogoId, {
       tl: { col: Math.max(totalCols - 0.92, 0.2), row: 0.25 },

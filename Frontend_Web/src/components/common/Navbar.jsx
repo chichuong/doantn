@@ -23,29 +23,13 @@ import {
   ArrowRight,
 } from 'lucide-react';
 
-export const WarehouseBrandMark = ({ className = 'w-8 h-9' }) => (
-  <svg viewBox="0 0 269 303" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
-    <path
-      d="M21.6363 95.2527C23.8074 74.921 40.9629 59.5 61.4102 59.5H207.169C227.583 59.5 244.722 74.8728 246.933 95.167L258.338 199.834C263.496 247.167 226.422 288.5 178.809 288.5H89.9978C42.4536 288.5 5.40167 247.281 10.4501 200.005L21.6363 95.2527Z"
-      fill="#F2CD61"
-    />
-    <path
-      d="M9.72083 210.755C14.194 168.537 49.8046 136.5 92.2588 136.5H177.027C219.579 136.5 255.238 168.68 259.591 211.009C264.624 259.949 226.224 302.5 177.027 302.5H92.2588C42.959 302.5 4.52636 259.78 9.72083 210.755Z"
-      fill="#FFFFFF"
-    />
-    <path
-      d="M190.5 75.5L190.5 64.5C190.5 33.0198 164.98 7.50001 133.5 7.50001C102.02 7.50001 76.5 33.0198 76.5 64.5L76.5 75.5"
-      strokeWidth="15"
-      strokeLinecap="round"
-      stroke="#FFFFFF"
-    />
-    <path d="M198.381 80.5137L183.5 80.5137" strokeWidth="10" strokeLinecap="round" stroke="#FFFFFF" />
-    <path d="M84.3807 80.5137L69.5001 80.5137" strokeWidth="10" strokeLinecap="round" stroke="#FFFFFF" />
-    <path
-      d="M107.542 219.67V287.5H176.392C195.319 287.5 211.525 280.927 225.012 267.78C238.612 254.52 245.412 238.483 245.412 219.67C245.412 200.857 238.612 184.82 225.012 171.56C211.412 158.187 195.205 151.5 176.392 151.5C157.579 151.5 141.372 158.187 127.772 171.56C114.285 184.82 107.542 200.857 107.542 219.67ZM136.272 260.47V219.67C136.272 208.45 140.125 198.817 147.832 190.77C155.652 182.61 165.172 178.53 176.392 178.53C187.612 178.53 197.075 182.61 204.782 190.77C212.602 198.817 216.512 208.45 216.512 219.67C216.512 230.89 212.602 240.523 204.782 248.57C197.075 256.503 187.612 260.47 176.392 260.47H136.272Z"
-      fill="#092C4C"
-    />
-  </svg>
+export const WarehouseBrandMark = ({ className = 'w-9 h-9' }) => (
+  <img
+    src="/karat-logo.png"
+    alt="Karat Retail"
+    className={`object-contain select-none ${className}`}
+    draggable={false}
+  />
 );
 
 export const useNavItems = () => {
@@ -222,8 +206,8 @@ export const Navbar = ({
             )}
 
             <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-              <div className="w-9 h-9 rounded-xl bg-white/[0.07] border border-white/12 flex items-center justify-center shadow-inner group-hover:border-[#f7d268]/50 transition">
-                <WarehouseBrandMark className="w-6 h-7" />
+              <div className="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center shrink-0 transition group-hover:scale-[1.03]">
+                <WarehouseBrandMark className="w-9 h-9" />
               </div>
               <div className="leading-tight">
                 <div className="flex items-center gap-1.5">
