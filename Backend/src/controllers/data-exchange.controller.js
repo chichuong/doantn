@@ -14,4 +14,17 @@ export const exportFile = async (request, response) => {
   response.send(result.buffer);
 };
 
+export const downloadTemplate = async (request, response) => {
+  const result = await dataExchangeService.getImportTemplate({
+    dataType: request.params.dataType,
+    format: request.query.format || 'xlsx',
+  });
+  const contentType = result.filename.endsWith('.csv')
+    ? 'text/csv; charset=utf-8'
+    : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  response.setHeader('Content-Type', contentType);
+  response.setHeader('Content-Disposition', `attachment; filename="${result.filename}"`);
+  response.send(result.buffer);
+};
+
 export const listJobs = async (request, response) => response.json(await dataExchangeService.jobs(request.query, request.user.id));

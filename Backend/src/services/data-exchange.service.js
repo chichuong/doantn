@@ -1,7 +1,7 @@
 import { AppError } from '../utils/app-error.js';
 import { assertDate, assertUuid } from '../utils/validation.js';
 import { importCategories, findCategoryNames, exportCategories, exportSales } from '../models/data-exchange-extra.model.js';
-import { assertHeaders, parseSpreadsheet, rowsToSheet } from '../utils/spreadsheet.js';
+import { assertHeaders, buildTemplateWorkbook, parseSpreadsheet, rowsToSheet } from '../utils/spreadsheet.js';
 import {
   createJob,
   exportInventory,
@@ -146,6 +146,109 @@ export const exportFile = async ({ dataType, format, query, userId }) => {
   await createJob({ operation: 'export', dataType, fileName: `${dataType}.${format}`, fileFormat: format,
     userId, status: 'completed', totalRows: rows.length, successRows: rows.length });
   return { buffer, filename: `${dataType}-${new Date().toISOString().slice(0, 10)}.${format}`, count: rows.length };
+};
+
+const IMPORT_TEMPLATES = {
+  categories: {
+    filenamePrefix: 'mau_nhap_danh_muc',
+    columns: [
+      { key: 'name', width: 28, required: true },
+      { key: 'description', width: 42, required: false },
+      { key: 'is_active', width: 14, required: false },
+    ],
+    sampleRows: [
+      { name: 'Chăm sóc cá nhân', description: 'Bàn chải, sữa tắm, dầu gội hằng ngày', is_active: 'true' },
+      { name: 'Đồ uống đóng chai', description: 'Nước suối, trà xanh, nước trái cây', is_active: 'true' },
+      { name: 'Văn phòng phẩm', description: 'Bút viết, sổ tay, kẹp giấy', is_active: 'true' },
+    ],
+    guideRows: [
+      { column: 'name', label: 'Tên danh mục', required: 'Bắt buộc', rule: '1–120 ký tự, không trùng trong file và không trùng danh mục đã có', example: 'Chăm sóc cá nhân' },
+      { column: 'description', label: 'Mô tả', required: 'Không bắt buộc', rule: 'Tối đa 255 ký tự, có thể để trống', example: 'Các sản phẩm chăm sóc hằng ngày' },
+      { column: 'is_active', label: 'Trạng thái hoạt động', required: 'Không bắt buộc', rule: 'true / false hoặc 1 / 0 (mặc định true nếu bỏ trống)', example: 'true' },
+    ],
+  },
+  products: {
+    filenamePrefix: 'mau_nhap_san_pham',
+    columns: [
+      { key: 'sku', width: 18, required: true },
+      { key: 'barcode', width: 18, required: false },
+      { key: 'name', width: 32, required: true },
+      { key: 'category', width: 24, required: true },
+      { key: 'cost_price', width: 15, required: true },
+      { key: 'sale_price', width: 15, required: true },
+      { key: 'reorder_level', width: 16, required: true },
+      { key: 'description', width: 38, required: false },
+      { key: 'is_active', width: 14, required: false },
+    ],
+    sampleRows: [
+      {
+        sku: 'SP-MAU-001',
+        barcode: '8934567890011',
+        name: 'Bàn chải đánh răng lông mềm',
+        category: 'Chăm sóc cá nhân',
+        cost_price: 15000,
+        sale_price: 29000,
+        reorder_level: 10,
+        description: 'Bàn chải lông tơ mềm mại dùng hằng ngày',
+        is_active: 'true',
+      },
+      {
+        sku: 'SP-MAU-002',
+        barcode: '8934567890028',
+        name: 'Nước suối tinh khiết 500ml',
+        category: 'Đồ uống đóng chai',
+        cost_price: 3500,
+        sale_price: 6000,
+        reorder_level: 24,
+        description: 'Thùng 24 chai nước tinh khiết đóng chai',
+        is_active: 'true',
+      },
+    ],
+    guideRows: [
+      { column: 'sku', label: 'Mã sản phẩm (SKU)', required: 'Bắt buộc', rule: '2–60 ký tự gồm chữ, số, _ hoặc - (không dấu, không khoảng trắng, không trùng)', example: 'SP-MAU-001' },
+      { column: 'barcode', label: 'Mã vạch', required: 'Không bắt buộc', rule: 'Mã vạch sản phẩm (có thể bỏ trống)', example: '8934567890011' },
+      { column: 'name', label: 'Tên sản phẩm', required: 'Bắt buộc', rule: '1–180 ký tự', example: 'Bàn chải đánh răng lông mềm' },
+      { column: 'category', label: 'Tên danh mục', required: 'Bắt buộc', rule: 'Phải khớp chính xác tên danh mục đã tồn tại trong hệ thống (nhập Danh mục trước)', example: 'Chăm sóc cá nhân' },
+      { column: 'cost_price', label: 'Giá vốn (VNĐ)', required: 'Bắt buộc', rule: 'Số không âm, không chứa dấu phẩy hay ký hiệu đ (vd: 15000)', example: '15000' },
+      { column: 'sale_price', label: 'Giá bán lẻ (VNĐ)', required: 'Bắt buộc', rule: 'Số không âm, không chứa dấu phẩy hay ký hiệu đ (vd: 29000)', example: '29000' },
+      { column: 'reorder_level', label: 'Ngưỡng cảnh báo tồn', required: 'Bắt buộc', rule: 'Số nguyên >= 0 (cảnh báo khi tồn kho thấp hơn mức này)', example: '10' },
+      { column: 'description', label: 'Mô tả sản phẩm', required: 'Không bắt buộc', rule: 'Mô tả chi tiết sản phẩm (có thể bỏ trống)', example: 'Bàn chải lông tơ mềm mại' },
+      { column: 'is_active', label: 'Đang kinh doanh', required: 'Không bắt buộc', rule: 'true / false hoặc 1 / 0 (mặc định true nếu bỏ trống)', example: 'true' },
+    ],
+  },
+  inventory: {
+    filenamePrefix: 'mau_nhap_ton_kho',
+    columns: [
+      { key: 'sku', width: 22, required: true },
+      { key: 'quantity', width: 18, required: true },
+    ],
+    sampleRows: [
+      { sku: 'SP-MAU-001', quantity: 50 },
+      { sku: 'SP-MAU-002', quantity: 120 },
+    ],
+    guideRows: [
+      { column: 'sku', label: 'Mã sản phẩm (SKU)', required: 'Bắt buộc', rule: 'Phải khớp chính xác mã SKU của sản phẩm đang hoạt động trong hệ thống', example: 'SP-MAU-001' },
+      { column: 'quantity', label: 'Số lượng nhập thêm', required: 'Bắt buộc', rule: 'Số nguyên >= 0. Số lượng này sẽ được cộng dồn vào tồn kho hiện tại của kho đã chọn', example: '50' },
+    ],
+  },
+};
+
+export const getImportTemplate = async ({ dataType, format = 'xlsx' }) => {
+  if (!['categories', 'products', 'inventory'].includes(dataType)) {
+    throw new AppError(400, 'dataType phải là categories, products hoặc inventory');
+  }
+  const safeFormat = format === 'csv' ? 'csv' : 'xlsx';
+  const def = IMPORT_TEMPLATES[dataType];
+  const buffer = await buildTemplateWorkbook({
+    columns: def.columns,
+    sampleRows: def.sampleRows,
+    guideRows: def.guideRows,
+    format: safeFormat,
+  });
+  return {
+    buffer,
+    filename: `${def.filenamePrefix}.${safeFormat}`,
+  };
 };
 
 export const jobs = async (query, userId) => {

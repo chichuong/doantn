@@ -18,7 +18,7 @@ import {
   Loader2,
   Info,
 } from 'lucide-react';
-import { importFile, exportFile, listJobs } from '../api/dataExchangeApi';
+import { importFile, exportFile, downloadImportTemplate, listJobs } from '../api/dataExchangeApi';
 import { inventoryApi } from '../api/inventoryApi';
 import { useAuth } from '../context/AuthContext';
 
@@ -50,35 +50,76 @@ const COLUMN_LABELS = {
 
 const DATA_TYPES = [
   {
-    value: 'products',
-    label: 'Sản phẩm',
-    icon: Package,
-    canImport: true,
-    canExport: true,
-    requiredColumns: ['sku', 'name', 'category', 'cost_price', 'sale_price', 'reorder_level'],
-    optionalColumns: ['barcode', 'description', 'is_active'],
-    templateCsv: 'sku,name,description,category,cost_price,sale_price,reorder_level,is_active\nSP-001,Sản phẩm mẫu,Mô tả chi tiết,Văn phòng phẩm,10000,20000,10,true',
-  },
-  {
     value: 'categories',
     label: 'Danh mục',
+    stepOrder: 1,
+    shortDesc: 'Tạo nhóm phân loại hàng hóa trước khi nhập sản phẩm',
     icon: Tag,
     canImport: true,
     canExport: true,
     requiredColumns: ['name'],
     optionalColumns: ['description', 'is_active'],
-    templateCsv: 'name,description,is_active\nVăn phòng phẩm,Dụng cụ văn phòng,true',
+    templateFilename: 'mau_nhap_danh_muc',
+    templateCsv: 'name,description,is_active\nChăm sóc cá nhân,"Bàn chải, sữa tắm, dầu gội hằng ngày",true\nĐồ uống đóng chai,"Nước suối, trà xanh, nước trái cây",true',
+    columnGuides: [
+      { key: 'name', label: 'Tên danh mục', required: true, rule: '1–120 ký tự, không trùng với danh mục đã có', example: 'Chăm sóc cá nhân' },
+      { key: 'description', label: 'Mô tả', required: false, rule: 'Tối đa 255 ký tự, có thể bỏ trống', example: 'Sản phẩm chăm sóc hằng ngày' },
+      { key: 'is_active', label: 'Trạng thái hoạt động', required: false, rule: 'true / false hoặc 1 / 0 (mặc định true)', example: 'true' },
+    ],
+    previewRows: [
+      { name: 'Chăm sóc cá nhân', description: 'Bàn chải, sữa tắm, dầu gội', is_active: 'true' },
+      { name: 'Đồ uống đóng chai', description: 'Nước suối, trà xanh', is_active: 'true' },
+    ],
+  },
+  {
+    value: 'products',
+    label: 'Sản phẩm',
+    stepOrder: 2,
+    shortDesc: 'Nhập danh sách mã SKU, giá vốn, giá bán và danh mục',
+    icon: Package,
+    canImport: true,
+    canExport: true,
+    requiredColumns: ['sku', 'name', 'category', 'cost_price', 'sale_price', 'reorder_level'],
+    optionalColumns: ['barcode', 'description', 'is_active'],
+    templateFilename: 'mau_nhap_san_pham',
+    templateCsv: 'sku,barcode,name,category,cost_price,sale_price,reorder_level,description,is_active\nSP-MAU-001,8934567890011,Bàn chải đánh răng lông mềm,Chăm sóc cá nhân,15000,29000,10,Bàn chải lông tơ mềm mại,true\nSP-MAU-002,8934567890028,Nước suối tinh khiết 500ml,Đồ uống đóng chai,3500,6000,24,Thùng 24 chai nước tinh khiết,true',
+    columnGuides: [
+      { key: 'sku', label: 'Mã sản phẩm (SKU)', required: true, rule: '2–60 ký tự chữ, số, _ hoặc - (không dấu, không khoảng trắng, không trùng)', example: 'SP-MAU-001' },
+      { key: 'barcode', label: 'Mã vạch', required: false, rule: 'Mã vạch sản phẩm (có thể bỏ trống)', example: '8934567890011' },
+      { key: 'name', label: 'Tên sản phẩm', required: true, rule: '1–180 ký tự', example: 'Bàn chải đánh răng lông mềm' },
+      { key: 'category', label: 'Tên danh mục', required: true, rule: 'Phải khớp chính xác tên danh mục đã tồn tại', example: 'Chăm sóc cá nhân' },
+      { key: 'cost_price', label: 'Giá vốn (VNĐ)', required: true, rule: 'Số không âm, không ghi dấu phẩy hay chữ đ', example: '15000' },
+      { key: 'sale_price', label: 'Giá bán lẻ (VNĐ)', required: true, rule: 'Số không âm, không ghi dấu phẩy hay chữ đ', example: '29000' },
+      { key: 'reorder_level', label: 'Ngưỡng cảnh báo tồn', required: true, rule: 'Số nguyên >= 0', example: '10' },
+      { key: 'description', label: 'Mô tả', required: false, rule: 'Mô tả sản phẩm (có thể bỏ trống)', example: 'Bàn chải lông tơ mềm mại' },
+      { key: 'is_active', label: 'Đang kinh doanh', required: false, rule: 'true / false hoặc 1 / 0 (mặc định true)', example: 'true' },
+    ],
+    previewRows: [
+      { sku: 'SP-MAU-001', barcode: '8934567890011', name: 'Bàn chải đánh răng lông mềm', category: 'Chăm sóc cá nhân', cost_price: '15000', sale_price: '29000', reorder_level: '10', is_active: 'true' },
+      { sku: 'SP-MAU-002', barcode: '8934567890028', name: 'Nước suối tinh khiết 500ml', category: 'Đồ uống đóng chai', cost_price: '3500', sale_price: '6000', reorder_level: '24', is_active: 'true' },
+    ],
   },
   {
     value: 'inventory',
     label: 'Tồn kho',
+    stepOrder: 3,
+    shortDesc: 'Cộng dồn số lượng tồn kho theo mã SKU vào kho đã chọn',
     icon: Warehouse,
     canImport: true,
     canExport: true,
     needsWarehouse: true,
     requiredColumns: ['sku', 'quantity'],
     optionalColumns: [],
-    templateCsv: 'sku,quantity\nSP-001,50',
+    templateFilename: 'mau_nhap_ton_kho',
+    templateCsv: 'sku,quantity\nSP-MAU-001,50\nSP-MAU-002,120',
+    columnGuides: [
+      { key: 'sku', label: 'Mã sản phẩm (SKU)', required: true, rule: 'Phải khớp chính xác mã SKU sản phẩm đang kinh doanh', example: 'SP-MAU-001' },
+      { key: 'quantity', label: 'Số lượng nhập thêm', required: true, rule: 'Số nguyên >= 0 (cộng dồn vào tồn hiện tại của kho đã chọn)', example: '50' },
+    ],
+    previewRows: [
+      { sku: 'SP-MAU-001', quantity: '50' },
+      { sku: 'SP-MAU-002', quantity: '120' },
+    ],
   },
   {
     value: 'orders',
@@ -342,6 +383,31 @@ export const DataExchangePage = () => {
   const [warehouseLoadError, setWarehouseLoadError] = useState('');
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState(null);
+  const [downloadingTemplateKey, setDownloadingTemplateKey] = useState('');
+
+  const handleDownloadTemplate = async (typeValue, format = 'xlsx') => {
+    const dt = DATA_TYPES.find((d) => d.value === typeValue);
+    if (!dt) return;
+    const key = `${typeValue}-${format}`;
+    setDownloadingTemplateKey(key);
+    try {
+      const blob = await downloadImportTemplate(typeValue, format);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${dt.templateFilename || `mau_${typeValue}`}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      if (format === 'csv' && dt.templateCsv) {
+        downloadCsv(`${dt.templateFilename || `mau_${typeValue}`}.csv`, dt.templateCsv);
+      }
+    } finally {
+      setDownloadingTemplateKey('');
+    }
+  };
 
   // Export state
   const [exportType, setExportType] = useState('products');
@@ -518,15 +584,89 @@ export const DataExchangePage = () => {
       <div className="space-y-5">
       {/* TAB 1: NHẬP DỮ LIỆU */}
       {activeTab === 'import' && (
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 lg:gap-6">
-          {/* Cột trái: Chọn loại dữ liệu & Cấu trúc file */}
+        <div className="space-y-5">
+          {/* Bộ 3 file mẫu tải nhanh cho Danh mục, Sản phẩm, Tồn kho */}
+          <div className="rounded-xl border border-[#f0dfa6] bg-[#fffdf5] p-4 shadow-2xs space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#926a09] flex items-center gap-1.5">
+                  <FileSpreadsheet className="w-4 h-4 text-[#b8860b]" />
+                  <span>Tải file mẫu nhập dữ liệu (Có sẵn ví dụ & sheet hướng dẫn)</span>
+                </h2>
+                <p className="text-[11px] text-slate-600 mt-0.5">
+                  Nhập lần đầu nên làm theo thứ tự: <strong>1. Danh mục</strong> → <strong>2. Sản phẩm</strong> → <strong>3. Tồn kho</strong>. File Excel (.xlsx) có sẵn dòng mẫu và sheet hướng dẫn chi tiết từng cột.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {DATA_TYPES.filter((d) => d.canImport).map((dt) => {
+                const Icon = dt.icon;
+                const isCurrent = selectedType === dt.value;
+                const loadingXlsx = downloadingTemplateKey === `${dt.value}-xlsx`;
+                const loadingCsv = downloadingTemplateKey === `${dt.value}-csv`;
+                return (
+                  <div
+                    key={`tpl-${dt.value}`}
+                    className={`rounded-xl border p-3 bg-white flex flex-col justify-between gap-2.5 transition ${
+                      isCurrent ? 'border-[#d4af37] ring-1 ring-[#d4af37]/30' : 'border-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <span className="w-7 h-7 rounded-lg bg-[#fdf8e6] border border-[#f7e08f] text-[#b8860b] flex items-center justify-center shrink-0 mt-0.5">
+                        <Icon className="w-3.5 h-3.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                            Bước {dt.stepOrder}
+                          </span>
+                          <span className="text-xs font-bold text-slate-900">Mẫu {dt.label}</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">{dt.shortDesc}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        disabled={Boolean(downloadingTemplateKey)}
+                        onClick={() => handleDownloadTemplate(dt.value, 'xlsx')}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#b8860b] hover:bg-[#9a7009] text-white text-[11px] font-semibold transition disabled:opacity-50"
+                      >
+                        {loadingXlsx ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Download className="w-3.5 h-3.5" />
+                        )}
+                        <span>Tải Excel (.xlsx)</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={Boolean(downloadingTemplateKey)}
+                        onClick={() => handleDownloadTemplate(dt.value, 'csv')}
+                        className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-medium transition disabled:opacity-50"
+                      >
+                        {loadingCsv ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Download className="w-3 h-3 text-slate-500" />
+                        )}
+                        <span>.csv</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 lg:gap-6">
+          {/* Cột trái: Chọn loại dữ liệu & Hướng dẫn cột */}
           <div className="lg:col-span-2 space-y-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">
-              1. Chọn loại dữ liệu
+              1. Chọn loại dữ liệu muốn nhập
             </span>
-            <div className="rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2.5 text-[11px] leading-5 text-blue-900">
-              <strong>Nhập lần đầu?</strong> Thực hiện theo thứ tự: Danh mục → Sản phẩm → Tồn kho.
-            </div>
             <div className="space-y-1.5">
               {DATA_TYPES.filter((d) => d.canImport).map((dt) => (
                 <DataTypeCard
@@ -543,70 +683,58 @@ export const DataExchangePage = () => {
             </div>
 
             {currentDT && (
-              <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3 shadow-2xs">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                  <Info className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Thông tin cần có trong file</span>
+              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 shadow-2xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                    <Info className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <span>Hướng dẫn điền cột — {currentDT.label}</span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={Boolean(downloadingTemplateKey)}
+                    onClick={() => handleDownloadTemplate(currentDT.value, 'xlsx')}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#926a09] hover:underline"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>Tải mẫu</span>
+                  </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
-                  <div className="min-w-0 rounded-md bg-blue-50/40 border border-blue-100 p-2.5">
-                    <span className="text-[11px] text-slate-500 font-medium block mb-1">
-                      Bắt buộc
-                    </span>
-                    <div className="flex flex-wrap gap-1">
-                      {currentDT.requiredColumns?.map((col) => (
+                <div className="divide-y divide-slate-100 border border-slate-100 rounded-lg overflow-hidden">
+                  {currentDT.columnGuides?.map((col) => (
+                    <div key={col.key} className="p-2.5 bg-white hover:bg-slate-50/70 transition space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <code className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-white">
+                            {col.key}
+                          </code>
+                          <span className="text-xs font-semibold text-slate-800 truncate">{col.label}</span>
+                        </div>
                         <span
-                          key={col}
-                          className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200"
+                          className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
+                            col.required
+                              ? 'bg-blue-50 text-blue-700 border-blue-200'
+                              : 'bg-slate-50 text-slate-500 border-slate-200'
+                          }`}
                         >
-                          {COLUMN_LABELS[col] || col}
+                          {col.required ? 'Bắt buộc' : 'Tùy chọn'}
                         </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {currentDT.optionalColumns?.length > 0 && (
-                    <div className="min-w-0 rounded-md bg-slate-50 border border-slate-200 p-2.5">
-                      <span className="text-[11px] text-slate-500 font-medium block mb-1">
-                        Không bắt buộc
-                      </span>
-                      <div className="flex flex-wrap gap-1">
-                        {currentDT.optionalColumns.map((col) => (
-                          <span
-                            key={col}
-                            className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200"
-                          >
-                            {COLUMN_LABELS[col] || col}
-                          </span>
-                        ))}
                       </div>
+                      <p className="text-[11px] text-slate-500 leading-snug">{col.rule}</p>
+                      <p className="text-[11px] text-slate-600">
+                        Ví dụ: <span className="font-mono text-[#926a09] bg-[#fdf8e6] px-1 rounded">{col.example}</span>
+                      </p>
                     </div>
-                  )}
+                  ))}
                 </div>
-
-                {currentDT.templateCsv && (
-                  <div className="pt-2 border-t border-slate-100">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadCsv(`mau_${currentDT.value}.csv`, currentDT.templateCsv)
-                      }
-                      className="w-full flex items-center justify-center gap-1.5 text-xs text-slate-700 bg-slate-50 border border-slate-300 hover:bg-slate-100 px-3 py-1.5 rounded-lg transition font-medium"
-                    >
-                      <Download className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Tải file mẫu để điền dữ liệu (.csv)</span>
-                    </button>
-                  </div>
-                )}
               </div>
             )}
           </div>
 
-          {/* Cột phải: Upload & Thực hiện */}
+          {/* Cột phải: Upload & Xem trước ví dụ */}
           <div className="lg:col-span-3 space-y-4">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 block">
-              2. Chọn file và nhập dữ liệu
+              2. Chọn file và nhập dữ liệu ({currentDT?.label})
             </span>
 
             {currentDT?.needsWarehouse && (
@@ -690,6 +818,45 @@ export const DataExchangePage = () => {
             </button>
 
             <ImportResult result={importResult} />
+
+            {/* Xem trước ví dụ bảng mẫu */}
+            {currentDT?.previewRows?.length > 0 && (
+              <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
+                <div className="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-slate-700">
+                    Ví dụ minh họa dữ liệu chuẩn trong file ({currentDT.label})
+                  </span>
+                  <span className="text-[10px] text-slate-500">
+                    Giữ nguyên tên cột ở dòng 1
+                  </span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-[11px] text-left">
+                    <thead className="bg-slate-900 text-white font-mono">
+                      <tr>
+                        {Object.keys(currentDT.previewRows[0]).map((colKey) => (
+                          <th key={colKey} className="px-3 py-2 font-semibold whitespace-nowrap">
+                            {colKey}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                      {currentDT.previewRows.map((row, rIdx) => (
+                        <tr key={rIdx} className="hover:bg-slate-50/70">
+                          {Object.values(row).map((val, cIdx) => (
+                            <td key={cIdx} className="px-3 py-2 whitespace-nowrap">
+                              {val}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
           </div>
         </div>
       )}

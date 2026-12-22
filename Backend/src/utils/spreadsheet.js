@@ -56,3 +56,77 @@ export const rowsToSheet = (rows, format) => {
     [key, typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value]))));
   return format === 'csv' ? workbook.csv.writeBuffer() : workbook.xlsx.writeBuffer();
 };
+
+export const buildTemplateWorkbook = async ({ columns, sampleRows, guideRows, format = 'xlsx' }) => {
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'Karat Retail';
+  workbook.created = new Date();
+
+  const dataSheet = workbook.addWorksheet('Du_lieu_nhap');
+  dataSheet.columns = columns.map((col) => ({
+    header: col.key,
+    key: col.key,
+    width: col.width || 20,
+  }));
+
+  const headerRow = dataSheet.getRow(1);
+  headerRow.height = 24;
+  headerRow.eachCell((cell, colNumber) => {
+    const colDef = columns[colNumber - 1];
+    cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+    cell.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: colDef?.required ? 'FF1E293B' : 'FF475569' },
+    };
+    cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    cell.border = {
+      top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      right: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+    };
+  });
+
+  sampleRows.forEach((row) => {
+    const added = dataSheet.addRow(row);
+    added.eachCell((cell) => {
+      cell.alignment = { vertical: 'middle' };
+      cell.border = {
+        top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        right: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+      };
+    });
+  });
+
+  if (format === 'csv') {
+    const csvBuffer = await workbook.csv.writeBuffer();
+    return Buffer.concat([Buffer.from('\uFEFF', 'utf8'), Buffer.from(csvBuffer)]);
+  }
+
+  if (Array.isArray(guideRows) && guideRows.length > 0) {
+    const guideSheet = workbook.addWorksheet('Huong_dan_dien');
+    guideSheet.columns = [
+      { header: 'Tên cột (giữ nguyên dòng 1)', key: 'column', width: 24 },
+      { header: 'Ý nghĩa', key: 'label', width: 24 },
+      { header: 'Bắt buộc', key: 'required', width: 14 },
+      { header: 'Quy tắc nhập', key: 'rule', width: 42 },
+      { header: 'Ví dụ hợp lệ', key: 'example', width: 28 },
+    ];
+    const gHeader = guideSheet.getRow(1);
+    gHeader.height = 24;
+    gHeader.eachCell((cell) => {
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB8860B' } };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    });
+    guideRows.forEach((g) => {
+      const r = guideSheet.addRow(g);
+      r.alignment = { vertical: 'middle', wrapText: true };
+    });
+  }
+
+  return workbook.xlsx.writeBuffer();
+};

@@ -41,6 +41,20 @@ export const exportFile = async (dataType, params = {}) => {
 };
 
 /**
+ * Tải file mẫu nhập dữ liệu (.xlsx kèm sheet hướng dẫn hoặc .csv)
+ * @param {'categories'|'products'|'inventory'} dataType
+ * @param {'xlsx'|'csv'} format
+ */
+export const downloadImportTemplate = async (dataType, format = 'xlsx') => {
+  const response = await axiosClient.get(`/data-exchange/template/${dataType}`, {
+    params: { format },
+    responseType: 'blob',
+    timeout: 30000,
+  });
+  return response; // Blob
+};
+
+/**
  * Lấy danh sách jobs import/export
  * @param {object} params  { page, limit }
  */
