@@ -49,6 +49,23 @@ const COMPUTED_COLUMNS = {
   inventory_transactions: new Set(['reference_id']),
 };
 
+async function ensureSchemaUpgrades(dbPool) {
+  await dbPool.request().query(`
+    IF COL_LENGTH('dbo.products', 'image_urls') IS NULL
+    BEGIN
+      ALTER TABLE dbo.products ADD image_urls NVARCHAR(MAX) NULL;
+    END
+  `);
+  await dbPool.request().query(`
+    UPDATE dbo.products
+    SET image_urls = N'["' + REPLACE(REPLACE(image_url, N'\\', N'\\\\'), N'"', N'\\"') + N'"]'
+    WHERE image_url IS NOT NULL
+      AND LTRIM(RTRIM(image_url)) <> N''
+      AND (image_urls IS NULL OR LTRIM(RTRIM(image_urls)) = N'');
+  `);
+  console.log('[CloudDB] ✓ Schema upgrades verified (products.image_urls).');
+}
+
 async function initCloudDb() {
   const masterConfig = {
     user: env.dbUser,
@@ -81,6 +98,7 @@ async function initCloudDb() {
       const userCnt = await dbPool.request().query('SELECT COUNT(*) AS cnt FROM dbo.users');
       if (userCnt.recordset[0].cnt > 0) {
         console.log(`[CloudDB] Database ${env.dbName} already initialized with ${userCnt.recordset[0].cnt} users. Skipping seed.`);
+        await ensureSchemaUpgrades(dbPool);
         return;
       }
     }
@@ -134,6 +152,7 @@ async function initCloudDb() {
       IF OBJECT_ID('dbo.trg_orders_enforce_state_transition', 'TR') IS NOT NULL
         ENABLE TRIGGER dbo.trg_orders_enforce_state_transition ON dbo.orders;
     `);
+    await ensureSchemaUpgrades(dbPool);
     console.log('[CloudDB] Cloud SQL Server initialization complete!');
   } finally {
     await dbPool.close();

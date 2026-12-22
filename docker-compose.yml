@@ -59,8 +59,11 @@ services:
       SMTP_USER: "${SMTP_USER:-jjcr7fcsmyeixric@ethereal.email}"
       SMTP_PASS: "${SMTP_PASS:-sNhSe38rdSA2z1txEz}"
       SMTP_FROM: "Karat Retail <no-reply@karats.studio>"
+    volumes:
+      - uploads_data:/app/Backend/uploads
     ports:
       - "3000:3000"
 
 volumes:
   mssql_data:
+  uploads_data:
