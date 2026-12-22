@@ -137,6 +137,7 @@ CREATE TABLE dbo.products (
   created_at DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET(),
   updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET(),
   image_url NVARCHAR(MAX) NULL,
+  image_urls NVARCHAR(MAX) NULL,
   CONSTRAINT products_cost_price_check CHECK (cost_price >= 0),
   CONSTRAINT products_sale_price_check CHECK (sale_price >= 0),
   CONSTRAINT products_reorder_level_check CHECK (reorder_level >= 0)

@@ -3,6 +3,7 @@ import * as managerController from '../controllers/manager.controller.js';
 import * as categoryController from '../controllers/category.controller.js';
 import { asyncHandler } from '../middlewares/async-handler.js';
 import { authenticate, requirePermission, requireRole } from '../middlewares/auth.middleware.js';
+import { uploadProductImages } from '../middlewares/file-upload.middleware.js';
 
 import * as warehouseController from '../controllers/warehouse.controller.js';
 
@@ -14,6 +15,7 @@ router.get('/categories', requirePermission('manager.categories.read'), asyncHan
 router.post('/categories', requirePermission('manager.categories.manage'), asyncHandler(categoryController.create));
 router.patch('/categories/:categoryId', requirePermission('manager.categories.manage'), asyncHandler(categoryController.update));
 router.get('/products', requirePermission('manager.products.read'), asyncHandler(managerController.listProducts));
+router.post('/products/upload-images', requirePermission('manager.products.manage'), uploadProductImages('images'), asyncHandler(managerController.uploadProductImages));
 router.post('/products', requirePermission('manager.products.manage'), asyncHandler(managerController.createProduct));
 router.patch('/products/:productId', requirePermission('manager.products.manage'), asyncHandler(managerController.updateProduct));
 router.get('/warehouses', requirePermission('manager.warehouses.read'), asyncHandler(managerController.listWarehouses));

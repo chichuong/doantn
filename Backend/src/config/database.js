@@ -46,7 +46,9 @@ const JSON_COLUMNS = new Set([
   'status_history',
   'errors',
   'error_details',
-  'items'
+  'items',
+  'image_urls',
+  'imageUrls'
 ]);
 
 // Columns that PG driver returned as strings (DECIMAL/NUMERIC/BIGINT)

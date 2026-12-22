@@ -18,12 +18,13 @@ export const listCatalog = async ({ search, categoryId, limit, offset }) => {
     `SELECT p.id, p.sku, p.barcode, p.name, p.description, p.category_id,
        c.name AS category_name, p.sale_price, p.sale_price AS price, p.reorder_level,
        p.image_url, p.image_url AS "imageUrl",
+       p.image_urls, p.image_urls AS "imageUrls",
        COALESCE(SUM(i.quantity - i.reserved_quantity), 0) AS available_quantity,
        COALESCE(SUM(i.quantity - i.reserved_quantity), 0) AS available_stock
      FROM products p LEFT JOIN categories c ON c.id = p.category_id
      LEFT JOIN inventory i ON i.product_id = p.id AND i.warehouse_id IN (SELECT id FROM warehouses WHERE is_active = 1)
      ${where}
-     GROUP BY p.id, p.sku, p.barcode, p.name, p.description, p.category_id, c.name, p.sale_price, p.reorder_level, p.image_url
+     GROUP BY p.id, p.sku, p.barcode, p.name, p.description, p.category_id, c.name, p.sale_price, p.reorder_level, p.image_url, p.image_urls
      ORDER BY p.name ASC
      LIMIT $${values.length - 1} OFFSET $${values.length}`,
     values

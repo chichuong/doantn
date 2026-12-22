@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   ArrowLeft,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Images,
   Minus,
   Package,
   Plus,
@@ -10,8 +13,27 @@ import {
   ShoppingBag,
   ShoppingCart,
   Truck,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatters';
+
+const extractProductImages = (product) => {
+  if (!product) return [];
+  const raw = product.image_urls ?? product.imageUrls;
+  const list = [];
+  if (Array.isArray(raw)) {
+    for (const url of raw) {
+      const cleaned = typeof url === 'string' ? url.trim() : '';
+      if (cleaned && !list.includes(cleaned)) list.push(cleaned);
+    }
+  }
+  const primary = (product.image_url || product.imageUrl || '').trim();
+  if (primary && !list.includes(primary)) {
+    list.unshift(primary);
+  }
+  return list;
+};
 
 export const ProductDetailView = ({
   product,
@@ -24,17 +46,59 @@ export const ProductDetailView = ({
 }) => {
   const stock = Number(product.available_quantity ?? product.available_stock ?? 0);
   const price = Number(product.sale_price ?? product.price ?? 0);
-  const imgUrl = product.image_url || product.imageUrl;
+  const images = useMemo(() => extractProductImages(product), [product]);
 
   const [quantity, setQuantity] = useState(1);
-  const [imgError, setImgError] = useState(false);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [failedUrls, setFailedUrls] = useState(() => new Set());
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [openAccordion, setOpenAccordion] = useState(0);
 
   useEffect(() => {
     setQuantity(1);
-    setImgError(false);
+    setActiveImageIdx(0);
+    setFailedUrls(new Set());
+    setIsLightboxOpen(false);
     setOpenAccordion(0);
   }, [product.id]);
+
+  const safeIdx = images.length > 0 ? Math.min(activeImageIdx, images.length - 1) : 0;
+  const activeImgUrl = images[safeIdx] || '';
+  const hasMultipleImages = images.length > 1;
+
+  const goPrevImage = useCallback(() => {
+    if (images.length <= 1) return;
+    setActiveImageIdx((prev) => (prev - 1 + images.length) % images.length);
+  }, [images.length]);
+
+  const goNextImage = useCallback(() => {
+    if (images.length <= 1) return;
+    setActiveImageIdx((prev) => (prev + 1) % images.length);
+  }, [images.length]);
+
+  useEffect(() => {
+    if (!hasMultipleImages && !isLightboxOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && isLightboxOpen) {
+        setIsLightboxOpen(false);
+      } else if (e.key === 'ArrowLeft' && hasMultipleImages) {
+        goPrevImage();
+      } else if (e.key === 'ArrowRight' && hasMultipleImages) {
+        goNextImage();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [hasMultipleImages, isLightboxOpen, goPrevImage, goNextImage]);
+
+  const markUrlFailed = (url) => {
+    setFailedUrls((prev) => {
+      if (prev.has(url)) return prev;
+      const next = new Set(prev);
+      next.add(url);
+      return next;
+    });
+  };
 
   const maxAddable = Math.max(0, stock - cartQty);
 
@@ -109,23 +173,122 @@ export const ProductDetailView = ({
 
       {/* Main 2-Column Product Detail */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* Left: Product Image */}
-        <div className="lg:col-span-6">
-          <div className="w-full aspect-square bg-neutral-50 border border-neutral-200 rounded-xl overflow-hidden flex items-center justify-center p-6">
-            {imgUrl && !imgError ? (
-              <img
-                src={imgUrl}
-                alt={product.name}
-                className="w-full h-full object-contain"
-                onError={() => setImgError(true)}
-              />
+        {/* Left: Product Multi-Angle Gallery */}
+        <div className="lg:col-span-6 space-y-3">
+          {/* Main Stage */}
+          <div className="group relative w-full aspect-square bg-neutral-50 border border-neutral-200 rounded-xl overflow-hidden flex items-center justify-center p-6 select-none">
+            {activeImgUrl && !failedUrls.has(activeImgUrl) ? (
+              <button
+                type="button"
+                onClick={() => setIsLightboxOpen(true)}
+                className="w-full h-full flex items-center justify-center cursor-zoom-in focus:outline-none"
+                aria-label="Phóng to hình ảnh sản phẩm"
+              >
+                <img
+                  key={activeImgUrl}
+                  src={activeImgUrl}
+                  alt={`${product.name} - Góc ${safeIdx + 1}`}
+                  className="w-full h-full object-contain transition-opacity duration-200"
+                  onError={() => markUrlFailed(activeImgUrl)}
+                />
+              </button>
             ) : (
               <div className="flex flex-col items-center gap-2 text-neutral-300">
                 <Package className="w-16 h-16 stroke-[1.25]" />
                 <span className="text-xs text-neutral-400">Chưa có hình ảnh</span>
               </div>
             )}
+
+            {/* Zoom button */}
+            {activeImgUrl && !failedUrls.has(activeImgUrl) && (
+              <button
+                type="button"
+                onClick={() => setIsLightboxOpen(true)}
+                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-neutral-200 text-neutral-700 hover:text-neutral-900 shadow-xs flex items-center justify-center transition-opacity opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+                title="Phóng to ảnh"
+                aria-label="Phóng to ảnh"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </button>
+            )}
+
+            {/* Prev / Next arrows when multiple images */}
+            {hasMultipleImages && (
+              <>
+                <button
+                  type="button"
+                  onClick={goPrevImage}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-neutral-200 text-neutral-700 hover:text-neutral-900 shadow-xs flex items-center justify-center transition-all opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+                  aria-label="Ảnh góc trước"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={goNextImage}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-neutral-200 text-neutral-700 hover:text-neutral-900 shadow-xs flex items-center justify-center transition-all opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+                  aria-label="Ảnh góc tiếp theo"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+
+                {/* Angle Counter Badge */}
+                <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-neutral-900/75 text-white text-[11px] font-medium tabular-nums flex items-center gap-1.5 backdrop-blur-xs">
+                  <Images className="w-3.5 h-3.5" />
+                  <span>
+                    {safeIdx + 1} / {images.length}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
+
+          {/* Thumbnail Strip for Multi-Angle Switching */}
+          {hasMultipleImages && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] text-neutral-500 px-0.5">
+                <span>Chọn góc xem ({images.length} hình ảnh)</span>
+                <span className="hidden sm:inline text-neutral-400">
+                  Dùng phím ← → hoặc bấm vào ảnh để phóng to
+                </span>
+              </div>
+              <div className="flex gap-2.5 overflow-x-auto pb-1.5 snap-x">
+                {images.map((url, idx) => {
+                  const isActive = idx === safeIdx;
+                  const isBroken = failedUrls.has(url);
+                  return (
+                    <button
+                      key={`${url}-${idx}`}
+                      type="button"
+                      onClick={() => setActiveImageIdx(idx)}
+                      onMouseEnter={() => setActiveImageIdx(idx)}
+                      aria-label={`Xem góc ${idx + 1}`}
+                      aria-pressed={isActive}
+                      className={`relative shrink-0 w-18 h-18 sm:w-20 sm:h-20 rounded-lg border bg-neutral-50 p-1.5 flex items-center justify-center overflow-hidden transition-all snap-start ${
+                        isActive
+                          ? 'border-neutral-900 ring-2 ring-neutral-900/15 opacity-100'
+                          : 'border-neutral-200 hover:border-neutral-400 opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      {!isBroken ? (
+                        <img
+                          src={url}
+                          alt={`${product.name} - Góc ${idx + 1}`}
+                          className="w-full h-full object-contain"
+                          onError={() => markUrlFailed(url)}
+                        />
+                      ) : (
+                        <Package className="w-5 h-5 text-neutral-300" />
+                      )}
+                      <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-white/85 text-[9px] font-semibold text-neutral-600 tabular-nums">
+                        {idx + 1}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right: Info & Purchase Panel */}
@@ -311,6 +474,100 @@ export const ProductDetailView = ({
             })}
           </div>
         </section>
+      )}
+      {/* Fullscreen Lightbox Viewer */}
+      {isLightboxOpen && activeImgUrl && !failedUrls.has(activeImgUrl) && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xs flex flex-col justify-between p-4 sm:p-6"
+          onClick={() => setIsLightboxOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Xem phóng to ${product.name}`}
+        >
+          {/* Top Bar */}
+          <div
+            className="flex items-center justify-between text-white gap-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="min-w-0">
+              <div className="text-sm font-semibold truncate">{product.name}</div>
+              {hasMultipleImages && (
+                <div className="text-xs text-white/65 tabular-nums">
+                  Góc nhìn {safeIdx + 1} / {images.length}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsLightboxOpen(false)}
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition shrink-0"
+              aria-label="Đóng xem phóng to"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Center Image */}
+          <div
+            className="relative flex-1 flex items-center justify-center my-4 min-h-0"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {hasMultipleImages && (
+              <button
+                type="button"
+                onClick={goPrevImage}
+                className="absolute left-0 sm:left-4 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition"
+                aria-label="Ảnh góc trước"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+            )}
+
+            <img
+              src={activeImgUrl}
+              alt={`${product.name} - Góc ${safeIdx + 1}`}
+              className="max-w-full max-h-[72vh] object-contain rounded-lg bg-white p-3 shadow-2xl"
+            />
+
+            {hasMultipleImages && (
+              <button
+                type="button"
+                onClick={goNextImage}
+                className="absolute right-0 sm:right-4 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition"
+                aria-label="Ảnh góc tiếp theo"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+            )}
+          </div>
+
+          {/* Bottom Thumbnails */}
+          {hasMultipleImages && (
+            <div
+              className="flex items-center justify-center gap-2 overflow-x-auto pb-1"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {images.map((url, idx) => (
+                <button
+                  key={`lb-${url}-${idx}`}
+                  type="button"
+                  onClick={() => setActiveImageIdx(idx)}
+                  className={`shrink-0 w-14 h-14 rounded-lg bg-white p-1 overflow-hidden border-2 transition ${
+                    idx === safeIdx
+                      ? 'border-white scale-105 opacity-100'
+                      : 'border-transparent opacity-55 hover:opacity-90'
+                  }`}
+                >
+                  <img
+                    src={url}
+                    alt={`Góc ${idx + 1}`}
+                    className="w-full h-full object-contain"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

@@ -11,5 +11,12 @@ export const managerApi = {
   getProducts: (params) => axiosClient.get('/manager/products', { params }),
   createProduct: (data) => axiosClient.post('/manager/products', data),
   updateProduct: (productId, data) => axiosClient.patch(`/manager/products/${productId}`, data),
+  uploadProductImages: (files) => {
+    const formData = new FormData();
+    Array.from(files).forEach((file) => formData.append('images', file));
+    return axiosClient.post('/manager/products/upload-images', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
 };
 

@@ -63,6 +63,7 @@ export const listProducts = async ({ search, categoryId, isActive, limit, offset
     `SELECT p.id, p.sku, p.barcode, p.name, p.description, p.category_id,
        c.name AS category_name, p.cost_price, p.sale_price, p.reorder_level,
        p.image_url, p.image_url AS "imageUrl",
+       p.image_urls, p.image_urls AS "imageUrls",
        p.is_active, p.created_at, p.updated_at
      FROM products p LEFT JOIN categories c ON c.id = p.category_id
      ${where} ORDER BY p.created_at DESC LIMIT $${values.length - 1} OFFSET $${values.length}`,
@@ -77,18 +78,40 @@ export const findCategory = async (categoryId) => {
 };
 
 export const createProduct = async (input) => {
+  const imageUrlsJson = Array.isArray(input.imageUrls) && input.imageUrls.length > 0
+    ? JSON.stringify(input.imageUrls)
+    : (input.imageUrl ? JSON.stringify([input.imageUrl]) : null);
+  const primaryImageUrl = input.imageUrl || (Array.isArray(input.imageUrls) && input.imageUrls[0]) || null;
   const result = await query(
-    `INSERT INTO products (sku, barcode, name, description, category_id, cost_price, sale_price, reorder_level, image_url)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-     RETURNING id, sku, barcode, name, description, category_id, cost_price, sale_price, reorder_level, image_url, image_url AS "imageUrl", is_active, created_at, updated_at`,
-    [input.sku, input.barcode || null, input.name, input.description || null, input.categoryId || null, input.costPrice, input.salePrice, input.reorderLevel, input.imageUrl || null]
+    `INSERT INTO products (sku, barcode, name, description, category_id, cost_price, sale_price, reorder_level, image_url, image_urls)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+     RETURNING id, sku, barcode, name, description, category_id, cost_price, sale_price, reorder_level, image_url, image_url AS "imageUrl", image_urls, image_urls AS "imageUrls", is_active, created_at, updated_at`,
+    [input.sku, input.barcode || null, input.name, input.description || null, input.categoryId || null, input.costPrice, input.salePrice, input.reorderLevel, primaryImageUrl, imageUrlsJson]
   );
   return result.rows[0];
 };
 
 export const updateProduct = async (productId, input) => {
-  const hasImageUrl = (Object.hasOwn(input, 'imageUrl') || Object.hasOwn(input, 'image_url')) ? 1 : 0;
-  const nextImageUrl = (input.imageUrl ?? input.image_url) ? String(input.imageUrl ?? input.image_url).trim() : null;
+  const hasGallery = (
+    Object.hasOwn(input, 'imageUrls') ||
+    Object.hasOwn(input, 'image_urls') ||
+    Object.hasOwn(input, 'imageUrl') ||
+    Object.hasOwn(input, 'image_url')
+  ) ? 1 : 0;
+
+  let nextImageUrls = null;
+  let nextImageUrl = null;
+  if (hasGallery) {
+    if (Array.isArray(input.imageUrls)) {
+      nextImageUrls = input.imageUrls.length > 0 ? JSON.stringify(input.imageUrls) : null;
+      nextImageUrl = input.imageUrls[0] || null;
+    } else {
+      const single = (input.imageUrl ?? input.image_url) ? String(input.imageUrl ?? input.image_url).trim() : null;
+      nextImageUrl = single || null;
+      nextImageUrls = single ? JSON.stringify([single]) : null;
+    }
+  }
+
   const result = await query(
     `UPDATE products SET
        name = COALESCE($2, name), barcode = COALESCE($3, barcode), description = COALESCE($4, description),
@@ -96,12 +119,13 @@ export const updateProduct = async (productId, input) => {
        sale_price = COALESCE($7, sale_price), reorder_level = COALESCE($8, reorder_level),
        is_active = COALESCE($9, is_active),
        image_url = CASE WHEN $10 = 1 THEN $11 ELSE image_url END,
+       image_urls = CASE WHEN $10 = 1 THEN $12 ELSE image_urls END,
        updated_at = NOW()
      WHERE id = $1
-     RETURNING id, sku, barcode, name, description, category_id, cost_price, sale_price, reorder_level, image_url, image_url AS "imageUrl", is_active, created_at, updated_at`,
+     RETURNING id, sku, barcode, name, description, category_id, cost_price, sale_price, reorder_level, image_url, image_url AS "imageUrl", image_urls, image_urls AS "imageUrls", is_active, created_at, updated_at`,
     [productId, input.name || null, input.barcode || null, input.description || null, input.categoryId || null,
       input.costPrice ?? null, input.salePrice ?? null, input.reorderLevel ?? null, input.isActive ?? null,
-      hasImageUrl, nextImageUrl]
+      hasGallery, nextImageUrl, nextImageUrls]
   );
   return result.rows[0] || null;
 };

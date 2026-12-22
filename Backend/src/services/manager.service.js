@@ -51,15 +51,61 @@ const price = (value, field) => {
   return number;
 };
 
+const normalizeProductImages = (input) => {
+  const hasArray = Object.hasOwn(input, 'imageUrls') || Object.hasOwn(input, 'image_urls');
+  const hasSingle = Object.hasOwn(input, 'imageUrl') || Object.hasOwn(input, 'image_url');
+  if (!hasArray && !hasSingle) return null;
+
+  const rawList = [];
+  if (hasArray) {
+    const arr = input.imageUrls ?? input.image_urls;
+    if (Array.isArray(arr)) {
+      rawList.push(...arr);
+    } else if (typeof arr === 'string' && arr.trim()) {
+      rawList.push(arr);
+    }
+  }
+  const single = (input.imageUrl ?? input.image_url);
+  if (typeof single === 'string' && single.trim() && !hasArray) {
+    rawList.unshift(single);
+  }
+
+  const seen = new Set();
+  const cleaned = [];
+  for (const item of rawList) {
+    const url = String(item || '').trim();
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    cleaned.push(url);
+    if (cleaned.length >= 12) break;
+  }
+
+  return {
+    imageUrls: cleaned,
+    imageUrl: cleaned[0] || null
+  };
+};
+
 export const addProduct = async (input) => {
   if (!/^[A-Za-z0-9_-]{2,60}$/.test(String(input.sku || ''))) throw new AppError(400, 'sku không hợp lệ');
   if (!String(input.name || '').trim()) throw new AppError(400, 'name là bắt buộc');
   if (input.categoryId && (!isUuid(input.categoryId) || !(await findCategory(input.categoryId)))) throw new AppError(400, 'categoryId không tồn tại');
   const reorderLevel = Number(input.reorderLevel ?? 0);
   if (!Number.isInteger(reorderLevel) || reorderLevel < 0) throw new AppError(400, 'reorderLevel phải là số nguyên không âm');
-  const imageUrl = (input.imageUrl ?? input.image_url)?.trim() || null;
+  const gallery = normalizeProductImages(input) || { imageUrl: null, imageUrls: [] };
   try {
-    return await createProduct({ sku: input.sku, barcode: input.barcode?.trim(), name: input.name.trim(), description: input.description?.trim(), categoryId: input.categoryId, costPrice: price(input.costPrice ?? 0, 'costPrice'), salePrice: price(input.salePrice ?? 0, 'salePrice'), reorderLevel, imageUrl });
+    return await createProduct({
+      sku: input.sku,
+      barcode: input.barcode?.trim(),
+      name: input.name.trim(),
+      description: input.description?.trim(),
+      categoryId: input.categoryId,
+      costPrice: price(input.costPrice ?? 0, 'costPrice'),
+      salePrice: price(input.salePrice ?? 0, 'salePrice'),
+      reorderLevel,
+      imageUrl: gallery.imageUrl,
+      imageUrls: gallery.imageUrls
+    });
   } catch (error) {
     if (error.code === '23505') throw new AppError(409, 'sku hoặc barcode đã tồn tại');
     throw error;
@@ -72,7 +118,18 @@ export const editProduct = async (productId, input) => {
   if (input.costPrice !== undefined) price(input.costPrice, 'costPrice');
   if (input.salePrice !== undefined) price(input.salePrice, 'salePrice');
   if (input.reorderLevel !== undefined && (!Number.isInteger(Number(input.reorderLevel)) || Number(input.reorderLevel) < 0)) throw new AppError(400, 'reorderLevel không hợp lệ');
-  const product = await updateProduct(productId, { ...input, costPrice: input.costPrice === undefined ? undefined : price(input.costPrice, 'costPrice'), salePrice: input.salePrice === undefined ? undefined : price(input.salePrice, 'salePrice'), reorderLevel: input.reorderLevel === undefined ? undefined : Number(input.reorderLevel) });
+  const gallery = normalizeProductImages(input);
+  const updatePayload = {
+    ...input,
+    costPrice: input.costPrice === undefined ? undefined : price(input.costPrice, 'costPrice'),
+    salePrice: input.salePrice === undefined ? undefined : price(input.salePrice, 'salePrice'),
+    reorderLevel: input.reorderLevel === undefined ? undefined : Number(input.reorderLevel)
+  };
+  if (gallery) {
+    updatePayload.imageUrl = gallery.imageUrl;
+    updatePayload.imageUrls = gallery.imageUrls;
+  }
+  const product = await updateProduct(productId, updatePayload);
   if (!product) throw new AppError(404, 'Không tìm thấy sản phẩm');
   return product;
 };

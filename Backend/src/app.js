@@ -20,6 +20,7 @@ import { randomUUID } from 'node:crypto';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const uploadsPath = path.resolve(__dirname, '../uploads');
 const frontendDistPath = path.resolve(__dirname, '../../Frontend_Web/dist');
 const frontendIndexHtml = path.join(frontendDistPath, 'index.html');
 
@@ -47,12 +48,13 @@ app.use('/api/v1/order-processing', orderProcessingRoutes);
 app.use('/api/v1/data-exchange', dataExchangeRoutes);
 app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/catalog', catalogRoutes);
+app.use('/uploads', express.static(uploadsPath));
 app.use(documentationRoutes);
 
 // Phục vụ tĩnh Frontend Web (Production Build) nếu đã build
 if (fs.existsSync(frontendDistPath)) {
   app.use(express.static(frontendDistPath));
-  app.get(/^\/(?!api\/|docs).*/, (request, response, next) => {
+  app.get(/^\/(?!api\/|docs|uploads\/).*/, (request, response, next) => {
     if (fs.existsSync(frontendIndexHtml)) {
       return response.sendFile(frontendIndexHtml);
     }

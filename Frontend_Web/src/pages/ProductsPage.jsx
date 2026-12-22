@@ -10,6 +10,12 @@ import {
   XCircle,
   ChevronRight,
   AlertTriangle,
+  Upload,
+  Star,
+  X,
+  ArrowLeft,
+  ArrowRight,
+  ImagePlus,
 } from 'lucide-react';
 import { managerApi } from '../api/managerApi';
 import { formatCurrency, formatNumber } from '../utils/formatters';
@@ -42,14 +48,26 @@ export const ProductsPage = () => {
     sku: '',
     name: '',
     description: '',
-    imageUrl: '',
+    imageUrls: [],
     categoryId: '',
     costPrice: '0',
     salePrice: '0',
     reorderLevel: '5',
     isActive: true,
   });
+  const [newImageUrl, setNewImageUrl] = useState('');
+  const [uploadingImages, setUploadingImages] = useState(false);
   const [savingProduct, setSavingProduct] = useState(false);
+
+  const getProductImageList = (p) => {
+    const raw = p?.image_urls ?? p?.imageUrls;
+    const list = Array.isArray(raw) ? raw.filter(Boolean) : [];
+    const primary = p?.image_url || p?.imageUrl;
+    if (primary && !list.includes(primary)) {
+      list.unshift(primary);
+    }
+    return list;
+  };
 
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
@@ -103,12 +121,13 @@ export const ProductsPage = () => {
 
   const openAddProduct = () => {
     setEditingProduct(null);
+    setNewImageUrl('');
     const randCode = Math.floor(100000 + Math.random() * 900000);
     setProductForm({
       sku: `SP-${randCode}`,
       name: '',
       description: '',
-      imageUrl: '',
+      imageUrls: [],
       categoryId: categories.find((c) => c.is_active)?.id || '',
       costPrice: '0',
       salePrice: '0',
@@ -120,11 +139,12 @@ export const ProductsPage = () => {
 
   const openEditProduct = (p) => {
     setEditingProduct(p);
+    setNewImageUrl('');
     setProductForm({
       sku: p.sku || '',
       name: p.name || '',
       description: p.description || '',
-      imageUrl: p.image_url || p.imageUrl || '',
+      imageUrls: getProductImageList(p),
       categoryId: p.category_id || '',
       costPrice: String(p.cost_price ?? 0),
       salePrice: String(p.sale_price ?? 0),
@@ -134,16 +154,91 @@ export const ProductsPage = () => {
     setIsProductModalOpen(true);
   };
 
+  const handleAddImageUrl = () => {
+    const trimmed = newImageUrl.trim();
+    if (!trimmed) return;
+    if (productForm.imageUrls.length >= 12) {
+      setError('Mỗi sản phẩm tối đa 12 hình ảnh.');
+      return;
+    }
+    if (!productForm.imageUrls.includes(trimmed)) {
+      setProductForm((prev) => ({ ...prev, imageUrls: [...prev.imageUrls, trimmed] }));
+    }
+    setNewImageUrl('');
+  };
+
+  const handleUploadImageFiles = async (e) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    const remaining = 12 - productForm.imageUrls.length;
+    if (remaining <= 0) {
+      setError('Mỗi sản phẩm tối đa 12 hình ảnh.');
+      e.target.value = '';
+      return;
+    }
+    setUploadingImages(true);
+    setError('');
+    try {
+      const selected = Array.from(files).slice(0, remaining);
+      const res = await managerApi.uploadProductImages(selected);
+      const urls = res?.data?.urls || [];
+      if (urls.length > 0) {
+        setProductForm((prev) => ({
+          ...prev,
+          imageUrls: [...prev.imageUrls, ...urls.filter((u) => !prev.imageUrls.includes(u))].slice(0, 12),
+        }));
+      }
+    } catch (err) {
+      setError(err.message || 'Tải ảnh sản phẩm thất bại.');
+    } finally {
+      setUploadingImages(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveImage = (index) => {
+    setProductForm((prev) => ({
+      ...prev,
+      imageUrls: prev.imageUrls.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleSetPrimaryImage = (index) => {
+    if (index === 0) return;
+    setProductForm((prev) => {
+      const next = [...prev.imageUrls];
+      const [picked] = next.splice(index, 1);
+      next.unshift(picked);
+      return { ...prev, imageUrls: next };
+    });
+  };
+
+  const handleMoveImage = (index, direction) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= productForm.imageUrls.length) return;
+    setProductForm((prev) => {
+      const next = [...prev.imageUrls];
+      [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+      return { ...prev, imageUrls: next };
+    });
+  };
+
   const handleSaveProduct = async (e) => {
     e.preventDefault();
     setSavingProduct(true);
     setError('');
     try {
+      const finalImages = [...productForm.imageUrls];
+      const pendingUrl = newImageUrl.trim();
+      if (pendingUrl && !finalImages.includes(pendingUrl) && finalImages.length < 12) {
+        finalImages.push(pendingUrl);
+      }
       const payload = {
         sku: productForm.sku.trim(),
         name: productForm.name.trim(),
         description: productForm.description.trim() || undefined,
-        imageUrl: productForm.imageUrl.trim() || null,
+        imageUrl: finalImages[0] || null,
+        imageUrls: finalImages,
         categoryId: productForm.categoryId || undefined,
         costPrice: Number(productForm.costPrice || 0),
         salePrice: Number(productForm.salePrice || 0),
@@ -158,6 +253,7 @@ export const ProductsPage = () => {
         setSuccess(`Đã thêm sản phẩm "${payload.name}"`);
       }
       setIsProductModalOpen(false);
+      setNewImageUrl('');
       loadProducts(pagination.page);
       setTimeout(() => setSuccess(''), 3500);
     } catch (err) {
@@ -518,12 +614,13 @@ export const ProductsPage = () => {
                       </tr>
                     ) : (
                       products.map((p) => {
-                        const imgUrl = p.image_url || p.imageUrl;
+                        const imgList = getProductImageList(p);
+                        const imgUrl = imgList[0];
                         return (
                           <tr key={p.id}>
                             <td>
                               <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-lg border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">
+                                <div className="relative w-10 h-10 rounded-lg border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">
                                   {imgUrl ? (
                                     <img
                                       src={imgUrl}
@@ -535,6 +632,11 @@ export const ProductsPage = () => {
                                     />
                                   ) : (
                                     <Package className="w-4 h-4 text-slate-400" />
+                                  )}
+                                  {imgList.length > 1 && (
+                                    <span className="absolute bottom-0 right-0 px-1 py-0.2 bg-slate-900/80 text-white text-[9px] font-bold leading-tight rounded-tl">
+                                      +{imgList.length - 1}
+                                    </span>
                                   )}
                                 </div>
                                 <div className="min-w-0">
@@ -769,29 +871,127 @@ export const ProductsPage = () => {
             </div>
           </div>
 
-          <div>
-            <label className="block font-semibold text-slate-700 mb-1">Hình ảnh sản phẩm (URL)</label>
-            <div className="flex items-center gap-3">
-              {productForm.imageUrl && (
-                <div className="w-11 h-11 rounded-lg border border-slate-200 bg-slate-50 overflow-hidden shrink-0">
-                  <img
-                    src={productForm.imageUrl}
-                    alt="Preview"
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                </div>
-              )}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="block font-semibold text-slate-700">
+                Bộ sưu tập hình ảnh nhiều góc ({productForm.imageUrls.length}/12)
+              </label>
+              <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#f7e08f] bg-[#fdf8e6] text-[#926a09] font-semibold cursor-pointer hover:bg-[#faf0c8] transition">
+                <Upload className="w-3.5 h-3.5" />
+                <span>{uploadingImages ? 'Đang tải...' : 'Tải ảnh từ máy'}</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  multiple
+                  disabled={uploadingImages || productForm.imageUrls.length >= 12}
+                  onChange={handleUploadImageFiles}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            {/* Thêm bằng URL */}
+            <div className="flex items-center gap-2">
               <input
                 type="url"
-                value={productForm.imageUrl}
-                onChange={(e) => setProductForm({ ...productForm, imageUrl: e.target.value })}
-                placeholder="https://..."
+                value={newImageUrl}
+                onChange={(e) => setNewImageUrl(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddImageUrl();
+                  }
+                }}
+                placeholder="Dán đường dẫn ảnh (https://...) rồi bấm Thêm"
                 className="wm-field flex-1"
               />
+              <button
+                type="button"
+                onClick={handleAddImageUrl}
+                disabled={!newImageUrl.trim() || productForm.imageUrls.length >= 12}
+                className="wm-btn wm-btn-ghost shrink-0"
+              >
+                <ImagePlus className="w-3.5 h-3.5" />
+                <span>Thêm URL</span>
+              </button>
             </div>
+
+            {/* Lưới preview các góc ảnh */}
+            {productForm.imageUrls.length > 0 ? (
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 pt-1">
+                {productForm.imageUrls.map((url, idx) => (
+                  <div
+                    key={`${url}-${idx}`}
+                    className={`group relative rounded-xl border overflow-hidden bg-slate-50 ${
+                      idx === 0 ? 'border-[#d4af37] ring-1 ring-[#d4af37]/40' : 'border-slate-200'
+                    }`}
+                  >
+                    <div className="aspect-square flex items-center justify-center p-1.5">
+                      <img
+                        src={url}
+                        alt={`Góc ${idx + 1}`}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+
+                    {idx === 0 && (
+                      <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#b8860b] text-white text-[9px] font-bold">
+                        Ảnh chính
+                      </span>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveImage(idx)}
+                      title="Xóa ảnh này"
+                      className="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-rose-600 transition"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+
+                    <div className="flex items-center justify-between px-1.5 py-1 bg-white border-t border-slate-100">
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => handleMoveImage(idx, -1)}
+                          title="Di chuyển sang trái"
+                          className="p-0.5 text-slate-500 hover:text-slate-900 disabled:opacity-30"
+                        >
+                          <ArrowLeft className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === productForm.imageUrls.length - 1}
+                          onClick={() => handleMoveImage(idx, 1)}
+                          title="Di chuyển sang phải"
+                          className="p-0.5 text-slate-500 hover:text-slate-900 disabled:opacity-30"
+                        >
+                          <ArrowRight className="w-3 h-3" />
+                        </button>
+                      </div>
+                      {idx !== 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => handleSetPrimaryImage(idx)}
+                          title="Đặt làm ảnh chính"
+                          className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#926a09] hover:underline"
+                        >
+                          <Star className="w-3 h-3" />
+                          <span>Chính</span>
+                        </button>
+                      ) : (
+                        <span className="text-[10px] text-slate-400">Góc 1</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-4 text-center text-[11px] text-slate-400">
+                Chưa có hình ảnh. Tải nhiều ảnh từ máy hoặc dán URL để tạo góc xem chi tiết cho sản phẩm.
+              </div>
+            )}
           </div>
 
           <div>
