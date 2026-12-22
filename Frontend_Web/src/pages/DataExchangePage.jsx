@@ -60,50 +60,52 @@ const DATA_TYPES = [
     requiredColumns: ['name'],
     optionalColumns: ['description', 'is_active'],
     templateFilename: 'mau_nhap_danh_muc',
-    templateCsv: 'name,description,is_active\nChăm sóc cá nhân,"Bàn chải, sữa tắm, dầu gội hằng ngày",true\nĐồ uống đóng chai,"Nước suối, trà xanh, nước trái cây",true',
+    templateCsv: 'Tên danh mục,Mô tả,Đang hoạt động\nChăm sóc cá nhân,"Bàn chải, sữa tắm, dầu gội hằng ngày",Có\nĐồ uống đóng chai,"Nước suối, trà xanh, nước trái cây",Có',
     columnGuides: [
-      { key: 'name', label: 'Tên danh mục', required: true, rule: '1–120 ký tự, không trùng với danh mục đã có', example: 'Chăm sóc cá nhân' },
-      { key: 'description', label: 'Mô tả', required: false, rule: 'Tối đa 255 ký tự, có thể bỏ trống', example: 'Sản phẩm chăm sóc hằng ngày' },
-      { key: 'is_active', label: 'Trạng thái hoạt động', required: false, rule: 'true / false hoặc 1 / 0 (mặc định true)', example: 'true' },
+      { label: 'Tên danh mục', required: true, rule: 'Điền tên nhóm hàng (1–120 ký tự), không trùng với danh mục đã có', example: 'Chăm sóc cá nhân' },
+      { label: 'Mô tả', required: false, rule: 'Ghi chú ngắn gọn về nhóm hàng, có thể bỏ trống', example: 'Các sản phẩm chăm sóc hằng ngày' },
+      { label: 'Đang hoạt động', required: false, rule: 'Điền "Có" để sử dụng hoặc "Không" để ẩn (bỏ trống mặc định là Có)', example: 'Có' },
     ],
+    previewHeaders: ['Tên danh mục', 'Mô tả', 'Đang hoạt động'],
     previewRows: [
-      { name: 'Chăm sóc cá nhân', description: 'Bàn chải, sữa tắm, dầu gội', is_active: 'true' },
-      { name: 'Đồ uống đóng chai', description: 'Nước suối, trà xanh', is_active: 'true' },
+      ['Chăm sóc cá nhân', 'Bàn chải, sữa tắm, dầu gội', 'Có'],
+      ['Đồ uống đóng chai', 'Nước suối, trà xanh', 'Có'],
     ],
   },
   {
     value: 'products',
     label: 'Sản phẩm',
     stepOrder: 2,
-    shortDesc: 'Nhập danh sách mã SKU, giá vốn, giá bán và danh mục',
+    shortDesc: 'Nhập danh sách mã hàng, giá vốn, giá bán và danh mục',
     icon: Package,
     canImport: true,
     canExport: true,
     requiredColumns: ['sku', 'name', 'category', 'cost_price', 'sale_price', 'reorder_level'],
     optionalColumns: ['barcode', 'description', 'is_active'],
     templateFilename: 'mau_nhap_san_pham',
-    templateCsv: 'sku,barcode,name,category,cost_price,sale_price,reorder_level,description,is_active\nSP-MAU-001,8934567890011,Bàn chải đánh răng lông mềm,Chăm sóc cá nhân,15000,29000,10,Bàn chải lông tơ mềm mại,true\nSP-MAU-002,8934567890028,Nước suối tinh khiết 500ml,Đồ uống đóng chai,3500,6000,24,Thùng 24 chai nước tinh khiết,true',
+    templateCsv: 'Mã sản phẩm,Mã vạch,Tên sản phẩm,Danh mục,Giá vốn,Giá bán,Ngưỡng cảnh báo tồn,Mô tả,Đang kinh doanh\nSP-MAU-001,8934567890011,Bàn chải đánh răng lông mềm,Chăm sóc cá nhân,15000,29000,10,Bàn chải lông tơ mềm mại,Có\nSP-MAU-002,8934567890028,Nước suối tinh khiết 500ml,Đồ uống đóng chai,3500,6000,24,Thùng 24 chai nước tinh khiết,Có',
     columnGuides: [
-      { key: 'sku', label: 'Mã sản phẩm (SKU)', required: true, rule: '2–60 ký tự chữ, số, _ hoặc - (không dấu, không khoảng trắng, không trùng)', example: 'SP-MAU-001' },
-      { key: 'barcode', label: 'Mã vạch', required: false, rule: 'Mã vạch sản phẩm (có thể bỏ trống)', example: '8934567890011' },
-      { key: 'name', label: 'Tên sản phẩm', required: true, rule: '1–180 ký tự', example: 'Bàn chải đánh răng lông mềm' },
-      { key: 'category', label: 'Tên danh mục', required: true, rule: 'Phải khớp chính xác tên danh mục đã tồn tại', example: 'Chăm sóc cá nhân' },
-      { key: 'cost_price', label: 'Giá vốn (VNĐ)', required: true, rule: 'Số không âm, không ghi dấu phẩy hay chữ đ', example: '15000' },
-      { key: 'sale_price', label: 'Giá bán lẻ (VNĐ)', required: true, rule: 'Số không âm, không ghi dấu phẩy hay chữ đ', example: '29000' },
-      { key: 'reorder_level', label: 'Ngưỡng cảnh báo tồn', required: true, rule: 'Số nguyên >= 0', example: '10' },
-      { key: 'description', label: 'Mô tả', required: false, rule: 'Mô tả sản phẩm (có thể bỏ trống)', example: 'Bàn chải lông tơ mềm mại' },
-      { key: 'is_active', label: 'Đang kinh doanh', required: false, rule: 'true / false hoặc 1 / 0 (mặc định true)', example: 'true' },
+      { label: 'Mã sản phẩm', required: true, rule: 'Viết liền không dấu, không khoảng trắng, không trùng nhau', example: 'SP-MAU-001' },
+      { label: 'Mã vạch', required: false, rule: 'Dãy số mã vạch in trên bao bì (có thể bỏ trống)', example: '8934567890011' },
+      { label: 'Tên sản phẩm', required: true, rule: 'Tên hiển thị của sản phẩm (tối đa 180 ký tự)', example: 'Bàn chải đánh răng lông mềm' },
+      { label: 'Danh mục', required: true, rule: 'Điền đúng tên danh mục đã có trong hệ thống', example: 'Chăm sóc cá nhân' },
+      { label: 'Giá vốn', required: true, rule: 'Nhập số tiền viết liền, không ghi dấu phẩy hay chữ đ', example: '15000' },
+      { label: 'Giá bán', required: true, rule: 'Nhập số tiền viết liền, không ghi dấu phẩy hay chữ đ', example: '29000' },
+      { label: 'Ngưỡng cảnh báo tồn', required: true, rule: 'Số lượng tối thiểu để báo sắp hết hàng (từ 0 trở lên)', example: '10' },
+      { label: 'Mô tả', required: false, rule: 'Thông tin giới thiệu sản phẩm (có thể bỏ trống)', example: 'Bàn chải lông tơ mềm mại' },
+      { label: 'Đang kinh doanh', required: false, rule: 'Điền "Có" để mở bán hoặc "Không" để tạm ngừng (mặc định là Có)', example: 'Có' },
     ],
+    previewHeaders: ['Mã sản phẩm', 'Tên sản phẩm', 'Danh mục', 'Giá vốn', 'Giá bán', 'Ngưỡng cảnh báo tồn', 'Đang kinh doanh'],
     previewRows: [
-      { sku: 'SP-MAU-001', barcode: '8934567890011', name: 'Bàn chải đánh răng lông mềm', category: 'Chăm sóc cá nhân', cost_price: '15000', sale_price: '29000', reorder_level: '10', is_active: 'true' },
-      { sku: 'SP-MAU-002', barcode: '8934567890028', name: 'Nước suối tinh khiết 500ml', category: 'Đồ uống đóng chai', cost_price: '3500', sale_price: '6000', reorder_level: '24', is_active: 'true' },
+      ['SP-MAU-001', 'Bàn chải đánh răng lông mềm', 'Chăm sóc cá nhân', '15000', '29000', '10', 'Có'],
+      ['SP-MAU-002', 'Nước suối tinh khiết 500ml', 'Đồ uống đóng chai', '3500', '6000', '24', 'Có'],
     ],
   },
   {
     value: 'inventory',
     label: 'Tồn kho',
     stepOrder: 3,
-    shortDesc: 'Cộng dồn số lượng tồn kho theo mã SKU vào kho đã chọn',
+    shortDesc: 'Cộng thêm số lượng hàng vào kho theo mã sản phẩm',
     icon: Warehouse,
     canImport: true,
     canExport: true,
@@ -111,14 +113,15 @@ const DATA_TYPES = [
     requiredColumns: ['sku', 'quantity'],
     optionalColumns: [],
     templateFilename: 'mau_nhap_ton_kho',
-    templateCsv: 'sku,quantity\nSP-MAU-001,50\nSP-MAU-002,120',
+    templateCsv: 'Mã sản phẩm,Số lượng nhập thêm\nSP-MAU-001,50\nSP-MAU-002,120',
     columnGuides: [
-      { key: 'sku', label: 'Mã sản phẩm (SKU)', required: true, rule: 'Phải khớp chính xác mã SKU sản phẩm đang kinh doanh', example: 'SP-MAU-001' },
-      { key: 'quantity', label: 'Số lượng nhập thêm', required: true, rule: 'Số nguyên >= 0 (cộng dồn vào tồn hiện tại của kho đã chọn)', example: '50' },
+      { label: 'Mã sản phẩm', required: true, rule: 'Điền đúng mã sản phẩm đang có trong hệ thống', example: 'SP-MAU-001' },
+      { label: 'Số lượng nhập thêm', required: true, rule: 'Số nguyên từ 0 trở lên (sẽ cộng dồn vào tồn hiện tại của kho đã chọn)', example: '50' },
     ],
+    previewHeaders: ['Mã sản phẩm', 'Số lượng nhập thêm'],
     previewRows: [
-      { sku: 'SP-MAU-001', quantity: '50' },
-      { sku: 'SP-MAU-002', quantity: '120' },
+      ['SP-MAU-001', '50'],
+      ['SP-MAU-002', '120'],
     ],
   },
   {
@@ -702,14 +705,9 @@ export const DataExchangePage = () => {
 
                 <div className="divide-y divide-slate-100 border border-slate-100 rounded-lg overflow-hidden">
                   {currentDT.columnGuides?.map((col) => (
-                    <div key={col.key} className="p-2.5 bg-white hover:bg-slate-50/70 transition space-y-1">
+                    <div key={col.label} className="p-2.5 bg-white hover:bg-slate-50/70 transition space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <code className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-white">
-                            {col.key}
-                          </code>
-                          <span className="text-xs font-semibold text-slate-800 truncate">{col.label}</span>
-                        </div>
+                        <span className="text-xs font-bold text-slate-900 truncate">{col.label}</span>
                         <span
                           className={`shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
                             col.required
@@ -717,12 +715,12 @@ export const DataExchangePage = () => {
                               : 'bg-slate-50 text-slate-500 border-slate-200'
                           }`}
                         >
-                          {col.required ? 'Bắt buộc' : 'Tùy chọn'}
+                          {col.required ? 'Bắt buộc' : 'Không bắt buộc'}
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500 leading-snug">{col.rule}</p>
                       <p className="text-[11px] text-slate-600">
-                        Ví dụ: <span className="font-mono text-[#926a09] bg-[#fdf8e6] px-1 rounded">{col.example}</span>
+                        Ví dụ: <span className="font-semibold text-[#926a09] bg-[#fdf8e6] px-1.5 py-0.5 rounded">{col.example}</span>
                       </p>
                     </div>
                   ))}
@@ -824,19 +822,19 @@ export const DataExchangePage = () => {
               <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
                 <div className="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold text-slate-700">
-                    Ví dụ minh họa dữ liệu chuẩn trong file ({currentDT.label})
+                    Ví dụ bảng dữ liệu chuẩn trong file ({currentDT.label})
                   </span>
                   <span className="text-[10px] text-slate-500">
-                    Giữ nguyên tên cột ở dòng 1
+                    Giữ nguyên dòng tiêu đề đầu tiên
                   </span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-[11px] text-left">
-                    <thead className="bg-slate-900 text-white font-mono">
+                    <thead className="bg-slate-800 text-white">
                       <tr>
-                        {Object.keys(currentDT.previewRows[0]).map((colKey) => (
-                          <th key={colKey} className="px-3 py-2 font-semibold whitespace-nowrap">
-                            {colKey}
+                        {currentDT.previewHeaders.map((headerLabel) => (
+                          <th key={headerLabel} className="px-3 py-2 font-semibold whitespace-nowrap">
+                            {headerLabel}
                           </th>
                         ))}
                       </tr>
@@ -844,7 +842,7 @@ export const DataExchangePage = () => {
                     <tbody className="divide-y divide-slate-100 text-slate-700">
                       {currentDT.previewRows.map((row, rIdx) => (
                         <tr key={rIdx} className="hover:bg-slate-50/70">
-                          {Object.values(row).map((val, cIdx) => (
+                          {row.map((val, cIdx) => (
                             <td key={cIdx} className="px-3 py-2 whitespace-nowrap">
                               {val}
                             </td>

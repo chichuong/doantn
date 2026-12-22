@@ -2,7 +2,91 @@ import ExcelJS from 'exceljs';
 import { Readable } from 'node:stream';
 import path from 'node:path';
 
-const normalizeHeader = (value) => String(value ?? '').trim().toLowerCase().replace(/\s+/g, '_');
+const stripDiacritics = (value) =>
+  String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D');
+
+const HEADER_ALIASES = {
+  // SKU
+  sku: 'sku',
+  ma_sku: 'sku',
+  ma_san_pham: 'sku',
+  ma_hang: 'sku',
+  'ma_san_pham_(sku)': 'sku',
+  // Barcode
+  barcode: 'barcode',
+  ma_vach: 'barcode',
+  // Name
+  name: 'name',
+  ten: 'name',
+  ten_san_pham: 'name',
+  ten_danh_muc: 'name',
+  // Category
+  category: 'category',
+  danh_muc: 'category',
+  nhom_hang: 'category',
+  ten_nhom: 'category',
+  // Prices
+  cost_price: 'cost_price',
+  gia_von: 'cost_price',
+  'gia_von_(vnd)': 'cost_price',
+  gia_nhap: 'cost_price',
+  sale_price: 'sale_price',
+  gia_ban: 'sale_price',
+  gia_ban_le: 'sale_price',
+  'gia_ban_(vnd)': 'sale_price',
+  'gia_ban_le_(vnd)': 'sale_price',
+  // Reorder level
+  reorder_level: 'reorder_level',
+  nguong_canh_bao_ton: 'reorder_level',
+  muc_canh_bao_sap_het: 'reorder_level',
+  nguong_ton: 'reorder_level',
+  ton_toi_thieu: 'reorder_level',
+  // Description
+  description: 'description',
+  mo_ta: 'description',
+  mo_ta_san_pham: 'description',
+  ghi_chu: 'description',
+  // Active flag
+  is_active: 'is_active',
+  dang_kinh_doanh: 'is_active',
+  dang_hoat_dong: 'is_active',
+  trang_thai: 'is_active',
+  trang_thai_hoat_dong: 'is_active',
+  // Inventory quantity
+  quantity: 'quantity',
+  so_luong: 'quantity',
+  so_luong_nhap_them: 'quantity',
+  so_luong_nhap: 'quantity',
+};
+
+const normalizeHeader = (value, dataType = null) => {
+  const slug = stripDiacritics(value)
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '_');
+  if (dataType === 'products' && slug === 'ten_danh_muc') {
+    return 'category';
+  }
+  return HEADER_ALIASES[slug] || slug;
+};
+
+const HEADER_DISPLAY_LABELS = {
+  sku: 'Mã sản phẩm',
+  barcode: 'Mã vạch',
+  name: 'Tên',
+  category: 'Danh mục',
+  cost_price: 'Giá vốn',
+  sale_price: 'Giá bán',
+  reorder_level: 'Ngưỡng cảnh báo tồn',
+  description: 'Mô tả',
+  is_active: 'Đang kinh doanh',
+  quantity: 'Số lượng nhập thêm',
+};
+
 const cellText = (cell) => {
   if (cell === null || cell === undefined) return '';
   if (typeof cell === 'object' && cell.text !== undefined) return String(cell.text).trim();
@@ -12,16 +96,16 @@ const cellText = (cell) => {
   return String(cell).trim();
 };
 
-export const parseSpreadsheet = async (file) => {
+export const parseSpreadsheet = async (file, dataType = null) => {
   const workbook = new ExcelJS.Workbook();
   const extension = path.extname(file.originalname).toLowerCase();
   if (extension === '.xlsx') await workbook.xlsx.load(file.buffer);
   else await workbook.csv.read(Readable.from(file.buffer), { map: value => value });
   const worksheet = workbook.worksheets[0];
-  if (!worksheet) throw new Error('File không có worksheet');
+  if (!worksheet) throw new Error('File không có trang dữ liệu nào');
   if (worksheet.rowCount > 10001 || worksheet.columnCount > 30) throw new Error('Mỗi file tối đa 10.000 dòng dữ liệu và 30 cột');
   const headerRow = worksheet.getRow(1);
-  const headers = headerRow.values.slice(1).map(normalizeHeader);
+  const headers = headerRow.values.slice(1).map((h) => normalizeHeader(h, dataType));
   const rows = [];
   for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber += 1) {
     const row = worksheet.getRow(rowNumber);
@@ -41,9 +125,9 @@ export const assertHeaders = (headers, required, optional = []) => {
   const allowed = new Set([...required, ...optional]);
   const unknown = headers.filter((header) => !allowed.has(header));
   const errors = [];
-  if (new Set(headers).size !== headers.length) errors.push('Tên cột bị trùng');
-  if (missing.length) errors.push(`Thiếu cột bắt buộc: ${missing.join(', ')}`);
-  if (unknown.length) errors.push(`Cột không được hỗ trợ: ${unknown.join(', ')}`);
+  if (new Set(headers).size !== headers.length) errors.push('File có cột bị trùng lặp');
+  if (missing.length) errors.push(`Thiếu cột bắt buộc: ${missing.map((h) => HEADER_DISPLAY_LABELS[h] || h).join(', ')}`);
+  if (unknown.length) errors.push(`Cột không hợp lệ trong file: ${unknown.join(', ')}`);
   return errors;
 };
 
@@ -64,7 +148,7 @@ export const buildTemplateWorkbook = async ({ columns, sampleRows, guideRows, fo
 
   const dataSheet = workbook.addWorksheet('Du_lieu_nhap');
   dataSheet.columns = columns.map((col) => ({
-    header: col.key,
+    header: col.header || col.key,
     key: col.key,
     width: col.width || 20,
   }));
@@ -109,11 +193,10 @@ export const buildTemplateWorkbook = async ({ columns, sampleRows, guideRows, fo
   if (Array.isArray(guideRows) && guideRows.length > 0) {
     const guideSheet = workbook.addWorksheet('Huong_dan_dien');
     guideSheet.columns = [
-      { header: 'Tên cột (giữ nguyên dòng 1)', key: 'column', width: 24 },
-      { header: 'Ý nghĩa', key: 'label', width: 24 },
-      { header: 'Bắt buộc', key: 'required', width: 14 },
-      { header: 'Quy tắc nhập', key: 'rule', width: 42 },
-      { header: 'Ví dụ hợp lệ', key: 'example', width: 28 },
+      { header: 'Tên cột trong bảng', key: 'column', width: 24 },
+      { header: 'Bắt buộc', key: 'required', width: 15 },
+      { header: 'Cách điền', key: 'rule', width: 46 },
+      { header: 'Ví dụ mẫu', key: 'example', width: 28 },
     ];
     const gHeader = guideSheet.getRow(1);
     gHeader.height = 24;

@@ -20,24 +20,34 @@ import {
 const isUuid = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ''));
 const money = (value) => /^\d+(\.\d{1,2})?$/.test(String(value)) && Number(value) < 1e12;
 const integer = (value) => /^\d+$/.test(String(value)) && Number(value) <= 2147483647;
-const bool = (value) => ['', 'true', 'false', '1', '0', 'yes', 'no'].includes(String(value).toLowerCase());
+const TRUE_VALUES = new Set(['', 'true', '1', 'yes', 'co', 'có', 'dang ban', 'đang bán', 'hoat dong', 'hoạt động', 'bat', 'bật', 'dung', 'đúng']);
+const FALSE_VALUES = new Set(['false', '0', 'no', 'khong', 'không', 'ngung ban', 'ngừng bán', 'an', 'ẩn', 'tat', 'tắt', 'sai']);
+const bool = (value) => {
+  const normalized = String(value ?? '').trim().toLowerCase();
+  return TRUE_VALUES.has(normalized) || FALSE_VALUES.has(normalized);
+};
+const parseBool = (value) => {
+  if (value === undefined || value === null) return true;
+  const normalized = String(value).trim().toLowerCase();
+  return TRUE_VALUES.has(normalized);
+};
 const errorsFor = (rows) => rows.map((error) => `Dòng ${error.rowNumber}: ${error.message}`);
 
 const validateProductRows = async (rows) => {
   const errors = [];
   const skuSet = new Set();
   for (const row of rows) {
-    if (!row.sku) errors.push({ rowNumber: row.rowNumber, message: 'SKU không được để trống' });
-    if (row.sku && !/^[A-Za-z0-9_-]{2,60}$/.test(row.sku)) errors.push({ rowNumber: row.rowNumber, message: 'SKU phải dài 2–60 ký tự chữ/số/_/-' });
+    if (!row.sku) errors.push({ rowNumber: row.rowNumber, message: 'Mã sản phẩm không được để trống' });
+    if (row.sku && !/^[A-Za-z0-9_-]{2,60}$/.test(row.sku)) errors.push({ rowNumber: row.rowNumber, message: 'Mã sản phẩm chỉ gồm chữ không dấu, số, dấu gạch ngang (-) hoặc gạch dưới (_), dài 2–60 ký tự' });
     if (!row.name) errors.push({ rowNumber: row.rowNumber, message: 'Tên sản phẩm không được để trống' });
     if (row.name?.length > 180) errors.push({ rowNumber: row.rowNumber, message: 'Tên sản phẩm tối đa 180 ký tự' });
-    if (row.sku && skuSet.has(row.sku)) errors.push({ rowNumber: row.rowNumber, message: `SKU ${row.sku} bị trùng trong file` });
+    if (row.sku && skuSet.has(row.sku)) errors.push({ rowNumber: row.rowNumber, message: `Mã sản phẩm ${row.sku} bị trùng trong file` });
     if (row.sku) skuSet.add(row.sku);
-    if (!row.category) errors.push({ rowNumber: row.rowNumber, message: 'Category không được để trống' });
-    if (!money(row.cost_price)) errors.push({ rowNumber: row.rowNumber, message: 'Giá vốn không hợp lệ' });
-    if (!money(row.sale_price)) errors.push({ rowNumber: row.rowNumber, message: 'Giá bán không hợp lệ' });
-    if (!integer(row.reorder_level)) errors.push({ rowNumber: row.rowNumber, message: 'reorder_level phải là số nguyên không âm' });
-    if (row.is_active !== undefined && !bool(row.is_active)) errors.push({ rowNumber: row.rowNumber, message: 'is_active phải là true/false hoặc 1/0' });
+    if (!row.category) errors.push({ rowNumber: row.rowNumber, message: 'Danh mục không được để trống' });
+    if (!money(row.cost_price)) errors.push({ rowNumber: row.rowNumber, message: 'Giá vốn phải là số không âm (không ghi dấu phẩy hay chữ đ)' });
+    if (!money(row.sale_price)) errors.push({ rowNumber: row.rowNumber, message: 'Giá bán phải là số không âm (không ghi dấu phẩy hay chữ đ)' });
+    if (!integer(row.reorder_level)) errors.push({ rowNumber: row.rowNumber, message: 'Ngưỡng cảnh báo tồn phải là số nguyên từ 0 trở lên' });
+    if (row.is_active !== undefined && !bool(row.is_active)) errors.push({ rowNumber: row.rowNumber, message: 'Cột Đang kinh doanh chỉ nhận "Có" hoặc "Không"' });
   }
   const existing = await findExistingProductKeys([...skuSet], []);
   const existingSku = new Set(existing.map((row) => row.sku));
@@ -61,7 +71,7 @@ const validateCategoryRows = async (rows) => {
     if (!row.name || row.name.length > 120) errors.push({ rowNumber: row.rowNumber, message: 'Tên danh mục phải dài 1–120 ký tự' });
     if (row.description?.length > 255) errors.push({ rowNumber: row.rowNumber, message: 'Mô tả tối đa 255 ký tự' });
     if (seen.has(key) || existing.has(key)) errors.push({ rowNumber: row.rowNumber, message: 'Tên danh mục trùng trong file hoặc đã tồn tại' });
-    if (row.is_active !== undefined && !bool(row.is_active)) errors.push({ rowNumber: row.rowNumber, message: 'is_active không hợp lệ' });
+    if (row.is_active !== undefined && !bool(row.is_active)) errors.push({ rowNumber: row.rowNumber, message: 'Cột Đang hoạt động chỉ nhận "Có" hoặc "Không"' });
     seen.add(key);
   }
   return errors;
@@ -91,7 +101,7 @@ export const importFile = async ({ file, dataType, warehouseId, userId }) => {
   if (!file) throw new AppError(400, 'Vui lòng gửi file bằng form-data key file');
   if (!['categories', 'products', 'inventory'].includes(dataType)) throw new AppError(400, 'dataType phải là categories, products hoặc inventory');
   let parsed;
-  try { parsed = await parseSpreadsheet(file); }
+  try { parsed = await parseSpreadsheet(file, dataType); }
   catch (error) { throw new AppError(400, `Không đọc được file: ${error.message}`); }
   const required = dataType === 'products'
     ? ['sku', 'name', 'category', 'cost_price', 'sale_price', 'reorder_level']
@@ -107,10 +117,10 @@ export const importFile = async ({ file, dataType, warehouseId, userId }) => {
   if (errors.length) return { job, errors: errorsFor(errors), errorDetails: errors };
   try {
     if (dataType === 'products') {
-      await importProducts({ rows: parsed.rows.map((row) => ({ ...row, costPrice: row.cost_price, salePrice: row.sale_price, reorderLevel: Number(row.reorder_level), isActive: row.is_active === undefined || ['true', '1', 'yes', ''].includes(row.is_active.toLowerCase()) })), job });
+      await importProducts({ rows: parsed.rows.map((row) => ({ ...row, costPrice: row.cost_price, salePrice: row.sale_price, reorderLevel: Number(row.reorder_level), isActive: parseBool(row.is_active) })), job });
     } else if (dataType === 'categories') {
       await importCategories({ rows: parsed.rows.map(row => ({ ...row,
-        isActive: row.is_active === undefined || ['true', '1', 'yes', ''].includes(row.is_active.toLowerCase()) })), job });
+        isActive: parseBool(row.is_active) })), job });
     } else {
       await importInventory({ rows: parsed.rows.map((row) => ({ ...row, quantity: Number(row.quantity) })), warehouseId, job, userId });
     }
@@ -152,33 +162,33 @@ const IMPORT_TEMPLATES = {
   categories: {
     filenamePrefix: 'mau_nhap_danh_muc',
     columns: [
-      { key: 'name', width: 28, required: true },
-      { key: 'description', width: 42, required: false },
-      { key: 'is_active', width: 14, required: false },
+      { key: 'name', header: 'Tên danh mục', width: 28, required: true },
+      { key: 'description', header: 'Mô tả', width: 42, required: false },
+      { key: 'is_active', header: 'Đang hoạt động', width: 18, required: false },
     ],
     sampleRows: [
-      { name: 'Chăm sóc cá nhân', description: 'Bàn chải, sữa tắm, dầu gội hằng ngày', is_active: 'true' },
-      { name: 'Đồ uống đóng chai', description: 'Nước suối, trà xanh, nước trái cây', is_active: 'true' },
-      { name: 'Văn phòng phẩm', description: 'Bút viết, sổ tay, kẹp giấy', is_active: 'true' },
+      { name: 'Chăm sóc cá nhân', description: 'Bàn chải, sữa tắm, dầu gội hằng ngày', is_active: 'Có' },
+      { name: 'Đồ uống đóng chai', description: 'Nước suối, trà xanh, nước trái cây', is_active: 'Có' },
+      { name: 'Văn phòng phẩm', description: 'Bút viết, sổ tay, kẹp giấy', is_active: 'Có' },
     ],
     guideRows: [
-      { column: 'name', label: 'Tên danh mục', required: 'Bắt buộc', rule: '1–120 ký tự, không trùng trong file và không trùng danh mục đã có', example: 'Chăm sóc cá nhân' },
-      { column: 'description', label: 'Mô tả', required: 'Không bắt buộc', rule: 'Tối đa 255 ký tự, có thể để trống', example: 'Các sản phẩm chăm sóc hằng ngày' },
-      { column: 'is_active', label: 'Trạng thái hoạt động', required: 'Không bắt buộc', rule: 'true / false hoặc 1 / 0 (mặc định true nếu bỏ trống)', example: 'true' },
+      { column: 'Tên danh mục', required: 'Bắt buộc', rule: 'Điền tên nhóm hàng (1–120 ký tự), không trùng với danh mục đã có', example: 'Chăm sóc cá nhân' },
+      { column: 'Mô tả', required: 'Không bắt buộc', rule: 'Ghi chú ngắn gọn về nhóm hàng (tối đa 255 ký tự), có thể bỏ trống', example: 'Các sản phẩm chăm sóc hằng ngày' },
+      { column: 'Đang hoạt động', required: 'Không bắt buộc', rule: 'Điền "Có" nếu đang sử dụng hoặc "Không" để ẩn (bỏ trống mặc định là Có)', example: 'Có' },
     ],
   },
   products: {
     filenamePrefix: 'mau_nhap_san_pham',
     columns: [
-      { key: 'sku', width: 18, required: true },
-      { key: 'barcode', width: 18, required: false },
-      { key: 'name', width: 32, required: true },
-      { key: 'category', width: 24, required: true },
-      { key: 'cost_price', width: 15, required: true },
-      { key: 'sale_price', width: 15, required: true },
-      { key: 'reorder_level', width: 16, required: true },
-      { key: 'description', width: 38, required: false },
-      { key: 'is_active', width: 14, required: false },
+      { key: 'sku', header: 'Mã sản phẩm', width: 18, required: true },
+      { key: 'barcode', header: 'Mã vạch', width: 18, required: false },
+      { key: 'name', header: 'Tên sản phẩm', width: 32, required: true },
+      { key: 'category', header: 'Danh mục', width: 24, required: true },
+      { key: 'cost_price', header: 'Giá vốn', width: 15, required: true },
+      { key: 'sale_price', header: 'Giá bán', width: 15, required: true },
+      { key: 'reorder_level', header: 'Ngưỡng cảnh báo tồn', width: 22, required: true },
+      { key: 'description', header: 'Mô tả', width: 38, required: false },
+      { key: 'is_active', header: 'Đang kinh doanh', width: 18, required: false },
     ],
     sampleRows: [
       {
@@ -190,7 +200,7 @@ const IMPORT_TEMPLATES = {
         sale_price: 29000,
         reorder_level: 10,
         description: 'Bàn chải lông tơ mềm mại dùng hằng ngày',
-        is_active: 'true',
+        is_active: 'Có',
       },
       {
         sku: 'SP-MAU-002',
@@ -201,34 +211,34 @@ const IMPORT_TEMPLATES = {
         sale_price: 6000,
         reorder_level: 24,
         description: 'Thùng 24 chai nước tinh khiết đóng chai',
-        is_active: 'true',
+        is_active: 'Có',
       },
     ],
     guideRows: [
-      { column: 'sku', label: 'Mã sản phẩm (SKU)', required: 'Bắt buộc', rule: '2–60 ký tự gồm chữ, số, _ hoặc - (không dấu, không khoảng trắng, không trùng)', example: 'SP-MAU-001' },
-      { column: 'barcode', label: 'Mã vạch', required: 'Không bắt buộc', rule: 'Mã vạch sản phẩm (có thể bỏ trống)', example: '8934567890011' },
-      { column: 'name', label: 'Tên sản phẩm', required: 'Bắt buộc', rule: '1–180 ký tự', example: 'Bàn chải đánh răng lông mềm' },
-      { column: 'category', label: 'Tên danh mục', required: 'Bắt buộc', rule: 'Phải khớp chính xác tên danh mục đã tồn tại trong hệ thống (nhập Danh mục trước)', example: 'Chăm sóc cá nhân' },
-      { column: 'cost_price', label: 'Giá vốn (VNĐ)', required: 'Bắt buộc', rule: 'Số không âm, không chứa dấu phẩy hay ký hiệu đ (vd: 15000)', example: '15000' },
-      { column: 'sale_price', label: 'Giá bán lẻ (VNĐ)', required: 'Bắt buộc', rule: 'Số không âm, không chứa dấu phẩy hay ký hiệu đ (vd: 29000)', example: '29000' },
-      { column: 'reorder_level', label: 'Ngưỡng cảnh báo tồn', required: 'Bắt buộc', rule: 'Số nguyên >= 0 (cảnh báo khi tồn kho thấp hơn mức này)', example: '10' },
-      { column: 'description', label: 'Mô tả sản phẩm', required: 'Không bắt buộc', rule: 'Mô tả chi tiết sản phẩm (có thể bỏ trống)', example: 'Bàn chải lông tơ mềm mại' },
-      { column: 'is_active', label: 'Đang kinh doanh', required: 'Không bắt buộc', rule: 'true / false hoặc 1 / 0 (mặc định true nếu bỏ trống)', example: 'true' },
+      { column: 'Mã sản phẩm', required: 'Bắt buộc', rule: 'Mã viết liền không dấu, không khoảng trắng, không trùng (2–60 ký tự)', example: 'SP-MAU-001' },
+      { column: 'Mã vạch', required: 'Không bắt buộc', rule: 'Dãy số mã vạch in trên bao bì sản phẩm (có thể bỏ trống)', example: '8934567890011' },
+      { column: 'Tên sản phẩm', required: 'Bắt buộc', rule: 'Tên hiển thị của sản phẩm (tối đa 180 ký tự)', example: 'Bàn chải đánh răng lông mềm' },
+      { column: 'Danh mục', required: 'Bắt buộc', rule: 'Điền đúng tên danh mục đã có trong hệ thống (nhập Danh mục trước)', example: 'Chăm sóc cá nhân' },
+      { column: 'Giá vốn', required: 'Bắt buộc', rule: 'Nhập số tiền không âm, viết liền không dấu phẩy hay chữ đ', example: '15000' },
+      { column: 'Giá bán', required: 'Bắt buộc', rule: 'Nhập số tiền không âm, viết liền không dấu phẩy hay chữ đ', example: '29000' },
+      { column: 'Ngưỡng cảnh báo tồn', required: 'Bắt buộc', rule: 'Số lượng tối thiểu để hệ thống báo sắp hết hàng (số nguyên >= 0)', example: '10' },
+      { column: 'Mô tả', required: 'Không bắt buộc', rule: 'Thông tin giới thiệu sản phẩm (có thể bỏ trống)', example: 'Bàn chải lông tơ mềm mại' },
+      { column: 'Đang kinh doanh', required: 'Không bắt buộc', rule: 'Điền "Có" để mở bán hoặc "Không" để tạm ngừng (bỏ trống mặc định là Có)', example: 'Có' },
     ],
   },
   inventory: {
     filenamePrefix: 'mau_nhap_ton_kho',
     columns: [
-      { key: 'sku', width: 22, required: true },
-      { key: 'quantity', width: 18, required: true },
+      { key: 'sku', header: 'Mã sản phẩm', width: 22, required: true },
+      { key: 'quantity', header: 'Số lượng nhập thêm', width: 22, required: true },
     ],
     sampleRows: [
       { sku: 'SP-MAU-001', quantity: 50 },
       { sku: 'SP-MAU-002', quantity: 120 },
     ],
     guideRows: [
-      { column: 'sku', label: 'Mã sản phẩm (SKU)', required: 'Bắt buộc', rule: 'Phải khớp chính xác mã SKU của sản phẩm đang hoạt động trong hệ thống', example: 'SP-MAU-001' },
-      { column: 'quantity', label: 'Số lượng nhập thêm', required: 'Bắt buộc', rule: 'Số nguyên >= 0. Số lượng này sẽ được cộng dồn vào tồn kho hiện tại của kho đã chọn', example: '50' },
+      { column: 'Mã sản phẩm', required: 'Bắt buộc', rule: 'Điền đúng mã sản phẩm đang có trong hệ thống', example: 'SP-MAU-001' },
+      { column: 'Số lượng nhập thêm', required: 'Bắt buộc', rule: 'Số nguyên từ 0 trở lên. Hệ thống sẽ cộng thêm số này vào tồn kho hiện tại', example: '50' },
     ],
   },
 };
