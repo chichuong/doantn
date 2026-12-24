@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="800" viewBox="0 0 1480 800">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6"
+            markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 1 L 12 6 L 0 11 z" fill="#000000"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #FFFFFF; }
+    .box { fill: #FFFFFF; stroke: #000000; stroke-width: 2.2; }
+    .box-bold { fill: #FFFFFF; stroke: #000000; stroke-width: 3.2; }
+    .group { fill: none; stroke: #000000; stroke-width: 1.8; stroke-dasharray: 8 6; }
+    .line { fill: none; stroke: #000000; stroke-width: 2.2; stroke-linejoin: miter; }
+    .line-dash { fill: none; stroke: #000000; stroke-width: 2.0; stroke-dasharray: 6 5; stroke-linejoin: miter; }
+    .title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 28px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 22px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .group-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .edge-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 21px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .label-bg { fill: #FFFFFF; stroke: none; }
+    .section-title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 25px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: start;
+    }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1480" height="800"/>
+
+  <!-- ================= PART 1: ACID SYNC ================= -->
+  <rect class="group" x="25" y="25" width="1430" height="370"/>
+  <rect class="label-bg" x="45" y="10" width="790" height="34"/>
+  <text class="section-title" x="55" y="35">PHẦN 1: GIẢI THUẬT ĐỒNG BỘ TỒN KHO ACID &amp; KHÓA DÒNG</text>
+
+  <!-- Step 1 -->
+  <rect class="box" x="50" y="115" width="230" height="190"/>
+  <text class="title" x="165" y="165">1. Tiếp nhận</text>
+  <text class="sub" x="165" y="205">POS / Web / App</text>
+  <text class="sub" x="165" y="238">Chặn trùng bằng</text>
+  <text class="sub" x="165" y="270">Idempotency-Key</text>
+
+  <!-- Step 2 -->
+  <rect class="box" x="330" y="115" width="240" height="190"/>
+  <text class="title" x="450" y="165">2. Khóa dòng</text>
+  <text class="sub" x="450" y="205">Khóa bi quan SKU</text>
+  <text class="sub" x="450" y="238">WITH (UPDLOCK,</text>
+  <text class="sub" x="450" y="270">ROWLOCK)</text>
+
+  <!-- Step 3 -->
+  <rect class="box" x="620" y="115" width="240" height="190"/>
+  <text class="title" x="740" y="165">3. Kiểm tra tồn</text>
+  <text class="sub" x="740" y="205">khả dụng = tồn − giữ</text>
+  <text class="sub" x="740" y="238">Nếu thiếu hàng:</text>
+  <text class="sub" x="740" y="270">ROLLBACK (409)</text>
+
+  <!-- Step 4A (Online) -->
+  <rect class="box" x="910" y="70" width="265" height="125"/>
+  <text class="title" x="1042" y="116">4A. Kênh Online</text>
+  <text class="sub" x="1042" y="152">Giữ chỗ (reserved += qty)</text>
+  <text class="sub" x="1042" y="182">Trừ kho khi xuất đơn</text>
+
+  <!-- Step 4B (POS) -->
+  <rect class="box" x="910" y="225" width="265" height="125"/>
+  <text class="title" x="1042" y="271">4B. Tại quầy POS</text>
+  <text class="sub" x="1042" y="307">Trừ kho tức thì</text>
+  <text class="sub" x="1042" y="337">(quantity -= qty)</text>
+
+  <!-- Step 5 -->
+  <rect class="box-bold" x="1225" y="115" width="205" height="190"/>
+  <text class="title" x="1327" y="165">5. Ghi vết</text>
+  <text class="sub" x="1327" y="205">Lưu lịch sử tồn</text>
+  <text class="sub" x="1327" y="238">COMMIT &amp;</text>
+  <text class="sub" x="1327" y="270">Nhả khóa dòng</text>
+
+  <!-- Arrows Part 1 -->
+  <path class="line" d="M 280 210 L 330 210" marker-end="url(#arrow)"/>
+  <path class="line" d="M 570 210 L 620 210" marker-end="url(#arrow)"/>
+  <!-- Split 3 -> 4A / 4B -->
+  <path class="line" d="M 860 210 L 885 210 L 885 132 L 910 132" marker-end="url(#arrow)"/>
+  <path class="line" d="M 885 210 L 885 288 L 910 288" marker-end="url(#arrow)"/>
+  <!-- Merge 4A / 4B -> 5 -->
+  <path class="line" d="M 1175 132 L 1200 132 L 1200 210 L 1225 210" marker-end="url(#arrow)"/>
+  <path class="line" d="M 1175 288 L 1200 288 L 1200 210"/>
+
+  <!-- ================= PART 2: ORDER FSM ================= -->
+  <rect class="group" x="25" y="425" width="1430" height="350"/>
+  <rect class="label-bg" x="45" y="410" width="715" height="34"/>
+  <text class="section-title" x="55" y="435">PHẦN 2: MÁY TRẠNG THÁI ĐƠN HÀNG (9 TRẠNG THÁI)</text>
+
+  <!-- Main Row: 7 states (each 168w x 102h, gap 32) -->
+  <!-- x = 50, 250, 450, 650, 850, 1050, 1250 -> last ends at 1418 -->
+  <rect class="box" x="50" y="475" width="170" height="105"/>
+  <text class="title" x="135" y="520" style="font-size:24px;">1. Chờ duyệt</text>
+  <text class="sub" x="135" y="555" style="font-size:20px;">(pending)</text>
+
+  <rect class="box" x="250" y="475" width="170" height="105"/>
+  <text class="title" x="335" y="520" style="font-size:24px;">2. Xác nhận</text>
+  <text class="sub" x="335" y="555" style="font-size:20px;">(confirmed)</text>
+
+  <rect class="box" x="450" y="475" width="170" height="105"/>
+  <text class="title" x="535" y="520" style="font-size:24px;">3. Chờ gói</text>
+  <text class="sub" x="535" y="555" style="font-size:20px;">(ready_to_pack)</text>
+
+  <rect class="box" x="650" y="475" width="170" height="105"/>
+  <text class="title" x="735" y="520" style="font-size:24px;">4. Đã gói</text>
+  <text class="sub" x="735" y="555" style="font-size:20px;">(packed)</text>
+
+  <rect class="box" x="850" y="475" width="170" height="105"/>
+  <text class="title" x="935" y="520" style="font-size:24px;">5. Bàn giao</text>
+  <text class="sub" x="935" y="555" style="font-size:20px;">(handover)</text>
+
+  <rect class="box" x="1050" y="475" width="170" height="105"/>
+  <text class="title" x="1135" y="520" style="font-size:24px;">6. Đang giao</text>
+  <text class="sub" x="1135" y="555" style="font-size:20px;">(shipping)</text>
+
+  <rect class="box-bold" x="1250" y="475" width="175" height="105"/>
+  <text class="title" x="1337" y="520" style="font-size:24px;">7. Hoàn tất</text>
+  <text class="sub" x="1337" y="555" style="font-size:20px;">(delivered)</text>
+
+  <!-- Main Row Arrows -->
+  <path class="line" d="M 220 528 L 250 528" marker-end="url(#arrow)"/>
+  <path class="line" d="M 420 528 L 450 528" marker-end="url(#arrow)"/>
+  <path class="line" d="M 620 528 L 650 528" marker-end="url(#arrow)"/>
+  <path class="line" d="M 820 528 L 850 528" marker-end="url(#arrow)"/>
+  <path class="line" d="M 1020 528 L 1050 528" marker-end="url(#arrow)"/>
+  <path class="line" d="M 1220 528 L 1250 528" marker-end="url(#arrow)"/>
+
+  <!-- Exception Row: Cancelled (8) & Returned (9) -->
+  <rect class="box" x="200" y="645" width="270" height="100"/>
+  <text class="title" x="335" y="688" style="font-size:25px;">8. Đã hủy (cancelled)</text>
+  <text class="sub" x="335" y="723" style="font-size:20px;">Nhả giữ chỗ tồn kho</text>
+
+  <rect class="box" x="1085" y="645" width="295" height="100"/>
+  <text class="title" x="1232" y="688" style="font-size:25px;">9. Hoàn hàng (returned)</text>
+  <text class="sub" x="1232" y="723" style="font-size:20px;">Nhập trả hàng về kho</text>
+
+  <!-- Note box in middle bottom -->
+  <rect class="box" x="555" y="645" width="445" height="100" stroke-dasharray="6 4"/>
+  <text class="title" x="777" y="688" style="font-size:23px;">Nguyên tắc bảo vệ trạng thái</text>
+  <text class="sub" x="777" y="723" style="font-size:20px;">Cấm nhảy cóc • Cấm hủy sau khi xuất kho</text>
+
+  <!-- Dashed arrows to 8. Cancelled (from 1, 2, 3) -->
+  <path class="line-dash" d="M 135 580 L 135 695 L 200 695" marker-end="url(#arrow)"/>
+  <path class="line-dash" d="M 335 580 L 335 645" marker-end="url(#arrow)"/>
+  <path class="line-dash" d="M 535 580 L 535 612 L 380 612 L 380 645" marker-end="url(#arrow)"/>
+
+  <!-- Dashed arrows to 9. Returned (from 6, 7) -->
+  <path class="line-dash" d="M 1135 580 L 1135 645" marker-end="url(#arrow)"/>
+  <path class="line-dash" d="M 1337 580 L 1337 645" marker-end="url(#arrow)"/>
+</svg>

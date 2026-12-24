@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="720" viewBox="0 0 1760 720">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6"
+            markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 1 L 12 6 L 0 11 z" fill="#000000"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #FFFFFF; }
+    .box { fill: #FFFFFF; stroke: #000000; stroke-width: 2.4; }
+    .box-bold { fill: #FFFFFF; stroke: #000000; stroke-width: 3.6; }
+    .group { fill: none; stroke: #000000; stroke-width: 2.0; stroke-dasharray: 8 6; }
+    .line { fill: none; stroke: #000000; stroke-width: 2.4; stroke-linejoin: miter; }
+    .line-dash { fill: none; stroke: #000000; stroke-width: 2.2; stroke-dasharray: 7 5; stroke-linejoin: miter; }
+    .title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 30px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .title-sm {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub-left {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: start;
+    }
+    .sub-bold {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .group-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .section-title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 27px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: start;
+    }
+    .edge-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .label-bg { fill: #FFFFFF; stroke: none; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1760" height="720"/>
+
+  <!-- Column 1 Group -->
+  <rect class="group" x="25" y="30" width="470" height="665"/>
+  <rect class="label-bg" x="34" y="10" width="452" height="36"/>
+  <text class="group-label" x="260" y="37">1. KÊNH NGƯỜI DÙNG &amp; THIẾT BỊ</text>
+
+  <rect class="box" x="60" y="80" width="400" height="150"/>
+  <text class="title" x="260" y="138">Web Quản trị &amp; POS</text>
+  <text class="sub" x="260" y="180">Bán hàng tại quầy • Quản lý kho</text>
+  <text class="sub" x="260" y="212">Cửa hàng trực tuyến</text>
+
+  <rect class="box" x="60" y="285" width="400" height="150"/>
+  <text class="title" x="260" y="343">Ứng dụng Di động</text>
+  <text class="sub" x="260" y="385">Khách hàng • Kho • Giao nhận</text>
+  <text class="sub" x="260" y="417">Quét mã QR / mã sản phẩm</text>
+
+  <rect class="box" x="60" y="490" width="400" height="150"/>
+  <text class="title" x="260" y="548">Thiết bị IoT Kho vận</text>
+  <text class="sub" x="260" y="590">Camera ESP32-S3 quét QR tại biên</text>
+  <text class="sub" x="260" y="622">Xác thực chứng từ thực địa</text>
+
+  <!-- Column 2 Group -->
+  <rect class="group" x="625" y="30" width="510" height="665"/>
+  <rect class="label-bg" x="655" y="10" width="450" height="36"/>
+  <text class="group-label" x="880" y="37">2. HỆ THỐNG XỬ LÝ TRUNG TÂM</text>
+
+  <rect class="box" x="660" y="80" width="440" height="145"/>
+  <text class="title" x="880" y="136">Cổng Bảo mật &amp; Phân quyền</text>
+  <text class="sub" x="880" y="178">Truy cập HTTPS bảo mật</text>
+  <text class="sub" x="880" y="210">7 vai trò • 58 quyền nghiệp vụ</text>
+
+  <rect class="box-bold" x="660" y="280" width="440" height="165"/>
+  <text class="title" x="880" y="336">Máy chủ Nghiệp vụ Trung tâm</text>
+  <text class="sub" x="880" y="378">Đồng bộ tồn kho đa kênh</text>
+  <text class="sub" x="880" y="414">Vòng đời 9 trạng thái • Duyệt 3 lớp</text>
+
+  <rect class="box" x="660" y="500" width="440" height="140"/>
+  <text class="title" x="880" y="554">Dịch vụ Tích hợp Ngoài</text>
+  <text class="sub" x="880" y="594">Gửi mã xác thực Email OTP</text>
+  <text class="sub" x="880" y="626">Thanh toán VietQR • Xuất Excel</text>
+
+  <!-- Column 3 Group -->
+  <rect class="group" x="1265" y="30" width="470" height="665"/>
+  <rect class="label-bg" x="1295" y="10" width="410" height="36"/>
+  <text class="group-label" x="1500" y="37">3. DỮ LIỆU, AI &amp; HẠ TẦNG</text>
+
+  <rect class="box" x="1300" y="80" width="400" height="150"/>
+  <text class="title" x="1500" y="138">Cơ sở dữ liệu SQL Server</text>
+  <text class="sub" x="1500" y="180">35 bảng chuẩn hóa</text>
+  <text class="sub" x="1500" y="212">Khóa giao dịch chống âm kho</text>
+
+  <rect class="box" x="1300" y="285" width="400" height="150"/>
+  <text class="title" x="1500" y="343">Dịch vụ AI Dự báo</text>
+  <text class="sub" x="1500" y="385">Mô hình LightGBM (15 đặc trưng)</text>
+  <text class="sub" x="1500" y="417">Dự báo 7 ngày • Dự phòng 100%</text>
+
+  <rect class="box" x="1300" y="490" width="400" height="150"/>
+  <text class="title" x="1500" y="548">Hạ tầng Đám mây Azure</text>
+  <text class="sub" x="1500" y="590">Đóng gói 3 Containers Docker</text>
+  <text class="sub" x="1500" y="622">Vận hành ổn định 24/7</text>
+
+  <!-- Arrows Col 1 <-> Col 2 -->
+  <path class="line" d="M 460 155 L 660 155" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="505" y="118" width="110" height="30"/>
+  <text class="edge-label" x="560" y="142">Xác thực</text>
+
+  <path class="line" d="M 460 360 L 660 360" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="510" y="323" width="100" height="30"/>
+  <text class="edge-label" x="560" y="347">Kết nối</text>
+
+  <path class="line" d="M 460 565 L 560 565 L 560 405 L 660 405" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="498" y="468" width="124" height="58"/>
+  <text class="edge-label" x="560" y="492">Mã</text>
+  <text class="edge-label" x="560" y="518">thiết bị</text>
+
+  <!-- Internal Col 2 -->
+  <path class="line" d="M 880 225 L 880 280" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="line" d="M 880 445 L 880 500" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- Arrows Col 2 <-> Col 3 -->
+  <path class="line" d="M 1100 325 L 1200 325 L 1200 155 L 1300 155" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="1142" y="220" width="116" height="32"/>
+  <text class="edge-label" x="1200" y="244">Đồng bộ</text>
+
+  <path class="line" d="M 1100 365 L 1300 365" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="1148" y="328" width="104" height="30"/>
+  <text class="edge-label" x="1200" y="352">Dự báo</text>
+</svg>

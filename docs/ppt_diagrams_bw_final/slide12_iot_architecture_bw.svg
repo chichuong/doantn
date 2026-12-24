@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1450" height="900" viewBox="0 0 1450 900">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6"
+            markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 1 L 12 6 L 0 11 z" fill="#000000"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #FFFFFF; }
+    .box { fill: #FFFFFF; stroke: #000000; stroke-width: 2.4; }
+    .box-bold { fill: #FFFFFF; stroke: #000000; stroke-width: 3.6; }
+    .group { fill: none; stroke: #000000; stroke-width: 2.0; stroke-dasharray: 8 6; }
+    .line { fill: none; stroke: #000000; stroke-width: 2.4; stroke-linejoin: miter; }
+    .line-dash { fill: none; stroke: #000000; stroke-width: 2.2; stroke-dasharray: 7 5; stroke-linejoin: miter; }
+    .title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 30px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .title-sm {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub-left {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: start;
+    }
+    .sub-bold {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .group-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .section-title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 27px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: start;
+    }
+    .edge-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .label-bg { fill: #FFFFFF; stroke: none; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1450" height="900"/>
+
+  <!-- Top-Left Group: ESP32-S3 -->
+  <rect class="group" x="30" y="35" width="845" height="520"/>
+  <rect class="label-bg" x="65" y="16" width="560" height="36"/>
+  <text class="group-label" x="345" y="43">THIẾT BỊ IoT ESP32-S3 (XỬ LÝ TẠI BIÊN)</text>
+
+  <!-- Camera Box -->
+  <rect class="box" x="65" y="95" width="335" height="175"/>
+  <text class="title" x="232" y="155">Camera OV5640</text>
+  <text class="sub" x="232" y="198">Thu ảnh xám rõ nét</text>
+  <text class="sub" x="232" y="234">Cự ly quét: 15–25 cm</text>
+
+  <!-- Core 1 Box -->
+  <rect class="box" x="480" y="95" width="360" height="175"/>
+  <text class="title" x="660" y="155">Lõi 1: Giải mã QR</text>
+  <text class="sub" x="660" y="198">Nhận diện nhanh 40–70 ms</text>
+  <text class="sub" x="660" y="234">Chống quét trùng 2,5 giây</text>
+
+  <!-- Arrow Camera -> Core 1 -->
+  <path class="line" d="M 400 182 L 480 182" marker-end="url(#arrow)"/>
+
+  <!-- Core 0 Box -->
+  <rect class="box" x="65" y="365" width="775" height="150"/>
+  <text class="title" x="452" y="425">Lõi 0: Kết nối Wi-Fi &amp; Gửi dữ liệu</text>
+  <text class="sub" x="452" y="472">Tự kết nối đa mạng Wi-Fi • Gửi mã phiếu QR về máy chủ xác thực</text>
+
+  <!-- Arrow Core 1 -> Core 0 -->
+  <path class="line" d="M 660 270 L 660 365" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="595" y="302" width="130" height="32"/>
+  <text class="edge-label" x="660" y="326">Hàng đợi</text>
+
+  <!-- Top-Right: Backend Server -->
+  <rect class="box-bold" x="960" y="35" width="460" height="520"/>
+  <line class="line" x1="960" y1="108" x2="1420" y2="108"/>
+  <text class="title" x="1190" y="82">MÁY CHỦ NGHIỆP VỤ</text>
+
+  <text class="sub-left" x="990" y="168">1. Xác thực mã thiết bị IoT</text>
+  <text class="sub-left" x="990" y="230">2. Tra cứu phiếu kho đã duyệt</text>
+  <text class="sub-left" x="990" y="292">3. Ghi nhận thời điểm quét QR</text>
+  <text class="sub-left" x="990" y="354">4. Trả kết quả về màn hình kho</text>
+  <line class="line-dash" x1="990" y1="412" x2="1390" y2="412"/>
+  <text class="sub-bold" x="1190" y="465">Nguyên tắc an toàn:</text>
+  <text class="sub-bold" x="1190" y="505">KHÔNG tự động cộng / trừ tồn</text>
+
+  <!-- Arrow Core 0 <-> Backend -->
+  <path class="line" d="M 840 440 L 960 440" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- Arrow Backend -> Bottom 3-Layer Process -->
+  <path class="line" d="M 1190 555 L 1190 645" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="1085" y="582" width="210" height="34"/>
+  <text class="edge-label" x="1190" y="608">Mở khóa hoàn tất</text>
+
+  <!-- Bottom Group: 3-Layer Warehouse Process -->
+  <rect class="box" x="30" y="645" width="1390" height="225"/>
+  <line class="line" x1="30" y1="710" x2="1420" y2="710"/>
+  <text class="title" x="725" y="688">QUY TRÌNH KIỂM SOÁT KHO 3 LỚP (PHÂN TÁCH TRÁCH NHIỆM)</text>
+
+  <!-- 4 Steps inside bottom box (each 295w x 105h, gap 45 -> x=62, 402, 742, 1082) -->
+  <rect class="box" x="62" y="738" width="295" height="105"/>
+  <text class="title-sm" x="209" y="782">B1. Lập phiếu kho</text>
+  <text class="sub" x="209" y="818" style="font-size:21px;">Nhân viên kho đề xuất</text>
+
+  <rect class="box" x="402" y="738" width="295" height="105"/>
+  <text class="title-sm" x="549" y="782">B2. Phê duyệt sinh QR</text>
+  <text class="sub" x="549" y="818" style="font-size:21px;">Quản lý duyệt (chặn tự duyệt)</text>
+
+  <rect class="box" x="742" y="738" width="295" height="105"/>
+  <text class="title-sm" x="889" y="782">B3. Quét QR thực địa</text>
+  <text class="sub" x="889" y="818" style="font-size:21px;">Thiết bị ESP32-S3 / App</text>
+
+  <rect class="box-bold" x="1082" y="738" width="305" height="105"/>
+  <text class="title-sm" x="1234" y="782">B4. Kiểm đếm &amp; Chốt</text>
+  <text class="sub" x="1234" y="818" style="font-size:21px;">Hoàn tất cộng / trừ tồn</text>
+
+  <path class="line" d="M 357 790 L 402 790" marker-end="url(#arrow)"/>
+  <path class="line" d="M 697 790 L 742 790" marker-end="url(#arrow)"/>
+  <path class="line" d="M 1037 790 L 1082 790" marker-end="url(#arrow)"/>
+</svg>

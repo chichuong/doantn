@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6"
+            markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 1 L 12 6 L 0 11 z" fill="#000000"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #FFFFFF; }
+    .box { fill: #FFFFFF; stroke: #000000; stroke-width: 2.4; }
+    .box-bold { fill: #FFFFFF; stroke: #000000; stroke-width: 3.6; }
+    .group { fill: none; stroke: #000000; stroke-width: 2.0; stroke-dasharray: 8 6; }
+    .line { fill: none; stroke: #000000; stroke-width: 2.4; stroke-linejoin: miter; }
+    .line-dash { fill: none; stroke: #000000; stroke-width: 2.2; stroke-dasharray: 7 5; stroke-linejoin: miter; }
+    .title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 30px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .title-sm {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub-left {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: start;
+    }
+    .sub-bold {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .group-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .section-title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 27px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: start;
+    }
+    .edge-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .label-bg { fill: #FFFFFF; stroke: none; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1200" height="900"/>
+
+  <!-- Top: Cloud Infrastructure -->
+  <rect class="box" x="250" y="25" width="700" height="120"/>
+  <text class="title" x="600" y="75">Hạ tầng Đám mây Vận hành 24/7</text>
+  <text class="sub" x="600" y="118">Máy chủ Azure • Đóng gói Docker • karats.studio</text>
+
+  <!-- Row 2: Sales Channels (Left & Right) -->
+  <rect class="box" x="35" y="205" width="450" height="155"/>
+  <text class="title" x="260" y="260">Web POS &amp; Quản trị</text>
+  <text class="sub" x="260" y="302">Bán hàng tại quầy</text>
+  <text class="sub" x="260" y="338">Điều hành kho &amp; Báo cáo</text>
+
+  <rect class="box" x="715" y="205" width="450" height="155"/>
+  <text class="title" x="940" y="260">Web &amp; App Khách hàng</text>
+  <text class="sub" x="940" y="302">Mua sắm trực tuyến</text>
+  <text class="sub" x="940" y="338">Giữ chỗ tồn &amp; Thanh toán QR</text>
+
+  <!-- Row 3: Center Core Hub -->
+  <rect class="box-bold" x="275" y="425" width="650" height="175"/>
+  <text class="title" x="600" y="483" style="font-size:34px;">TRUNG TÂM KARAT RETAIL</text>
+  <text class="sub-bold" x="600" y="528" style="font-size:26px;">Đồng bộ Đơn hàng &amp; Tồn kho Đa kênh</text>
+  <text class="sub" x="600" y="568">Chuẩn hóa vòng đời đơn • Chống bán vượt tồn</text>
+
+  <!-- Row 4: IoT & AI (Bottom Left & Right) -->
+  <rect class="box" x="35" y="685" width="510" height="170"/>
+  <text class="title" x="290" y="742">Thiết bị IoT Kho vận</text>
+  <text class="sub" x="290" y="786">Camera ESP32-S3 quét mã QR tại biên</text>
+  <text class="sub" x="290" y="822">Đối soát chứng từ nhập / xuất kho</text>
+
+  <rect class="box" x="655" y="685" width="510" height="170"/>
+  <text class="title" x="910" y="742">Mô-đun AI Dự báo Nhu cầu</text>
+  <text class="sub" x="910" y="786">Dự báo nhu cầu bán 7 ngày tới</text>
+  <text class="sub" x="910" y="822">Cảnh báo thiếu hàng &amp; gợi ý nhập kho</text>
+
+  <!-- Orthogonal Connectors -->
+  <!-- Top <-> Center -->
+  <path class="line" d="M 600 145 L 600 425" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <!-- Row 2 Left <-> Center -->
+  <path class="line" d="M 260 360 L 260 400 L 420 400 L 420 425" marker-end="url(#arrow)"/>
+  <!-- Row 2 Right <-> Center -->
+  <path class="line" d="M 940 360 L 940 400 L 780 400 L 780 425" marker-end="url(#arrow)"/>
+  <!-- Row 4 Left <-> Center -->
+  <path class="line" d="M 290 685 L 290 640 L 420 640 L 420 600" marker-end="url(#arrow)"/>
+  <!-- Row 4 Right <-> Center -->
+  <path class="line" d="M 910 685 L 910 640 L 780 640 L 780 600" marker-end="url(#arrow)"/>
+</svg>

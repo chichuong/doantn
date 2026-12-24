@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="850" viewBox="0 0 1760 850">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6"
+            markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 1 L 12 6 L 0 11 z" fill="#000000"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #FFFFFF; }
+    .box { fill: #FFFFFF; stroke: #000000; stroke-width: 2.4; }
+    .box-bold { fill: #FFFFFF; stroke: #000000; stroke-width: 3.6; }
+    .group { fill: none; stroke: #000000; stroke-width: 2.0; stroke-dasharray: 8 6; }
+    .line { fill: none; stroke: #000000; stroke-width: 2.4; stroke-linejoin: miter; }
+    .line-dash { fill: none; stroke: #000000; stroke-width: 2.2; stroke-dasharray: 7 5; stroke-linejoin: miter; }
+    .title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 30px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .title-sm {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub-left {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: start;
+    }
+    .sub-bold {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .group-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .section-title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 27px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: start;
+    }
+    .edge-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .label-bg { fill: #FFFFFF; stroke: none; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1760" height="850"/>
+
+  <!-- Outer group -->
+  <rect class="group" x="25" y="25" width="1710" height="800"/>
+  <rect class="label-bg" x="45" y="8" width="820" height="36"/>
+  <text class="section-title" x="55" y="35">QUY TRÌNH XỬ LÝ DỮ LIỆU &amp; HUẤN LUYỆN MÔ HÌNH AI</text>
+
+  <!-- Row 1: Steps 1, 2, 3 (each 510w x 270h, gap 55 -> x=60, 625, 1190, ends 1700) -->
+  <rect class="box" x="60" y="80" width="510" height="275"/>
+  <text class="title" x="315" y="138">1. Thu thập &amp; Làm sạch</text>
+  <text class="sub" x="315" y="186">Nguồn bán lẻ: 1,06 triệu dòng</text>
+  <text class="sub" x="315" y="226">Loại đơn hủy, số lượng âm, phí ship</text>
+  <text class="sub-bold" x="315" y="274">Đầu ra: 1,03 triệu dòng sạch</text>
+  <text class="sub" x="315" y="312">(4.904 mã sản phẩm)</text>
+
+  <rect class="box" x="625" y="80" width="510" height="275"/>
+  <text class="title" x="880" y="138">2. Tạo Chuỗi thời gian</text>
+  <text class="sub" x="880" y="186">Gom tổng bán theo ngày &amp; sản phẩm</text>
+  <text class="sub" x="880" y="226">Điền 0 cho ngày không phát sinh bán</text>
+  <text class="sub-bold" x="880" y="274">Chọn lọc: 1.976 sản phẩm hợp lệ</text>
+  <text class="sub" x="880" y="312">(1,34 triệu dòng dữ liệu ngày)</text>
+
+  <rect class="box" x="1190" y="80" width="510" height="275"/>
+  <text class="title" x="1445" y="138">3. Trích xuất 15 Đặc trưng</text>
+  <text class="sub" x="1445" y="186">Độ trễ doanh số (1, 7, 14, 28 ngày)</text>
+  <text class="sub" x="1445" y="226">Tổng &amp; trung bình trượt, xu hướng, lịch</text>
+  <text class="sub-bold" x="1445" y="274">Nhãn mục tiêu cần dự báo:</text>
+  <text class="sub" x="1445" y="312">Tổng nhu cầu bán trong 7 ngày tới</text>
+
+  <!-- Row 1 Arrows -->
+  <path class="line" d="M 570 217 L 625 217" marker-end="url(#arrow)"/>
+  <path class="line" d="M 1135 217 L 1190 217" marker-end="url(#arrow)"/>
+
+  <!-- Serpentine connector from Step 3 down to Step 4 -->
+  <path class="line" d="M 1445 355 L 1445 425 L 315 425 L 315 500" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="620" y="405" width="520" height="38"/>
+  <text class="edge-label" x="880" y="432" style="font-size:24px;">Lọc mẫu đủ lịch sử → 1,24 triệu mẫu hợp lệ</text>
+
+  <!-- Row 2: Steps 4, 5, 6 -->
+  <rect class="box" x="60" y="500" width="510" height="280"/>
+  <text class="title" x="315" y="558">4. Chia tập theo Thời gian</text>
+  <text class="sub" x="315" y="606">Chèn vùng đệm 7 ngày chống rò rỉ</text>
+  <text class="sub" x="315" y="646">Huấn luyện: 908k • Kiểm định: 169k</text>
+  <text class="sub-bold" x="315" y="694">Tập thử nghiệm độc lập:</text>
+  <text class="sub" x="315" y="732">25.688 mẫu (13 mốc thời gian)</text>
+
+  <rect class="box-bold" x="625" y="500" width="510" height="280"/>
+  <text class="title" x="880" y="558">5. Huấn luyện LightGBM</text>
+  <text class="sub" x="880" y="606">Tối ưu sai số tuyệt đối (L1 / MAE)</text>
+  <text class="sub" x="880" y="646">Cơ chế dừng sớm chống học vẹt</text>
+  <text class="sub-bold" x="880" y="694">Hội tụ tối ưu tại 130 cây</text>
+  <text class="sub" x="880" y="732">Chống nhiễu đơn hàng đột biến</text>
+
+  <rect class="box" x="1190" y="500" width="510" height="280"/>
+  <text class="title" x="1445" y="558">6. Đóng gói &amp; Kiểm định</text>
+  <text class="sub" x="1445" y="606">Đóng gói mô hình &amp; bảng đặc trưng</text>
+  <text class="sub" x="1445" y="646">Tự kiểm tra toàn vẹn khi khởi động</text>
+  <text class="sub-bold" x="1445" y="694">Sẵn sàng phục vụ thực tế</text>
+  <text class="sub" x="1445" y="732">Tốc độ phản hồi dưới 150 ms</text>
+
+  <!-- Row 2 Arrows -->
+  <path class="line" d="M 570 640 L 625 640" marker-end="url(#arrow)"/>
+  <path class="line" d="M 1135 640 L 1190 640" marker-end="url(#arrow)"/>
+</svg>

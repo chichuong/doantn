@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1255" height="1000" viewBox="0 0 1255 1000">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6"
+            markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 1 L 12 6 L 0 11 z" fill="#000000"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #FFFFFF; }
+    .box { fill: #FFFFFF; stroke: #000000; stroke-width: 2.4; }
+    .box-bold { fill: #FFFFFF; stroke: #000000; stroke-width: 3.6; }
+    .group { fill: none; stroke: #000000; stroke-width: 2.0; stroke-dasharray: 8 6; }
+    .line { fill: none; stroke: #000000; stroke-width: 2.4; stroke-linejoin: miter; }
+    .line-dash { fill: none; stroke: #000000; stroke-width: 2.2; stroke-dasharray: 7 5; stroke-linejoin: miter; }
+    .title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 30px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .title-sm {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub-left {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: start;
+    }
+    .sub-bold {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .group-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .section-title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 27px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: start;
+    }
+    .edge-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .label-bg { fill: #FFFFFF; stroke: none; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1255" height="1000"/>
+
+  <!-- Title -->
+  <text class="title" x="627" y="60" style="font-size:34px;">KIẾN TRÚC TRIỂN KHAI CLOUD 24/7</text>
+
+  <!-- Layer 1: Users & Devices -->
+  <rect class="box" x="90" y="100" width="1075" height="160"/>
+  <text class="title" x="627" y="162" style="font-size:32px;">Người dùng &amp; Thiết bị Đầu cuối</text>
+  <text class="sub" x="627" y="214" style="font-size:26px;">Web Quản trị &amp; POS • Ứng dụng Di động • Thiết bị IoT ESP32-S3</text>
+
+  <!-- Arrow 1 <-> 2 -->
+  <path class="line" d="M 627 260 L 627 345" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- Layer 2: Cloudflare -->
+  <rect class="box" x="90" y="345" width="1075" height="160"/>
+  <text class="title" x="627" y="407" style="font-size:32px;">Cổng Bảo mật Cloudflare (HTTPS)</text>
+  <text class="sub" x="627" y="459" style="font-size:26px;">Tên miền karats.studio • Không mở cổng trực tiếp trên máy chủ</text>
+
+  <!-- Arrow 2 <-> 3 -->
+  <path class="line" d="M 627 505 L 627 595" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- Layer 3: Azure VM Group -->
+  <rect class="group" x="45" y="595" width="1165" height="375"/>
+  <text class="group-label" x="627" y="646" style="font-size:28px;">MÁY CHỦ ĐÁM MÂY AZURE (DOCKER 24/7)</text>
+
+  <!-- 3 Containers (each 340w x 250h, gap 35 -> x=82, 457, 832, ends 1172) -->
+  <rect class="box-bold" x="82" y="680" width="340" height="255"/>
+  <text class="title" x="252" y="748">Ứng dụng Web</text>
+  <text class="title" x="252" y="788">&amp; Máy chủ API</text>
+  <text class="sub" x="252" y="842">Giao diện Web</text>
+  <text class="sub" x="252" y="884">Xử lý nghiệp vụ</text>
+
+  <rect class="box" x="457" y="680" width="340" height="255"/>
+  <text class="title" x="627" y="748">Dịch vụ AI</text>
+  <text class="title" x="627" y="788">Dự báo Nhu cầu</text>
+  <text class="sub" x="627" y="842">Mô hình LightGBM</text>
+  <text class="sub" x="627" y="884">Chạy mạng nội bộ</text>
+
+  <rect class="box" x="832" y="680" width="340" height="255"/>
+  <text class="title" x="1002" y="748">Cơ sở dữ liệu</text>
+  <text class="title" x="1002" y="788">SQL Server</text>
+  <text class="sub" x="1002" y="842">35 bảng chuẩn hóa</text>
+  <text class="sub" x="1002" y="884">Lưu trữ bền vững</text>
+</svg>

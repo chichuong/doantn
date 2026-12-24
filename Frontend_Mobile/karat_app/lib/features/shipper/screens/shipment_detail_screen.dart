@@ -363,6 +363,7 @@ class _ShipmentDetailScreenState extends State<ShipmentDetailScreen> {
         return Row(
           children: [
             Expanded(
+              flex: 2,
               child: PrimaryButton(
                 label: 'Thất bại',
                 icon: Icons.cancel_outlined,
@@ -372,7 +373,7 @@ class _ShipmentDetailScreenState extends State<ShipmentDetailScreen> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              flex: 2,
+              flex: 3,
               child: PrimaryButton(
                 label: 'Giao thành công',
                 icon: Icons.check_circle_outline,

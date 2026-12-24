@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="850" viewBox="0 0 1760 850">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6"
+            markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 1 L 12 6 L 0 11 z" fill="#000000"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #FFFFFF; }
+    .box { fill: #FFFFFF; stroke: #000000; stroke-width: 2.4; }
+    .box-bold { fill: #FFFFFF; stroke: #000000; stroke-width: 3.6; }
+    .group { fill: none; stroke: #000000; stroke-width: 2.0; stroke-dasharray: 8 6; }
+    .line { fill: none; stroke: #000000; stroke-width: 2.4; stroke-linejoin: miter; }
+    .line-dash { fill: none; stroke: #000000; stroke-width: 2.2; stroke-dasharray: 7 5; stroke-linejoin: miter; }
+    .title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 30px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .title-sm {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub-left {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: start;
+    }
+    .sub-bold {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .group-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .section-title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 27px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: start;
+    }
+    .edge-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .label-bg { fill: #FFFFFF; stroke: none; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1760" height="850"/>
+
+  <!-- PART 1 -->
+  <rect class="group" x="25" y="25" width="1710" height="395"/>
+  <rect class="label-bg" x="45" y="8" width="885" height="36"/>
+  <text class="section-title" x="55" y="35">PHẦN 1: QUY TRÌNH ĐỒNG BỘ TỒN KHO CHỐNG BÁN VƯỢT TỒN</text>
+
+  <!-- Step 1 -->
+  <rect class="box" x="55" y="115" width="275" height="205"/>
+  <text class="title" x="192" y="172">1. Tiếp nhận đơn</text>
+  <text class="sub" x="192" y="218">Từ POS, Web, App</text>
+  <text class="sub" x="192" y="254">Chặn gửi trùng lặp</text>
+  <text class="sub" x="192" y="290">Mở giao dịch an toàn</text>
+
+  <!-- Step 2 -->
+  <rect class="box" x="385" y="115" width="280" height="205"/>
+  <text class="title" x="525" y="172">2. Khóa bản ghi</text>
+  <text class="sub" x="525" y="218">Khóa từng mã hàng</text>
+  <text class="sub" x="525" y="254">Xếp hàng xử lý tuần tự</text>
+  <text class="sub" x="525" y="290">Tránh tranh chấp tồn</text>
+
+  <!-- Step 3 -->
+  <rect class="box" x="720" y="115" width="305" height="205"/>
+  <text class="title" x="872" y="172">3. Kiểm tra tồn</text>
+  <text class="sub" x="872" y="218">Khả dụng = Thực − Giữ</text>
+  <text class="sub" x="872" y="254">Nếu không đủ hàng:</text>
+  <text class="sub-bold" x="872" y="290">Từ chối &amp; Hoàn tác</text>
+
+  <!-- Step 4A -->
+  <rect class="box" x="1095" y="68" width="310" height="135"/>
+  <text class="title" x="1250" y="118">4A. Kênh Online</text>
+  <text class="sub" x="1250" y="156">Tạm giữ chỗ hàng hóa</text>
+  <text class="sub" x="1250" y="188">Chỉ trừ kho khi xuất đơn</text>
+
+  <!-- Step 4B -->
+  <rect class="box" x="1095" y="232" width="310" height="135"/>
+  <text class="title" x="1250" y="282">4B. Tại quầy POS</text>
+  <text class="sub" x="1250" y="320">Trừ tồn kho tức thì</text>
+  <text class="sub" x="1250" y="352">Hoàn tất đơn ngay lập tức</text>
+
+  <!-- Step 5 -->
+  <rect class="box-bold" x="1465" y="115" width="240" height="205"/>
+  <text class="title" x="1585" y="172">5. Lưu lịch sử</text>
+  <text class="sub" x="1585" y="218">Ghi vết biến động</text>
+  <text class="sub" x="1585" y="254">Xác nhận giao dịch</text>
+  <text class="sub" x="1585" y="290">&amp; Mở khóa bản ghi</text>
+
+  <!-- Arrows Part 1 -->
+  <path class="line" d="M 330 217 L 385 217" marker-end="url(#arrow)"/>
+  <path class="line" d="M 665 217 L 720 217" marker-end="url(#arrow)"/>
+  <path class="line" d="M 1025 217 L 1060 217 L 1060 135 L 1095 135" marker-end="url(#arrow)"/>
+  <path class="line" d="M 1060 217 L 1060 300 L 1095 300" marker-end="url(#arrow)"/>
+  <path class="line" d="M 1405 135 L 1435 135 L 1435 217 L 1465 217" marker-end="url(#arrow)"/>
+  <path class="line" d="M 1405 300 L 1435 300 L 1435 217"/>
+
+  <!-- PART 2 -->
+  <rect class="group" x="25" y="455" width="1710" height="370"/>
+  <rect class="label-bg" x="45" y="438" width="820" height="36"/>
+  <text class="section-title" x="55" y="465">PHẦN 2: VÒNG ĐỜI ĐƠN HÀNG CHUẨN HÓA (9 TRẠNG THÁI)</text>
+
+  <!-- 7 Main States: width 205, gap 35 -> x = 55, 295, 535, 775, 1015, 1255, 1495 (ends 1700) -->
+  <rect class="box" x="55" y="510" width="205" height="105"/>
+  <text class="title-sm" x="157" y="555">1. Chờ duyệt</text>
+  <text class="sub" x="157" y="592" style="font-size:21px;">Đang giữ chỗ</text>
+
+  <rect class="box" x="295" y="510" width="205" height="105"/>
+  <text class="title-sm" x="397" y="555">2. Đã xác nhận</text>
+  <text class="sub" x="397" y="592" style="font-size:21px;">Chấp nhận đơn</text>
+
+  <rect class="box" x="535" y="510" width="205" height="105"/>
+  <text class="title-sm" x="637" y="555">3. Chờ đóng gói</text>
+  <text class="sub" x="637" y="592" style="font-size:21px;">Chuyển xuống kho</text>
+
+  <rect class="box" x="775" y="510" width="205" height="105"/>
+  <text class="title-sm" x="877" y="555">4. Đã đóng gói</text>
+  <text class="sub" x="877" y="592" style="font-size:21px;">Sẵn sàng xuất</text>
+
+  <rect class="box" x="1015" y="510" width="205" height="105"/>
+  <text class="title-sm" x="1117" y="555">5. Bàn giao</text>
+  <text class="sub" x="1117" y="592" style="font-size:21px;">Giao cho Shipper</text>
+
+  <rect class="box" x="1255" y="510" width="205" height="105"/>
+  <text class="title-sm" x="1357" y="555">6. Đang giao</text>
+  <text class="sub" x="1357" y="592" style="font-size:21px;">Trên đường giao</text>
+
+  <rect class="box-bold" x="1495" y="510" width="205" height="105"/>
+  <text class="title-sm" x="1597" y="555">7. Hoàn tất</text>
+  <text class="sub" x="1597" y="592" style="font-size:21px;">Giao thành công</text>
+
+  <!-- Main Row Arrows -->
+  <path class="line" d="M 260 562 L 295 562" marker-end="url(#arrow)"/>
+  <path class="line" d="M 500 562 L 535 562" marker-end="url(#arrow)"/>
+  <path class="line" d="M 740 562 L 775 562" marker-end="url(#arrow)"/>
+  <path class="line" d="M 980 562 L 1015 562" marker-end="url(#arrow)"/>
+  <path class="line" d="M 1220 562 L 1255 562" marker-end="url(#arrow)"/>
+  <path class="line" d="M 1460 562 L 1495 562" marker-end="url(#arrow)"/>
+
+  <!-- Bottom Row: 8. Cancelled, Rules, 9. Returned -->
+  <rect class="box" x="235" y="685" width="320" height="110"/>
+  <text class="title-sm" x="395" y="732">8. Đã hủy đơn</text>
+  <text class="sub" x="395" y="770">Giải phóng hàng giữ chỗ</text>
+
+  <rect class="box" x="650" y="685" width="540" height="110" stroke-dasharray="7 5"/>
+  <text class="title-sm" x="920" y="732">Quy tắc bảo vệ trạng thái</text>
+  <text class="sub" x="920" y="770">Cấm nhảy bước • Cấm hủy sau khi đã xuất kho</text>
+
+  <rect class="box" x="1305" y="685" width="335" height="110"/>
+  <text class="title-sm" x="1472" y="732">9. Hoàn trả hàng</text>
+  <text class="sub" x="1472" y="770">Nhập trả hàng về lại kho</text>
+
+  <!-- Dashed arrows to 8 & 9 -->
+  <path class="line-dash" d="M 157 615 L 157 740 L 235 740" marker-end="url(#arrow)"/>
+  <path class="line-dash" d="M 397 615 L 397 685" marker-end="url(#arrow)"/>
+  <path class="line-dash" d="M 637 615 L 637 650 L 455 650 L 455 685" marker-end="url(#arrow)"/>
+
+  <path class="line-dash" d="M 1357 615 L 1357 685" marker-end="url(#arrow)"/>
+  <path class="line-dash" d="M 1597 615 L 1597 685" marker-end="url(#arrow)"/>
+</svg>

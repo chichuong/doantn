@@ -253,6 +253,7 @@ class PrimaryButton extends StatelessWidget {
             backgroundColor: color ?? AppTheme.primary,
             foregroundColor: Colors.white,
             disabledBackgroundColor: AppTheme.border,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             elevation: 0,
           ),
@@ -260,9 +261,17 @@ class PrimaryButton extends StatelessWidget {
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
               : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (icon != null) ...[Icon(icon, size: 18, color: Colors.white), const SizedBox(width: 8)],
-                    Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
+                    if (icon != null) ...[Icon(icon, size: 18, color: Colors.white), const SizedBox(width: 6)],
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white),
+                      ),
+                    ),
                   ],
                 ),
         ),

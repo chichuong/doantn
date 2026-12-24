@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import QRCode from 'qrcode';
 import { inventoryApi } from '../api/inventoryApi';
 import { IotCameraScannerModal } from '../components/inventory/IotCameraScannerModal';
+import { WarehouseDocumentPrintModal } from '../components/inventory/WarehouseDocumentPrintModal';
 import { ModalPortal } from '../components/common/Modal';
 import { useAuth } from '../context/AuthContext';
 import { formatNumber } from '../utils/formatters';
@@ -18,6 +19,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Eye,
+  Printer,
   X,
   ChevronRight,
 } from 'lucide-react';
@@ -45,6 +47,8 @@ export const WarehouseApprovalsPage = () => {
   const [qrModalDoc, setQrModalDoc] = useState(null);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [isCameraScannerOpen, setIsCameraScannerOpen] = useState(false);
+  const [printingDoc, setPrintingDoc] = useState(null);
+  const [loadingPrintId, setLoadingPrintId] = useState('');
 
   useEffect(() => {
     if (!qrModalDoc) {
@@ -85,6 +89,19 @@ export const WarehouseApprovalsPage = () => {
       setSelectedDoc(res?.data || null);
     } catch {
       setError('Không thể tải chi tiết chứng từ');
+    }
+  };
+
+  const openPrintDoc = async (docId) => {
+    try {
+      setLoadingPrintId(docId);
+      setError('');
+      const res = await inventoryApi.getDocumentDetail(docId);
+      setPrintingDoc(res?.data || null);
+    } catch {
+      setError('Không thể tải dữ liệu in phiếu kho');
+    } finally {
+      setLoadingPrintId('');
     }
   };
 
@@ -334,6 +351,20 @@ export const WarehouseApprovalsPage = () => {
                           <Eye className="w-3.5 h-3.5" />
                           <span>Chi tiết</span>
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => openPrintDoc(doc.id)}
+                          disabled={loadingPrintId === doc.id}
+                          className="wm-act border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-50"
+                          title="In / Xuất phiếu"
+                          aria-label="In phiếu nhập xuất kho"
+                        >
+                          {loadingPrintId === doc.id ? (
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Printer className="w-3.5 h-3.5" />
+                          )}
+                        </button>
                         {doc.qr_code && (
                           <button
                             type="button"
@@ -474,6 +505,21 @@ export const WarehouseApprovalsPage = () => {
                               aria-label="Xem chi tiết chứng từ"
                             >
                               <Eye className="w-4 h-4" />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => openPrintDoc(doc.id)}
+                              disabled={loadingPrintId === doc.id}
+                              className="wm-act border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-50"
+                              title="In / Xuất phiếu kho"
+                              aria-label="In phiếu nhập xuất kho"
+                            >
+                              {loadingPrintId === doc.id ? (
+                                <RefreshCw className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <Printer className="w-4 h-4" />
+                              )}
                             </button>
 
                             {doc.qr_code && (
@@ -644,6 +690,14 @@ export const WarehouseApprovalsPage = () => {
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
+                onClick={() => setPrintingDoc(selectedDoc)}
+                className="wm-btn wm-btn-ghost"
+              >
+                <Printer className="w-4 h-4" />
+                <span>In phiếu</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setSelectedDoc(null)}
                 className="wm-btn wm-btn-ghost"
               >
@@ -779,6 +833,11 @@ export const WarehouseApprovalsPage = () => {
         </div>
         </ModalPortal>
       )}
+
+      <WarehouseDocumentPrintModal
+        doc={printingDoc}
+        onClose={() => setPrintingDoc(null)}
+      />
 
       <IotCameraScannerModal
         isOpen={isCameraScannerOpen}

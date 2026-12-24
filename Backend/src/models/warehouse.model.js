@@ -6,7 +6,7 @@ import { AppError } from '../utils/app-error.js';
 
 const documentSelect = `
   d.id, d.document_number, d.warehouse_id, w.code AS warehouse_code,
-  w.name AS warehouse_name, d.type, d.status, d.require_scan, d.supplier_name,
+  w.name AS warehouse_name, w.address AS warehouse_address, d.type, d.status, d.require_scan, d.supplier_name,
   d.reference_code, d.note, d.created_by, u_cr.full_name AS creator_name,
   d.approved_by, u_app.full_name AS approver_name, d.approved_at,
   d.rejected_by, u_rej.full_name AS rejecter_name, d.rejected_at, d.rejection_reason,
@@ -79,7 +79,8 @@ export const getDocument = async (documentId) => {
   );
   if (!header.rows[0]) return null;
   const items = await query(
-    `SELECT i.id, i.product_id, p.sku, p.barcode, p.name, p.image_url, p.image_url AS "imageUrl", i.quantity, i.actual_quantity, i.unit_cost
+    `SELECT i.id, i.product_id, p.sku, p.barcode, p.name, p.image_url, p.image_url AS "imageUrl",
+       i.quantity, i.actual_quantity, i.unit_cost, p.cost_price, p.sale_price
      FROM warehouse_document_items i JOIN products p ON p.id = i.product_id
      WHERE i.document_id = $1 ORDER BY p.name`,
     [documentId]

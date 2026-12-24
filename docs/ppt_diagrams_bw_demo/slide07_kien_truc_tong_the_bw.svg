@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6"
+            markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 1 L 12 6 L 0 11 z" fill="#000000"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #FFFFFF; }
+    .box { fill: #FFFFFF; stroke: #000000; stroke-width: 2.2; }
+    .box-bold { fill: #FFFFFF; stroke: #000000; stroke-width: 3.2; }
+    .group { fill: none; stroke: #000000; stroke-width: 1.8; stroke-dasharray: 8 6; }
+    .line { fill: none; stroke: #000000; stroke-width: 2.2; stroke-linejoin: miter; }
+    .line-dash { fill: none; stroke: #000000; stroke-width: 2.0; stroke-dasharray: 6 5; stroke-linejoin: miter; }
+    .title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 28px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .sub {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 22px;
+      font-weight: 400;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .group-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .edge-label {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 21px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: middle;
+    }
+    .label-bg { fill: #FFFFFF; stroke: none; }
+    .section-title {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 25px;
+      font-weight: 700;
+      fill: #000000;
+      text-anchor: start;
+    }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1440" height="760"/>
+
+  <!-- Column 1 Group: Client & IoT -->
+  <rect class="group" x="30" y="30" width="380" height="700"/>
+  <rect class="label-bg" x="85" y="12" width="270" height="34"/>
+  <text class="group-label" x="220" y="37">1. CLIENT &amp; BIÊN IoT</text>
+
+  <!-- Box 1.1: Web -->
+  <rect class="box" x="65" y="90" width="310" height="150"/>
+  <text class="title" x="220" y="148">Web Hợp Nhất</text>
+  <text class="sub" x="220" y="186">React 19 • Admin / POS</text>
+  <text class="sub" x="220" y="218">Cửa hàng trực tuyến</text>
+
+  <!-- Box 1.2: Mobile -->
+  <rect class="box" x="65" y="305" width="310" height="150"/>
+  <text class="title" x="220" y="363">Ứng dụng Mobile</text>
+  <text class="sub" x="220" y="401">Flutter (Khách / Kho / Giao)</text>
+  <text class="sub" x="220" y="433">Quét mã QR / SKU</text>
+
+  <!-- Box 1.3: IoT -->
+  <rect class="box" x="65" y="520" width="310" height="150"/>
+  <text class="title" x="220" y="578">Thiết bị IoT ESP32-S3</text>
+  <text class="sub" x="220" y="616">Camera OV5640 • quirc</text>
+  <text class="sub" x="220" y="648">Giải mã QR tại biên</text>
+
+  <!-- Column 2 Group: Backend Trung tâm -->
+  <rect class="group" x="515" y="30" width="410" height="700"/>
+  <rect class="label-bg" x="565" y="12" width="310" height="34"/>
+  <text class="group-label" x="720" y="37">2. BACKEND TRUNG TÂM</text>
+
+  <!-- Box 2.1: Gateway -->
+  <rect class="box" x="550" y="90" width="340" height="140"/>
+  <text class="title" x="720" y="146">Gateway &amp; Bảo mật</text>
+  <text class="sub" x="720" y="186">Cloudflare HTTPS • JWT</text>
+  <text class="sub" x="720" y="216">Phân quyền RBAC (58 quyền)</text>
+
+  <!-- Box 2.2: Backend API (Core - bold border) -->
+  <rect class="box-bold" x="550" y="295" width="340" height="170"/>
+  <text class="title" x="720" y="348">Backend API</text>
+  <text class="sub" x="720" y="384">(Node.js / Express 5)</text>
+  <text class="sub" x="720" y="418">Đồng bộ tồn kho ACID</text>
+  <text class="sub" x="720" y="448">FSM 9 trạng thái • Duyệt 3 lớp</text>
+
+  <!-- Box 2.3: External Services -->
+  <rect class="box" x="550" y="530" width="340" height="140"/>
+  <text class="title" x="720" y="586">Dịch vụ Tích hợp</text>
+  <text class="sub" x="720" y="624">Resend Email OTP</text>
+  <text class="sub" x="720" y="654">VietQR động • Xuất Excel</text>
+
+  <!-- Column 3 Group: Dữ liệu, AI & Cloud -->
+  <rect class="group" x="1030" y="30" width="380" height="700"/>
+  <rect class="label-bg" x="1065" y="12" width="310" height="34"/>
+  <text class="group-label" x="1220" y="37">3. DỮ LIỆU, AI &amp; CLOUD</text>
+
+  <!-- Box 3.1: SQL Server -->
+  <rect class="box" x="1065" y="90" width="310" height="150"/>
+  <text class="title" x="1220" y="148">SQL Server 2022</text>
+  <text class="sub" x="1220" y="186">35 bảng chuẩn hóa</text>
+  <text class="sub" x="1220" y="218">Khóa dòng UPDLOCK</text>
+
+  <!-- Box 3.2: AI FastAPI -->
+  <rect class="box" x="1065" y="305" width="310" height="150"/>
+  <text class="title" x="1220" y="363">AI FastAPI Service</text>
+  <text class="sub" x="1220" y="401">LightGBM L1 (15 đặc trưng)</text>
+  <text class="sub" x="1220" y="433">Dự báo 7 ngày • Fallback</text>
+
+  <!-- Box 3.3: Azure VM -->
+  <rect class="box" x="1065" y="520" width="310" height="150"/>
+  <text class="title" x="1220" y="578">Hạ tầng Azure VM</text>
+  <text class="sub" x="1220" y="616">Ubuntu 24.04 • Docker</text>
+  <text class="sub" x="1220" y="648">3 Containers chạy 24/7</text>
+
+  <!-- ARROWS: Col 1 <-> Col 2 -->
+  <!-- Web <-> Gateway -->
+  <path class="line" d="M 375 160 L 550 160" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="430" y="126" width="66" height="28"/>
+  <text class="edge-label" x="463" y="148">JWT</text>
+
+  <!-- Mobile <-> Backend API -->
+  <path class="line" d="M 375 380 L 550 380" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="424" y="346" width="78" height="28"/>
+  <text class="edge-label" x="463" y="368">REST</text>
+
+  <!-- IoT -> Backend API (orthogonal elbow) -->
+  <path class="line" d="M 375 595 L 463 595 L 463 425 L 550 425" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="414" y="492" width="98" height="54"/>
+  <text class="edge-label" x="463" y="514">Device</text>
+  <text class="edge-label" x="463" y="538">Token</text>
+
+  <!-- Vertical internal Col 2 -->
+  <path class="line" d="M 720 230 L 720 295" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="line" d="M 720 465 L 720 530" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- ARROWS: Col 2 <-> Col 3 -->
+  <!-- Backend API -> SQL Server -->
+  <path class="line" d="M 890 340 L 978 340 L 978 165 L 1065 165" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="940" y="232" width="76" height="30"/>
+  <text class="edge-label" x="978" y="255">ACID</text>
+
+  <!-- Backend API <-> AI FastAPI -->
+  <path class="line" d="M 890 380 L 1065 380" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect class="label-bg" x="936" y="346" width="84" height="28"/>
+  <text class="edge-label" x="978" y="368">Token</text>
+</svg>
